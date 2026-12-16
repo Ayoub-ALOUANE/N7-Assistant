@@ -1,0 +1,13 @@
+id: stage
+title: Dossier de convention de stage
+documents:
+  - type: CIN
+    label: Carte d'identité nationale
+    required_fields: [nom, prenom, numero_cin]
+  - type: CERTIFICAT_SCOLARITE
+    label: Certificat de scolarité
+    required_fields: [nom, prenom, etablissement]
+  - type: CONVENTION_STAGE
+    label: Convention de stage
+    required_fields: [nom, prenom, entreprise]
+form_fields: [nom, prenom, numero_cin, etablissement, entreprise]

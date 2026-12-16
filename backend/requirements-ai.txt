@@ -1,0 +1,7 @@
+# Heavy AI dependencies. Install only when you work on the real models:
+#   pip install -r requirements-ai.txt
+paddleocr
+paddlepaddle
+sentence-transformers
+chromadb
+openai-whisper

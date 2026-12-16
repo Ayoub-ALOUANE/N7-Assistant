@@ -1,0 +1,17 @@
+id: bourse
+title: Demande de bourse universitaire
+documents:
+  - type: CIN
+    label: Carte d'identité nationale
+    required_fields: [nom, prenom, numero_cin]
+  - type: CERTIFICAT_SCOLARITE
+    label: Certificat de scolarité
+    required_fields: [nom, prenom, etablissement]
+  - type: ATTESTATION_REVENUS
+    label: Attestation de revenus des parents
+    required_fields: [revenu_annuel, date_emission]
+    max_age_days: 180
+  - type: RELEVE_NOTES
+    label: Relevé de notes
+    required_fields: [nom, prenom, moyenne]
+form_fields: [nom, prenom, numero_cin, date_naissance, etablissement, revenu_annuel, moyenne]

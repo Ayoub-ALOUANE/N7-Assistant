@@ -1,0 +1,13 @@
+id: inscription
+title: Inscription universitaire
+documents:
+  - type: CIN
+    label: Carte d'identité nationale
+    required_fields: [nom, prenom, numero_cin]
+  - type: DIPLOME
+    label: Diplôme
+    required_fields: [nom, prenom, mention]
+  - type: RELEVE_NOTES
+    label: Relevé de notes
+    required_fields: [nom, prenom, moyenne]
+form_fields: [nom, prenom, numero_cin, date_naissance, mention, moyenne]
