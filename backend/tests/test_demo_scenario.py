@@ -76,3 +76,20 @@ def test_rejects_unknown_format(application_id):
         f"/api/applications/{application_id}/documents", files={"file": ("x.exe", b"x")}
     )
     assert response.status_code == 415
+
+
+def test_demo_with_images(application_id):
+    import random
+    from io import BytesIO
+
+    from app.modules.document_ai.synthetic import render
+
+    for name in ("cin", "certificat", "revenus", "releve"):
+        buffer = BytesIO()
+        lines = (SAMPLES / f"{name}.txt").read_text(encoding="utf-8").splitlines()
+        render(lines, random.Random(1), noisy=False).save(buffer, "PNG")
+        files = {"file": (f"{name}.png", buffer.getvalue())}
+        response = client.post(f"/api/applications/{application_id}/documents", files=files)
+        assert response.status_code == 201
+    result = report(application_id)
+    assert result["status"] == "READY_FOR_REVIEW", result["issues"]

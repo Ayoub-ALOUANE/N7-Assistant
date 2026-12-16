@@ -14,5 +14,9 @@ uploads/
 *.onnx
 chroma/
 .DS_Store
+*.bak
+*.db
+data/generated/
+data/samples/bourse/png/
 .vscode/
 .idea/

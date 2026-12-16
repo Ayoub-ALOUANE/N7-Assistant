@@ -1,0 +1,7 @@
+# Questions with the section that must be cited first. Add more as the corpus grows.
+- {procedure: bourse, question: "Quels documents dois-je fournir ?", section: "Pièces obligatoires"}
+- {procedure: bourse, question: "Quelle est la date limite de dépôt ?", section: "Délais de dépôt"}
+- {procedure: bourse, question: "Qui est éligible à la bourse ?", section: "Éligibilité"}
+- {procedure: bourse, question: "Mes fichiers sont-ils conservés ?", section: "Protection des données"}
+- {procedure: bourse, question: "Mon attestation de revenus est-elle encore valide ?", section: "Validité des documents"}
+- {procedure: stage, question: "Quand déposer la convention ?", section: "Délais de dépôt"}

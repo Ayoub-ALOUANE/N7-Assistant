@@ -9,7 +9,7 @@ export interface ExtractionResult {
   filename: string;
   document_type: string;
   confidence: number;
-  fields: Record<string, { value: string; confidence: number }>;
+  fields: Record<string, { value: string; confidence: number; box: number[] | null }>;
   warnings: string[];
 }
 
@@ -17,6 +17,8 @@ export interface Issue {
   code: string;
   severity: "error" | "warning";
   message: string;
+  document_type: string | null;
+  field: string | null;
 }
 
 export interface Report {

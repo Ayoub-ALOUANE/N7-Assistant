@@ -20,6 +20,9 @@ class DocumentType(str, Enum):
 class ExtractedField(BaseModel):
     value: str
     confidence: float = Field(ge=0, le=1)
+    page: int = 1
+    # [left, top, right, bottom] as fractions of the page, when read by OCR
+    box: list[float] | None = None
 
 
 class ExtractionResult(BaseModel):

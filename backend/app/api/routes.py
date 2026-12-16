@@ -2,6 +2,7 @@ from datetime import date
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Response, UploadFile
+from fastapi.concurrency import run_in_threadpool
 
 from app.config import ALLOWED_EXTENSIONS, MAX_UPLOAD_BYTES
 from app.contracts import (
@@ -64,14 +65,23 @@ def create_application(body: CreateApplication) -> Application:
 
 @router.post("/applications/{application_id}/documents", status_code=201)
 async def upload(application_id: str, file: UploadFile) -> ExtractionResult:
-    application = _application(application_id)
+    _application(application_id)
     filename = Path(file.filename or "document").name
     if Path(filename).suffix.lower() not in ALLOWED_EXTENSIONS:
         raise HTTPException(415, "Format non accepté")
     content = await file.read(MAX_UPLOAD_BYTES + 1)
     if len(content) > MAX_UPLOAD_BYTES:
         raise HTTPException(413, "Fichier trop volumineux")
-    result = analyze_document(filename, content)  # raw file is not stored
+    # OCR is slow and CPU bound. The raw file is never stored.
+    result = await run_in_threadpool(analyze_document, filename, content)
+    with store.lock:  # reload: another upload may have finished meanwhile
+        application = _application(application_id)
+        _attach(application, result)
+        store.save(application)
+    return result
+
+
+def _attach(application: Application, result: ExtractionResult) -> None:
     # A new document replaces the previous one of the same type.
     if result.document_type.value != "UNKNOWN":
         application.documents = [
@@ -79,7 +89,6 @@ async def upload(application_id: str, file: UploadFile) -> ExtractionResult:
         ]
     application.documents.append(result)
     application.approved_by = None  # any change needs a new human review
-    return result
 
 
 @router.get("/applications/{application_id}/report")
@@ -91,11 +100,13 @@ def report(application_id: str, today: date = Depends(get_today)) -> ValidationR
 def approve(
     application_id: str, body: Approval, today: date = Depends(get_today)
 ) -> ValidationReport:
-    application = _application(application_id)
-    if _report(application, today).status == Status.INCOMPLETE:
-        raise HTTPException(409, "Dossier incomplet : validation impossible")
-    application.approved_by = body.reviewer
-    return _report(application, today)
+    with store.lock:
+        application = _application(application_id)
+        if _report(application, today).status == Status.INCOMPLETE:
+            raise HTTPException(409, "Dossier incomplet : validation impossible")
+        application.approved_by = body.reviewer
+        store.save(application)
+        return _report(application, today)
 
 
 @router.get("/applications/{application_id}/export")

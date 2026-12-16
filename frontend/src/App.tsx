@@ -116,7 +116,7 @@ export default function App() {
                 if (event.target.files) upload(event.target.files);
               }} />
           )}
-          <DocumentViewer documents={documents} />
+          <DocumentViewer documents={documents} issues={report?.issues ?? []} />
         </section>
 
         <section className="space-y-3 rounded-xl border p-4">
