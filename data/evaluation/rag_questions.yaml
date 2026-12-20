@@ -1,0 +1,58 @@
+# Examen du moteur de recherche du RAG (étudiant 2).
+# Utilisé par : python -m scripts.evaluate_rag  (depuis backend/)
+#
+# type :
+#   direct     -> mêmes mots que le corpus (cas facile)
+#   reformulee -> autres mots, comme un vrai étudiant (teste la compréhension du sens)
+#   hors_sujet -> réponse absente du corpus : le bon comportement est de ne rien renvoyer
+# sections : la ou les sections acceptées comme bonne réponse (titre exact après "## ").
+#            Liste vide pour une question hors sujet.
+#
+# Ce fichier est séparé de questions.yaml, utilisé par scripts/evaluate.py, pour ne pas
+# changer le score retrieval_top1 de ce script.
+# Idéalement, faire écrire d'autres questions "reformulee" par des coéquipiers qui n'ont
+# pas lu le corpus : c'est le test le plus honnête.
+
+# ---------------------------------------------------------------- bourse
+- {procedure: bourse, type: direct, question: "Quelles sont les pièces obligatoires pour la demande de bourse ?", sections: ["Pièces obligatoires"]}
+- {procedure: bourse, type: direct, question: "Quelle est la durée de validité de l'attestation de revenus ?", sections: ["Validité des documents"]}
+- {procedure: bourse, type: direct, question: "Quelle est la date limite de dépôt du dossier ?", sections: ["Délais de dépôt"]}
+- {procedure: bourse, type: direct, question: "Quels sont les critères de validation du dossier ?", sections: ["Critères de validation"]}
+- {procedure: bourse, type: direct, question: "Qui est éligible à la bourse ?", sections: ["Éligibilité"]}
+- {procedure: bourse, type: direct, question: "Comment remplir le formulaire ?", sections: ["Instructions de remplissage"]}
+- {procedure: bourse, type: direct, question: "Les fichiers importés sont-ils conservés ?", sections: ["Protection des données"]}
+
+- {procedure: bourse, type: reformulee, question: "Qu'est-ce que je dois préparer comme papiers pour demander l'aide financière ?", sections: ["Pièces obligatoires"]}
+- {procedure: bourse, type: reformulee, question: "Combien de temps le justificatif de salaire de mes parents reste-t-il accepté ?", sections: ["Validité des documents"]}
+- {procedure: bourse, type: reformulee, question: "Jusqu'à quand puis-je envoyer ma demande ?", sections: ["Délais de dépôt"]}
+- {procedure: bourse, type: reformulee, question: "Que se passe-t-il si mon prénom est écrit différemment sur deux papiers ?", sections: ["Critères de validation"]}
+- {procedure: bourse, type: reformulee, question: "Est-ce que je peux postuler si je suis en première année ?", sections: ["Éligibilité"]}
+- {procedure: bourse, type: reformulee, question: "Pourquoi une case est restée vide sur ma demande ?", sections: ["Instructions de remplissage"]}
+- {procedure: bourse, type: reformulee, question: "Que faites-vous de mes informations personnelles après l'envoi ?", sections: ["Protection des données"]}
+- {procedure: bourse, type: reformulee, question: "Mon justificatif de salaire date de l'an dernier, est-ce que ça passe ?", sections: ["Validité des documents", "Critères de validation"]}
+
+- {procedure: bourse, type: hors_sujet, question: "Quel est le montant de la bourse ?", sections: []}
+- {procedure: bourse, type: hors_sujet, question: "À quelle date l'argent est-il versé chaque mois ?", sections: []}
+- {procedure: bourse, type: hors_sujet, question: "Puis-je obtenir une chambre en résidence universitaire ?", sections: []}
+- {procedure: bourse, type: hors_sujet, question: "Comment faire un recours si ma demande est refusée ?", sections: []}
+- {procedure: bourse, type: hors_sujet, question: "Quels sont les horaires d'ouverture du service ?", sections: []}
+
+# ---------------------------------------------------------------- inscription
+- {procedure: inscription, type: direct, question: "Quelles pièces faut-il pour l'inscription ?", sections: ["Pièces obligatoires"]}
+- {procedure: inscription, type: direct, question: "Quels sont les critères de validation de l'inscription ?", sections: ["Critères de validation"]}
+
+- {procedure: inscription, type: reformulee, question: "Que dois-je apporter pour m'inscrire à l'université ?", sections: ["Pièces obligatoires"]}
+- {procedure: inscription, type: reformulee, question: "Mon nom de famille est mal orthographié sur un papier, est-ce un problème ?", sections: ["Critères de validation"]}
+
+- {procedure: inscription, type: hors_sujet, question: "Combien coûtent les frais d'inscription ?", sections: []}
+- {procedure: inscription, type: hors_sujet, question: "Puis-je changer de filière en cours d'année ?", sections: []}
+
+# ---------------------------------------------------------------- stage
+- {procedure: stage, type: direct, question: "Quelles sont les pièces obligatoires pour la convention de stage ?", sections: ["Pièces obligatoires"]}
+- {procedure: stage, type: direct, question: "Quel est le délai de dépôt de la convention ?", sections: ["Délais de dépôt"]}
+
+- {procedure: stage, type: reformulee, question: "De quels papiers ai-je besoin pour faire valider mon stage en entreprise ?", sections: ["Pièces obligatoires"]}
+- {procedure: stage, type: reformulee, question: "Combien de temps à l'avance dois-je rendre l'accord signé avec l'entreprise ?", sections: ["Délais de dépôt"]}
+
+- {procedure: stage, type: hors_sujet, question: "Mon stage sera-t-il rémunéré ?", sections: []}
+- {procedure: stage, type: hors_sujet, question: "Comment trouver une entreprise d'accueil ?", sections: []}
