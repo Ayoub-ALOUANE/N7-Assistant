@@ -18,27 +18,33 @@ def _doc(text, page=1):
 def test_bourse_gives_one_chunk_per_section():
     chunks = chunk_procedure("bourse")
     assert [c.metadata["section"] for c in chunks] == [
+        "Organisme et demande en ligne",
+        "Éligibilité",
+        "Montants de la bourse",
+        "Réclamations",
+        "Délais de dépôt",
         "Pièces obligatoires",
         "Validité des documents",
-        "Délais de dépôt",
         "Critères de validation",
-        "Éligibilité",
         "Instructions de remplissage",
         "Protection des données",
     ]
 
 
 def test_chunk_carries_its_full_label():
-    chunk = chunk_procedure("bourse")[2]
+    chunk = chunk_procedure("bourse")[6]
     assert chunk.metadata == {
         "procedure_id": "bourse",
         "source": "bourse/procedure.md",
         "page": 1,
-        "title": "Demande de bourse universitaire (procédure fictive)",
-        "section": "Délais de dépôt",
-        "chunk_id": "bourse/procedure.md:p1:delais-de-depot:1",
+        "title": (
+            "Bourse nationale de l'enseignement supérieur au Maroc "
+            "(sources officielles et règles de démonstration, consultées le 21/12/2026)"
+        ),
+        "section": "Validité des documents",
+        "chunk_id": "bourse/procedure.md:p1:validite-des-documents:1",
     }
-    assert chunk.page_content.startswith("Le dossier se dépose avant le 31 janvier")
+    assert "180 jours" in chunk.page_content
 
 
 def test_every_section_expected_by_the_exam_exists_as_a_chunk():

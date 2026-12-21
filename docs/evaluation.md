@@ -41,3 +41,21 @@ Reading:
 - Limits: the questions were written by the RAG owner, who knows the corpus. The
   inscription and stage procedures have only 2 sections each, so Recall@3 is trivially
   reached there as soon as something is returned. Rerun after the corpus is enriched.
+
+### Baseline v2: BM25 on the official corpus (2026-12-21, 45 questions)
+
+Corpus change: `bourse` and `inscription` rewritten from official sources (ENSET
+Mohammedia, Université Cadi Ayyad), see `docs/corpus-recherche.md`. `stage` unchanged
+(still fictive). Exam updated: the amount and the complaints of the scholarship are now
+answerable, new questions for the new sections. **This is the reference for task 6.**
+
+| Type | n | R@1 | R@3 | MRR | Abstention |
+|---|---|---|---|---|---|
+| direct | 17 | 1.00 | 1.00 | 1.00 | - |
+| reformulee | 19 | 0.53 | 0.74 | 0.63 | - |
+| hors_sujet | 9 | - | - | - | 0.11 |
+| global (direct + reformulee) | 36 | 0.75 | 0.86 | 0.81 | - |
+
+Reading: rephrased questions still fail about half the time at rank 1, and BM25 answers
+8 off-topic questions out of 9: a longer corpus means more shared words, so abstention
+got worse (0.33 → 0.11).

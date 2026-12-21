@@ -12,42 +12,58 @@
 # changer le score retrieval_top1 de ce script.
 # Idéalement, faire écrire d'autres questions "reformulee" par des coéquipiers qui n'ont
 # pas lu le corpus : c'est le test le plus honnête.
+#
+# Version 2 (21/12/2026) : corpus bourse et inscription remplacés par des sources
+# officielles ; le montant et les réclamations de la bourse ne sont plus hors sujet.
 
 # ---------------------------------------------------------------- bourse
+- {procedure: bourse, type: direct, question: "Quel organisme gère la bourse et où faire la demande en ligne ?", sections: ["Organisme et demande en ligne"]}
 - {procedure: bourse, type: direct, question: "Quelles sont les pièces obligatoires pour la demande de bourse ?", sections: ["Pièces obligatoires"]}
 - {procedure: bourse, type: direct, question: "Quelle est la durée de validité de l'attestation de revenus ?", sections: ["Validité des documents"]}
 - {procedure: bourse, type: direct, question: "Quelle est la date limite de dépôt du dossier ?", sections: ["Délais de dépôt"]}
 - {procedure: bourse, type: direct, question: "Quels sont les critères de validation du dossier ?", sections: ["Critères de validation"]}
 - {procedure: bourse, type: direct, question: "Qui est éligible à la bourse ?", sections: ["Éligibilité"]}
+- {procedure: bourse, type: direct, question: "Quel est le montant de la bourse ?", sections: ["Montants de la bourse"]}
+- {procedure: bourse, type: direct, question: "Comment faire une réclamation pour la bourse ?", sections: ["Réclamations"]}
 - {procedure: bourse, type: direct, question: "Comment remplir le formulaire ?", sections: ["Instructions de remplissage"]}
 - {procedure: bourse, type: direct, question: "Les fichiers importés sont-ils conservés ?", sections: ["Protection des données"]}
 
+- {procedure: bourse, type: reformulee, question: "Sur quel site je dépose ma demande d'aide financière ?", sections: ["Organisme et demande en ligne"]}
 - {procedure: bourse, type: reformulee, question: "Qu'est-ce que je dois préparer comme papiers pour demander l'aide financière ?", sections: ["Pièces obligatoires"]}
 - {procedure: bourse, type: reformulee, question: "Combien de temps le justificatif de salaire de mes parents reste-t-il accepté ?", sections: ["Validité des documents"]}
 - {procedure: bourse, type: reformulee, question: "Jusqu'à quand puis-je envoyer ma demande ?", sections: ["Délais de dépôt"]}
 - {procedure: bourse, type: reformulee, question: "Que se passe-t-il si mon prénom est écrit différemment sur deux papiers ?", sections: ["Critères de validation"]}
-- {procedure: bourse, type: reformulee, question: "Est-ce que je peux postuler si je suis en première année ?", sections: ["Éligibilité"]}
+- {procedure: bourse, type: reformulee, question: "Est-ce que je peux postuler si j'ai 27 ans ?", sections: ["Éligibilité"]}
+- {procedure: bourse, type: reformulee, question: "Combien je touche si mes parents habitent près de la fac ?", sections: ["Montants de la bourse"]}
+- {procedure: bourse, type: reformulee, question: "Que faire si ma demande est refusée ou bloquée ?", sections: ["Réclamations"]}
 - {procedure: bourse, type: reformulee, question: "Pourquoi une case est restée vide sur ma demande ?", sections: ["Instructions de remplissage"]}
 - {procedure: bourse, type: reformulee, question: "Que faites-vous de mes informations personnelles après l'envoi ?", sections: ["Protection des données"]}
 - {procedure: bourse, type: reformulee, question: "Mon justificatif de salaire date de l'an dernier, est-ce que ça passe ?", sections: ["Validité des documents", "Critères de validation"]}
 
-- {procedure: bourse, type: hors_sujet, question: "Quel est le montant de la bourse ?", sections: []}
-- {procedure: bourse, type: hors_sujet, question: "À quelle date l'argent est-il versé chaque mois ?", sections: []}
+- {procedure: bourse, type: hors_sujet, question: "Puis-je cumuler cette aide avec une bourse d'une fondation privée ?", sections: []}
 - {procedure: bourse, type: hors_sujet, question: "Puis-je obtenir une chambre en résidence universitaire ?", sections: []}
-- {procedure: bourse, type: hors_sujet, question: "Comment faire un recours si ma demande est refusée ?", sections: []}
 - {procedure: bourse, type: hors_sujet, question: "Quels sont les horaires d'ouverture du service ?", sections: []}
+- {procedure: bourse, type: hors_sujet, question: "Existe-t-il une bourse pour étudier en France ?", sections: []}
 
 # ---------------------------------------------------------------- inscription
 - {procedure: inscription, type: direct, question: "Quelles pièces faut-il pour l'inscription ?", sections: ["Pièces obligatoires"]}
+- {procedure: inscription, type: direct, question: "Quand a lieu l'inscription en master ?", sections: ["Inscription en master"]}
+- {procedure: inscription, type: direct, question: "Où obtenir l'attestation d'assurance ?", sections: ["Attestation d'assurance"]}
+- {procedure: inscription, type: direct, question: "Comment contacter l'école pour l'inscription ?", sections: ["Contact"]}
 - {procedure: inscription, type: direct, question: "Quels sont les critères de validation de l'inscription ?", sections: ["Critères de validation"]}
 
-- {procedure: inscription, type: reformulee, question: "Que dois-je apporter pour m'inscrire à l'université ?", sections: ["Pièces obligatoires"]}
+- {procedure: inscription, type: reformulee, question: "Que dois-je apporter pour m'inscrire en première année d'ingénieur ?", sections: ["Pièces obligatoires"]}
+- {procedure: inscription, type: reformulee, question: "Une déclaration sur l'honneur suffit-elle pour prouver que je ne travaille pas ?", sections: ["Attestation de non-emploi"]}
+- {procedure: inscription, type: reformulee, question: "Quand puis-je postuler au concours pour devenir ingénieur ?", sections: ["Accès au cycle ingénieur"]}
+- {procedure: inscription, type: reformulee, question: "Que risque-t-on si on ment dans son dossier ?", sections: ["Fausses déclarations"]}
+- {procedure: inscription, type: reformulee, question: "Je suis admis après le CNC, quel jour dois-je venir à l'école ?", sections: ["Inscription en première année du cycle ingénieur"]}
 - {procedure: inscription, type: reformulee, question: "Mon nom de famille est mal orthographié sur un papier, est-ce un problème ?", sections: ["Critères de validation"]}
 
 - {procedure: inscription, type: hors_sujet, question: "Combien coûtent les frais d'inscription ?", sections: []}
 - {procedure: inscription, type: hors_sujet, question: "Puis-je changer de filière en cours d'année ?", sections: []}
+- {procedure: inscription, type: hors_sujet, question: "Comment se réinscrire en deuxième année ?", sections: []}
 
-# ---------------------------------------------------------------- stage
+# ---------------------------------------------------------------- stage (corpus encore fictif)
 - {procedure: stage, type: direct, question: "Quelles sont les pièces obligatoires pour la convention de stage ?", sections: ["Pièces obligatoires"]}
 - {procedure: stage, type: direct, question: "Quel est le délai de dépôt de la convention ?", sections: ["Délais de dépôt"]}
 
