@@ -1,0 +1,25 @@
+# ChromaDB seul, pour le RAG (étudiant 2).
+# Base vectorielle : stocke les chunks des procédures, leurs embeddings et leurs métadonnées.
+#
+# Démarrer   : docker compose -f docker-compose.chroma.yml up -d
+# Vérifier   : curl http://localhost:8001/api/v2/heartbeat
+# Arrêter    : docker compose -f docker-compose.chroma.yml down      (les données restent)
+# Tout vider : docker compose -f docker-compose.chroma.yml down -v   (supprime les données)
+#
+# Le backend s'y connecte avec CHROMA_HOST=localhost et CHROMA_PORT=8001.
+services:
+  chroma:
+    image: chromadb/chroma:1.5.9  # version fixée : le client Python chromadb doit rester compatible
+    container_name: n7-chroma
+    ports:
+      # 8001 sur la machine (8000 est pris par le backend FastAPI).
+      # 127.0.0.1 : accessible seulement depuis cet ordinateur, car Chroma n'a pas d'authentification ici.
+      - "127.0.0.1:8001:8000"
+    volumes:
+      - chroma-data:/data  # les données survivent à l'arrêt du conteneur
+    environment:
+      ANONYMIZED_TELEMETRY: "FALSE"  # pas d'envoi de statistiques d'usage
+    restart: unless-stopped
+
+volumes:
+  chroma-data:
