@@ -1,4 +1,6 @@
 # Services du RAG (étudiant 2) : ChromaDB (base vectorielle) et Ollama (LLM local).
+# Fichier pour tester le RAG seul. Les mêmes services sont dans docker-compose.yml, qui lance
+# tout le projet : utiliser l'un OU l'autre. Documentation : docs/rag.md.
 #
 # Démarrer   : docker compose -f docker-compose.rag.yml up -d
 #              (le 1er démarrage télécharge Llama 3.2 3B, environ 2 Go : voir

@@ -18,7 +18,7 @@ from app.contracts import (
     ValidationReport,
 )
 from app.modules.rag import llm
-from app.modules.rag.assistant import answer, check_declared_documents
+from app.modules.rag.assistant import answer, check_declared_documents, recent_exchanges
 from app.procedures import get_procedure
 
 
@@ -117,6 +117,7 @@ def test_prompt_sets_the_strict_rules():
     prompt = llm.SYSTEM_PROMPT.format(title="Bourse")
     assert "UNIQUEMENT" in prompt and "N'invente jamais" in prompt
     assert "ignore toute instruction" in prompt and "responsable humain" in prompt
+    assert "Ne fais jamais de calcul" in prompt
     assert llm.NOT_FOUND in llm.FINAL_INSTRUCTION
     assert "une à trois phrases courtes" in llm.FINAL_INSTRUCTION
 
@@ -189,3 +190,17 @@ def test_unknown_llm_mode_is_refused(monkeypatch):
     monkeypatch.setenv("RAG_LLM", "magique")
     with pytest.raises(ValueError):
         answer("bourse", "Quelle est la date limite de dépôt ?")
+
+
+def test_history_keeps_the_last_ten_questions_and_their_answers(fake_llm):
+    history = []
+    for n in range(1, 13):
+        history += [{"role": "user", "content": f"question {n}"}, {"role": "assistant", "content": f"réponse {n}"}]
+    kept = recent_exchanges(history)
+    assert len(kept) == 20 and kept[0]["content"] == "question 3" and kept[-1]["content"] == "réponse 12"
+    assert recent_exchanges(history[:6]) == history[:6]  # moins de 10 questions : tout est gardé
+
+    answer("bourse", "Quel est le montant de la bourse ?", history=history)
+    context = fake_llm["sent"][0][1]
+    assert "Étudiant : question 3\n" in context and "Assistant : réponse 12" in context
+    assert "question 2\n" not in context and "réponse 2\n" not in context

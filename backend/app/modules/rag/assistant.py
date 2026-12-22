@@ -28,7 +28,7 @@ from app.text import normalize
 log = logging.getLogger(__name__)
 
 PASSAGES = 3  # passages de la procédure donnés au LLM
-HISTORY_TURNS = 4  # derniers messages de la conversation donnés au LLM
+HISTORY_EXCHANGES = 10  # dernières questions de l'étudiant, avec leurs réponses, données au LLM
 MAX_VALUE = 300  # longueur maximale d'une valeur libre recopiée dans le prompt
 
 FILE_STATE_WORDS = ("dossier", "manque", "manquant", "incomplet", "etat", "erreur", "document", "piece")
@@ -59,7 +59,9 @@ def answer(
                    document (noms, dates…).
     documents    : liste des documents que l'étudiant dit avoir, par exemple
                    ["CIN", "relevé de notes"] : les pièces manquantes sont calculées ici.
-    history      : messages précédents, [{"role": "user" | "assistant", "content": "..."}].
+    history      : messages précédents, du plus ancien au plus récent,
+                   [{"role": "user" | "assistant", "content": "..."}]. Les 10 dernières
+                   questions et leurs réponses sont données au LLM.
     **extra      : toute autre information libre donnée par l'étudiant (age=27,
                    ville="Rabat"…). Transmise au LLM comme information non vérifiée.
     """
@@ -185,11 +187,19 @@ def build_context(
     if history:
         blocks.append("CONVERSATION PRÉCÉDENTE\n" + "\n".join(
             f"- {'Étudiant' if m.get('role') == 'user' else 'Assistant'} : {_clip(m.get('content', ''))}"
-            for m in history[-HISTORY_TURNS:]
+            for m in recent_exchanges(history)
         ))
     blocks.append(f"QUESTION\n{_clip(question, 1000)}")
     blocks.append(llm.FINAL_INSTRUCTION)
     return "\n\n".join(blocks)
+
+
+def recent_exchanges(history: list[dict], exchanges: int = HISTORY_EXCHANGES) -> list[dict]:
+    """Les `exchanges` dernières questions de l'étudiant et tout ce qui les suit (les réponses)."""
+    questions = [i for i, m in enumerate(history) if m.get("role") == "user"]
+    if len(questions) <= exchanges:
+        return history
+    return history[questions[-exchanges]:]
 
 
 def _report_block(report: ValidationReport) -> str:
