@@ -35,7 +35,11 @@ def _prefixes(name: str) -> tuple[str, str]:
 @lru_cache
 def get_embeddings() -> HuggingFaceEmbeddings:
     """Le modèle est lourd à charger : une seule instance pour tout le processus."""
-    name = model_name()
+    return make_embeddings(model_name())
+
+
+def make_embeddings(name: str) -> HuggingFaceEmbeddings:
+    """Charge un modèle par son nom Hugging Face (utilisé aussi par l'expérience)."""
     passage, query = _prefixes(name)
     return HuggingFaceEmbeddings(
         model_name=name,

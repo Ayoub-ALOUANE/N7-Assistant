@@ -13,7 +13,7 @@ from langchain_core.documents import Document  # noqa: E402
 from langchain_core.embeddings import DeterministicFakeEmbedding  # noqa: E402
 
 from app.modules.rag.chunker import chunk_procedure  # noqa: E402
-from app.modules.rag.vector_store import COLLECTION, count, get_store, index_procedure, search  # noqa: E402
+from app.modules.rag.vector_store import COLLECTION, count, excerpt, get_store, index_procedure, search  # noqa: E402
 
 
 @pytest.fixture
@@ -58,9 +58,11 @@ def test_search_keeps_metadata_and_gives_a_similarity(store):
     index_procedure(store, "bourse", chunks)
     target = chunks[2]
     # Embeddings factices : un texte identique donne le même vecteur, donc similarité 1.
-    doc, similarity = search(store, "bourse", target.page_content, k=1)[0]
+    # Le texte rangé commence par le titre de la section ; excerpt() le retire.
+    doc, similarity = search(store, "bourse", f"{target.metadata['section']}\n\n{target.page_content}", k=1)[0]
     assert doc.metadata == target.metadata
     assert similarity == pytest.approx(1.0, abs=1e-4)
+    assert excerpt(doc) == target.page_content
 
 
 def test_unknown_procedure_gives_nothing(store):

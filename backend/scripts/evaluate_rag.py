@@ -9,8 +9,11 @@ Fait passer l'examen de data/evaluation/rag_questions.yaml à `search()` et calc
 Lancer depuis backend/ :
     python -m scripts.evaluate_rag            # tableau + erreurs
     python -m scripts.evaluate_rag --k 5      # autre valeur de k
+    python -m scripts.evaluate_rag --mode bm25            # forcer un moteur (auto, dense, hybrid, bm25)
+    python -m scripts.evaluate_rag --mode dense --min-similarity 0.85   # tester un autre seuil
 """
 import argparse
+import os
 import re
 
 import yaml
@@ -134,7 +137,14 @@ def print_report(scores: dict, errors: list[dict], k: int) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--k", type=int, default=3, help="nombre de résultats regardés")
+    parser.add_argument("--mode", choices=["auto", "dense", "hybrid", "bm25"], help="moteur de recherche (défaut : RAG_SEARCH)")
+    parser.add_argument("--min-similarity", type=float, help="seuil d'abstention du moteur dense")
     args = parser.parse_args()
+    if args.mode:
+        os.environ["RAG_SEARCH"] = args.mode
+    if args.min_similarity is not None:
+        os.environ["RAG_MIN_SIMILARITY"] = str(args.min_similarity)
+    print(f"Moteur : {os.getenv('RAG_SEARCH', 'auto')}")
 
     questions = load_questions()
     problems = check_questions(questions)

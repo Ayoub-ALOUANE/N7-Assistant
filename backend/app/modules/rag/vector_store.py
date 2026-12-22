@@ -43,6 +43,24 @@ def get_store(client: chromadb.ClientAPI | None = None, embeddings: Embeddings |
     )
 
 
+def _with_title(chunk: Document) -> Document:
+    """Le texte rangé commence par le titre de sa section.
+
+    Le chunker retire les titres "## ..." du texte ; or le titre résume la section
+    ("Délais de dépôt") et aide beaucoup la recherche par le sens.
+    """
+    section = chunk.metadata.get("section", "")
+    return Document(page_content=f"{section}\n\n{chunk.page_content}", metadata=chunk.metadata)
+
+
+def excerpt(document: Document) -> str:
+    """Le texte du chunk sans le titre ajouté par _with_title (pour les citations)."""
+    section = document.metadata.get("section", "")
+    prefix = f"{section}\n\n"
+    text = document.page_content
+    return text[len(prefix):] if text.startswith(prefix) else text
+
+
 def index_procedure(store: Chroma, procedure_id: str, chunks: list[Document]) -> int:
     """Remplace les chunks d'une procédure par ceux donnés. Renvoie le nombre rangé.
 
@@ -53,7 +71,7 @@ def index_procedure(store: Chroma, procedure_id: str, chunks: list[Document]) ->
     if old:
         store.delete(ids=old)
     if chunks:
-        store.add_documents(chunks, ids=[c.metadata["chunk_id"] for c in chunks])
+        store.add_documents([_with_title(c) for c in chunks], ids=[c.metadata["chunk_id"] for c in chunks])
     return len(chunks)
 
 
@@ -61,7 +79,7 @@ def search(store: Chroma, procedure_id: str, question: str, k: int = 3) -> list[
     """Les k chunks de la procédure les plus proches de la question, avec leur similarité.
 
     Similarité cosinus entre -1 et 1 : plus elle est haute, plus le sens est proche.
-    Aucun seuil ici : le seuil d'abstention sera réglé à la tâche 5, avec l'examen.
+    Aucun seuil ici : le seuil d'abstention est appliqué dans retriever.py.
     """
     results = store.similarity_search_with_score(question, k=k, filter={"procedure_id": procedure_id})
     return [(doc, 1 - distance) for doc, distance in results]
