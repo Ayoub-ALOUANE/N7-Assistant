@@ -10,3 +10,5 @@ langchain-text-splitters>=1.0,<2
 # RAG (student 2): embeddings and ChromaDB through LangChain
 langchain-huggingface>=1.0,<2
 langchain-chroma>=1.0,<2
+# RAG (student 2): LLM served by Ollama (docker-compose.rag.yml)
+langchain-ollama>=1.0,<2

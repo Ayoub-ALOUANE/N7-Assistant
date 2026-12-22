@@ -1,0 +1,51 @@
+# Services du RAG (étudiant 2) : ChromaDB (base vectorielle) et Ollama (LLM local).
+#
+# Démarrer   : docker compose -f docker-compose.rag.yml up -d
+#              (le 1er démarrage télécharge Llama 3.2 3B, environ 2 Go : voir
+#               docker compose -f docker-compose.rag.yml logs -f ollama-pull)
+# Vérifier   : curl http://localhost:8001/api/v2/heartbeat     (ChromaDB)
+#              curl http://localhost:11435/api/tags             (Ollama : modèles installés)
+# Arrêter    : docker compose -f docker-compose.rag.yml down      (données et modèles gardés)
+# Tout vider : docker compose -f docker-compose.rag.yml down -v   (supprime aussi le modèle)
+#
+# Le backend s'y connecte avec CHROMA_HOST/CHROMA_PORT (localhost:8001)
+# et OLLAMA_URL (http://localhost:11435), OLLAMA_MODEL (llama3.2:3b).
+# Les ports ne sont ouverts que sur 127.0.0.1 : ces services n'ont pas d'authentification.
+services:
+  chroma:
+    image: chromadb/chroma:1.5.9  # version fixée : le client Python chromadb doit rester compatible
+    container_name: n7-chroma
+    ports:
+      - "127.0.0.1:8001:8000"  # 8001 sur la machine : 8000 est pris par le backend FastAPI
+    volumes:
+      - chroma-data:/data  # les données survivent à l'arrêt du conteneur
+    environment:
+      ANONYMIZED_TELEMETRY: "FALSE"  # pas d'envoi de statistiques d'usage
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:0.40.25  # version fixée ; tourne sur CPU (pas de GPU nécessaire)
+    container_name: n7-ollama
+    ports:
+      # 11435 sur la machine : 11434 est souvent pris par un Ollama installé hors Docker
+      - "127.0.0.1:11435:11434"
+    volumes:
+      - ollama-data:/root/.ollama  # le modèle téléchargé est gardé
+    environment:
+      OLLAMA_KEEP_ALIVE: "30m"  # garder le modèle en mémoire 30 min après la dernière question
+    restart: unless-stopped
+
+  # Télécharge le modèle au démarrage, puis s'arrête (rien à faire s'il est déjà là).
+  # Pour essayer un autre modèle : OLLAMA_MODEL=qwen3.5:4b docker compose -f docker-compose.rag.yml up -d
+  ollama-pull:
+    image: ollama/ollama:0.40.25
+    container_name: n7-ollama-pull
+    depends_on: [ollama]
+    environment:
+      OLLAMA_HOST: ollama:11434
+    entrypoint: ["/bin/sh", "-c", "sleep 3 && ollama pull ${OLLAMA_MODEL:-llama3.2:3b}"]
+    restart: "no"
+
+volumes:
+  chroma-data:
+  ollama-data:

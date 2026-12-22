@@ -1,7 +1,7 @@
 """Connexion à ChromaDB : ranger les chunks et chercher les plus proches d'une question.
 Owner: student 2.
 
-ChromaDB tourne dans Docker (docker-compose.chroma.yml, à la racine du dépôt).
+ChromaDB tourne dans Docker (docker-compose.rag.yml, à la racine du dépôt).
 Réglages : CHROMA_HOST (défaut localhost) et CHROMA_PORT (défaut 8001).
 
 Une seule collection, "procedures", pour toutes les procédures. Chaque chunk garde
