@@ -583,39 +583,17 @@ def _map_raw_line(
     )
 
 
-def ocr_document(
-    source: str | Path | bytes | bytearray,
+def ocr_loaded_document(
+    loaded: LoadedDocument,
     *,
-    engine: PaddleOcrEngine | None = None,
-    lang: str = DEFAULT_OCR_LANG,
-    use_gpu: bool = False,
-    enable_mkldnn: bool = False,
-    pdf_dpi: int = DEFAULT_PDF_DPI,
-    max_pdf_pages: int = DEFAULT_MAX_PDF_PAGES,
-    max_image_pixels: int = DEFAULT_MAX_IMAGE_PIXELS,
+    engine: PaddleOcrEngine | Any,
     preprocess: bool = True,
     preprocess_kwargs: dict[str, Any] | None = None,
     min_image_side: int = MIN_OCR_SIDE,
     low_quality_threshold: float = LOW_QUALITY_SCORE_THRESHOLD,
     merge_lines: bool = True,
 ) -> OcrResult:
-    """Run the full OCR pipeline on an image or PDF.
-
-    ``engine`` can be injected for tests or for the future FastAPI service.
-    """
-    if engine is None:
-        engine = PaddleOcrEngine(
-            lang=lang,
-            use_gpu=use_gpu,
-            enable_mkldnn=enable_mkldnn,
-        )
-    loaded = load_document_pages(
-        source,
-        pdf_dpi=pdf_dpi,
-        max_pdf_pages=max_pdf_pages,
-        max_image_pixels=max_image_pixels,
-    )
-
+    """Run preprocessing + OCR + coordinate reprojection on loaded pages."""
     all_lines: list[OcrLine] = []
     pages: list[OcrPage] = []
     warnings: list[str] = []
@@ -702,4 +680,47 @@ def ocr_document(
         pages=pages,
         warnings=warnings,
         low_quality=bool(warnings),
+    )
+
+
+def ocr_document(
+    source: str | Path | bytes | bytearray,
+    *,
+    engine: PaddleOcrEngine | None = None,
+    lang: str = DEFAULT_OCR_LANG,
+    use_gpu: bool = False,
+    enable_mkldnn: bool = False,
+    pdf_dpi: int = DEFAULT_PDF_DPI,
+    max_pdf_pages: int = DEFAULT_MAX_PDF_PAGES,
+    max_image_pixels: int = DEFAULT_MAX_IMAGE_PIXELS,
+    preprocess: bool = True,
+    preprocess_kwargs: dict[str, Any] | None = None,
+    min_image_side: int = MIN_OCR_SIDE,
+    low_quality_threshold: float = LOW_QUALITY_SCORE_THRESHOLD,
+    merge_lines: bool = True,
+) -> OcrResult:
+    """Run the full OCR pipeline on an image or PDF.
+
+    ``engine`` can be injected for tests or for the FastAPI service.
+    """
+    if engine is None:
+        engine = PaddleOcrEngine(
+            lang=lang,
+            use_gpu=use_gpu,
+            enable_mkldnn=enable_mkldnn,
+        )
+    loaded = load_document_pages(
+        source,
+        pdf_dpi=pdf_dpi,
+        max_pdf_pages=max_pdf_pages,
+        max_image_pixels=max_image_pixels,
+    )
+    return ocr_loaded_document(
+        loaded,
+        engine=engine,
+        preprocess=preprocess,
+        preprocess_kwargs=preprocess_kwargs,
+        min_image_side=min_image_side,
+        low_quality_threshold=low_quality_threshold,
+        merge_lines=merge_lines,
     )

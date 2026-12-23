@@ -9,7 +9,7 @@ Il reconnaît le type d'un document administratif, extrait son texte par OCR et 
 
 ---
 
-## État actuel : Phase 5 terminée — en attente de validation
+## État actuel : Phase 6 terminée — en attente de validation
 
 | Phase | Statut |
 |---|---|
@@ -17,11 +17,11 @@ Il reconnaît le type d'un document administratif, extrait son texte par OCR et 
 | 2. Dataset et validation | ✅ Terminée et commitée |
 | 3. Préprocessing et classification ResNet18 | ✅ Terminée et commitée |
 | 4. OCR PaddleOCR + PDF PyMuPDF | ✅ Terminée et commitée |
-| 5. Extraction des champs | ✅ Terminée — en attente de validation |
-| 6. API FastAPI | ⏳ À venir |
+| 5. Extraction des champs | ✅ Terminée et commitée |
+| 6. API FastAPI | ✅ Terminée — en attente de validation |
 | 7. Tests, évaluation et documentation finale | ⏳ À venir |
 
-Le fichier Python de la phase 6 est encore un **placeholder d'architecture** : il contient uniquement sa docstring. Le contrat et le découpage sont décrits dans [`docs/phase-1-architecture.md`](docs/phase-1-architecture.md) ; le dataset dans [`docs/phase-2-dataset.md`](docs/phase-2-dataset.md) ; la classification dans [`docs/phase-3-classification.md`](docs/phase-3-classification.md) ; l'OCR et le PDF dans [`docs/phase-4-ocr.md`](docs/phase-4-ocr.md) ; l'extraction des champs dans [`docs/phase-5-extraction.md`](docs/phase-5-extraction.md).
+Le contrat et le découpage sont décrits dans [`docs/phase-1-architecture.md`](docs/phase-1-architecture.md) ; le dataset dans [`docs/phase-2-dataset.md`](docs/phase-2-dataset.md) ; la classification dans [`docs/phase-3-classification.md`](docs/phase-3-classification.md) ; l'OCR et le PDF dans [`docs/phase-4-ocr.md`](docs/phase-4-ocr.md) ; l'extraction des champs dans [`docs/phase-5-extraction.md`](docs/phase-5-extraction.md) ; l'API dans [`docs/phase-6-api.md`](docs/phase-6-api.md).
 
 ---
 
@@ -69,7 +69,7 @@ Copier ensuite `.env.example` vers `.env` et ajuster si nécessaire.
 
 ---
 
-## Vérification des Phases 1 à 5
+## Vérification des Phases 1 à 6
 
 ```powershell
 cd document_ai
@@ -104,7 +104,11 @@ python scripts/run_extraction.py --input dataset/extraction/images/SYN-CIN-0001.
 python scripts/run_extraction.py --input document.pdf --type DIPLOME --json
 python scripts/run_extraction.py --text-file ocr.txt --type CIN --json
 
-# Tests (Phases 1 à 5)
+# API FastAPI (Swagger sur http://127.0.0.1:8001/docs)
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
+# ou : python -m app.main
+
+# Tests (Phases 1 à 6)
 python -m unittest discover -s tests -v
 # ou : pytest -q
 
@@ -144,12 +148,23 @@ python -m pytest tests/test_phase4_ocr.py -q -rs
 
 ---
 
+## Résultats Phase 6 (exécution réelle)
+
+- API FastAPI avec les 5 endpoints du contrat, schémas Pydantic et Swagger sur `/docs`.
+- Orchestration en mémoire : validation extension/signature/taille, limites PDF/pixels, chargement unique, OCR et extraction Phase 5, nettoyage sans fichier temporaire.
+- Test réel `POST /api/v1/documents/analyze` sur `SYN-CIN-0001.png` (vrai checkpoint + vrai PaddleOCR) : `200`, `CIN` (`classification_confidence = 0.6121`), `PROCESSED`, 4/4 champs `FOUND` avec confiances `0.9707` à `0.9962`, `page` et `bbox` d'origine.
+- `GET /api/v1/health` → `200`, `status = ok`.
+- 20 tests Phase 6 (erreurs 400/413/415/422/500/503, `UNKNOWN`, confidentialité, absence de fuite de détails internes). Détails dans [`docs/phase-6-api.md`](docs/phase-6-api.md).
+
+---
+
 ## Arborescence
 
 ```text
 document_ai/
 ├── app/
 │   ├── main.py                     # application FastAPI (Phase 6)
+│   ├── config.py                   # configuration Pydantic Settings (Phase 6)
 │   ├── api/routes.py               # endpoints REST (Phase 6)
 │   ├── dataset/
 │   │   ├── schema.py               # constantes et champs attendus (Phase 2)
@@ -189,7 +204,8 @@ document_ai/
 │   ├── phase-2-dataset.md
 │   ├── phase-3-classification.md
 │   ├── phase-4-ocr.md
-│   └── phase-5-extraction.md
+│   ├── phase-5-extraction.md
+│   └── phase-6-api.md
 ├── requirements.txt
 ├── requirements-dev.txt
 ├── requirements.lock.txt
@@ -199,17 +215,17 @@ document_ai/
 
 ---
 
-## Contrat cible de l'API
+## Contrat de l'API
 
-| Méthode | Endpoint | Phase |
+| Méthode | Endpoint | Rôle |
 |---|---|---|
-| `POST` | `/api/v1/documents/analyze` | 6 |
-| `POST` | `/api/v1/documents/classify` | 6 |
-| `POST` | `/api/v1/documents/ocr` | 6 |
-| `POST` | `/api/v1/documents/extract` | 6 |
-| `GET` | `/api/v1/health` | 6 |
+| `POST` | `/api/v1/documents/analyze` | pipeline complet classification + OCR + extraction |
+| `POST` | `/api/v1/documents/classify` | classification seule |
+| `POST` | `/api/v1/documents/ocr` | OCR seul |
+| `POST` | `/api/v1/documents/extract` | extraction seule (`document_type` optionnel) |
+| `GET` | `/api/v1/health` | état du service |
 
-Swagger sera disponible sur `http://127.0.0.1:8001/docs`.
+Swagger est disponible sur `http://127.0.0.1:8001/docs`.
 
 Exemple de réponse attendue pour `POST /api/v1/documents/analyze` (corps multipart avec le champ `file`) :
 
@@ -256,7 +272,7 @@ Chaque type possède ses champs et ses règles dans `app/extraction/document_rul
 
 - Formats acceptés : JPG, JPEG, PNG, PDF.
 - Limites configurables : taille, pages PDF, pixels image.
-- Aucun upload brut conservé après la requête ; nettoyage dans un bloc `finally`.
+- Aucun upload brut écrit sur disque : traitement en mémoire, flux fermé dans un bloc `finally`, aucun fichier temporaire persistant.
 - Identifiant généré aléatoirement, jamais dérivé du nom de fichier.
-- Logs sans contenu OCR ni données personnelles.
+- Logs sans contenu OCR ni données personnelles ; erreurs 500 génériques.
 - Champs incertains laissés à confirmer par un humain ; aucune valeur inventée.
