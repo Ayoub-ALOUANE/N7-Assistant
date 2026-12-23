@@ -1,6 +1,6 @@
 # Document AI — Phase 6 : API FastAPI et orchestration
 
-> **Statut :** Phase 6 terminée, en attente de validation.
+> **Statut :** Phase 6 terminée, validée et commitée.
 > **Branche :** `feature/student1-document-ai`.
 > **Périmètre :** documents fictifs/anonymisés uniquement ; aucune valeur n'est inventée.
 

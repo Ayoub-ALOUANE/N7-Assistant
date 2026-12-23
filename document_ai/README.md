@@ -9,7 +9,7 @@ Il reconnaît le type d'un document administratif, extrait son texte par OCR et 
 
 ---
 
-## État actuel : Phase 6 terminée — en attente de validation
+## État actuel : Phase 7 terminée — validée et commitée
 
 | Phase | Statut |
 |---|---|
@@ -18,10 +18,10 @@ Il reconnaît le type d'un document administratif, extrait son texte par OCR et 
 | 3. Préprocessing et classification ResNet18 | ✅ Terminée et commitée |
 | 4. OCR PaddleOCR + PDF PyMuPDF | ✅ Terminée et commitée |
 | 5. Extraction des champs | ✅ Terminée et commitée |
-| 6. API FastAPI | ✅ Terminée — en attente de validation |
-| 7. Tests, évaluation et documentation finale | ⏳ À venir |
+| 6. API FastAPI | ✅ Terminée et commitée |
+| 7. Tests, évaluation et documentation finale | ✅ Terminée, validée et commitée |
 
-Le contrat et le découpage sont décrits dans [`docs/phase-1-architecture.md`](docs/phase-1-architecture.md) ; le dataset dans [`docs/phase-2-dataset.md`](docs/phase-2-dataset.md) ; la classification dans [`docs/phase-3-classification.md`](docs/phase-3-classification.md) ; l'OCR et le PDF dans [`docs/phase-4-ocr.md`](docs/phase-4-ocr.md) ; l'extraction des champs dans [`docs/phase-5-extraction.md`](docs/phase-5-extraction.md) ; l'API dans [`docs/phase-6-api.md`](docs/phase-6-api.md).
+Le contrat et le découpage sont décrits dans [`docs/phase-1-architecture.md`](docs/phase-1-architecture.md) ; le dataset dans [`docs/phase-2-dataset.md`](docs/phase-2-dataset.md) ; la classification dans [`docs/phase-3-classification.md`](docs/phase-3-classification.md) ; l'OCR et le PDF dans [`docs/phase-4-ocr.md`](docs/phase-4-ocr.md) ; l'extraction des champs dans [`docs/phase-5-extraction.md`](docs/phase-5-extraction.md) ; l'API dans [`docs/phase-6-api.md`](docs/phase-6-api.md) ; l'évaluation finale dans [`docs/phase-7-evaluation.md`](docs/phase-7-evaluation.md).
 
 ---
 
@@ -69,7 +69,7 @@ Copier ensuite `.env.example` vers `.env` et ajuster si nécessaire.
 
 ---
 
-## Vérification des Phases 1 à 6
+## Vérification des Phases 1 à 7
 
 ```powershell
 cd document_ai
@@ -108,7 +108,12 @@ python scripts/run_extraction.py --text-file ocr.txt --type CIN --json
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
 # ou : python -m app.main
 
-# Tests (Phases 1 à 6)
+# Évaluation reproductible (classification test + OCR/extraction 72 documents)
+python scripts/evaluate.py
+python scripts/evaluate.py --skip-classification
+python scripts/evaluate.py --json
+
+# Tests (Phases 1 à 7)
 python -m unittest discover -s tests -v
 # ou : pytest -q
 
@@ -152,9 +157,86 @@ python -m pytest tests/test_phase4_ocr.py -q -rs
 
 - API FastAPI avec les 5 endpoints du contrat, schémas Pydantic et Swagger sur `/docs`.
 - Orchestration en mémoire : validation extension/signature/taille, limites PDF/pixels, chargement unique, OCR et extraction Phase 5, nettoyage sans fichier temporaire.
-- Test réel `POST /api/v1/documents/analyze` sur `SYN-CIN-0001.png` (vrai checkpoint + vrai PaddleOCR) : `200`, `CIN` (`classification_confidence = 0.6121`), `PROCESSED`, 4/4 champs `FOUND` avec confiances `0.9707` à `0.9962`, `page` et `bbox` d'origine.
+- Test réel `POST /api/v1/documents/analyze` sur `SYN-CIN-0001.png` (vrai checkpoint + vrai PaddleOCR) : `200`, `CIN` (`classification_confidence = 0.612103`), `PROCESSED`, 4/4 champs `FOUND` avec confiances `0.9707` à `0.9962`, `page` et `bbox` d'origine.
 - `GET /api/v1/health` → `200`, `status = ok`.
 - 20 tests Phase 6 (erreurs 400/413/415/422/500/503, `UNKNOWN`, confidentialité, absence de fuite de détails internes). Détails dans [`docs/phase-6-api.md`](docs/phase-6-api.md).
+
+---
+
+## Résultats Phase 7 (évaluation réelle reproductible)
+
+Rapport complet : [`reports/phase7_evaluation.json`](reports/phase7_evaluation.json). Détails méthodologiques dans [`docs/phase-7-evaluation.md`](docs/phase-7-evaluation.md). Toutes les valeurs proviennent de l'exécution réelle sur le dataset synthétique (documents fictifs).
+
+### Classification ResNet18 — split `test` (12 images, seuil `0.40`)
+
+| Métrique | Valeur |
+|---|---|
+| Top-1 brut avant seuil (`raw_top1_accuracy`) | `0.6667` (8/12) — identique à la Phase 3 |
+| Prédictions acceptées (`!= UNKNOWN`) | `4/12` — couverture `0.3333` |
+| Exactitude sur les documents acceptés | `1.0000` (4/4) |
+| Exactitude après seuil (`UNKNOWN` = erreur) | `0.3333` (4/12) |
+| Abstentions `UNKNOWN` | `8/12` |
+| F1 macro / pondéré | `0.3889` / `0.3889` |
+
+Avec le seuil par défaut `0.40`, le classifieur préfère s'abstenir sur 8 documents
+plutôt que de se tromper : les 4 documents acceptés sont tous corrects, mais la
+couverture reste faible. C'est un constat honnête lié au jeu d'entraînement de
+48 images et à un softmax non calibré ; `raw_top1_accuracy` reste `0.6667`.
+
+### OCR PaddleOCR — 72 documents, 358 valeurs présentes
+
+| Métrique | Valeur |
+|---|---|
+| Documents traités / échoués | `72/72` / `0` |
+| Score OCR moyen | `0.9828` |
+| Lignes OCR moyennes par document | `14.39` |
+| Documents `low_quality` / avec avertissements | `0` / `0` |
+| Valeurs présentes retrouvées dans le texte OCR compacté | `346/358` — rappel `0.9665` |
+
+Rappel des valeurs par type : `CIN` 43/44 (`0.9773`), `DIPLOME` 73/79 (`0.9241`),
+`CERTIFICAT_SCOLARITE` 54/57 (`0.9474`), `RELEVE_NOTES` 65/67 (`0.9701`),
+`ATTESTATION_REVENU` 55/55 (`1.0`), `JUSTIFICATIF_DOMICILE` 56/56 (`1.0`).
+
+### Extraction Phase 5 — 72 documents, 384 champs attendus (358 présents, 26 absents)
+
+| Métrique | Valeur |
+|---|---|
+| Vrais positifs / faux négatifs | `338` / `7` |
+| Mauvaises valeurs (`FOUND` mais différent) | `13` |
+| Vrais négatifs / faux positifs | `26` / `0` |
+| Exactitude des champs (`(TP+TN)/384`) | `0.9479` |
+| Precision / Recall / F1 | `0.9630` / `0.9441` / `0.9535` |
+| Statuts `PROCESSED` / `PARTIAL` / `FAILED` | `45` / `27` / `0` |
+| Documents avec revue humaine requise | `27` |
+| Confiance moyenne des champs trouvés | `0.9776` (min `0.8365`, max `0.9997`) |
+| Champs sous le seuil `0.75` | `0` |
+
+**Aucune valeur inventée** : les 26 champs absents des annotations sont restés
+`MISSING` (`0` faux positif). Les 20 écarts (13 mauvaises valeurs + 7 manquants)
+proviennent d'erreurs OCR résiduelles sur les **valeurs** (accent, espace omis,
+lettre confondue : `DESSCIENCES`, `ELFASSI`, `TRESBIEN`, `SARA`/`SARAH`, etc.),
+volontairement non corrigées par les règles pour ne pas inventer de contenu.
+Par type : `JUSTIFICATIF_DOMICILE` `1.0`, `ATTESTATION_REVENU` `0.9833`, `CIN`
+`0.9792`, `RELEVE_NOTES` `0.9583`, `CERTIFICAT_SCOLARITE` `0.9167`, `DIPLOME`
+`0.8810` (champs longs les plus sensibles aux erreurs OCR).
+
+### Validation complète
+
+```text
+pytest -q
+→ 90 passed, 2 skipped, 6 subtests passed
+
+compileall → OK
+
+python scripts/check_environment.py --strict
+→ Ready: yes
+
+python scripts/check_dataset.py --dataset dataset --strict
+→ Valid: yes, Errors: 0, Warnings: 0
+
+python scripts/evaluate.py
+→ rapport JSON déterministe écrit dans reports/phase7_evaluation.json
+```
 
 ---
 
@@ -180,6 +262,7 @@ document_ai/
 │   │   ├── field_extractor.py      # extraction + confiance (Phase 5)
 │   │   └── document_rules.py       # règles par type (Phase 5)
 │   ├── preprocessing/image_processor.py  # OpenCV (Phase 3)
+│   ├── evaluation/evaluator.py     # métriques + évaluation (Phase 7)
 │   ├── schemas/document_schema.py  # Pydantic (Phase 6)
 │   └── services/document_service.py # orchestration (Phase 6)
 ├── dataset/
@@ -189,7 +272,8 @@ document_ai/
 │   └── synthetic_documents/
 ├── models/                         # checkpoints locaux (ignorés par Git)
 ├── reports/
-│   └── phase3_metrics.json         # métriques réelles de la Phase 3
+│   ├── phase3_metrics.json         # métriques réelles de la Phase 3
+│   └── phase7_evaluation.json      # évaluation réelle de la Phase 7
 ├── scripts/
 │   ├── check_environment.py        # Phase 1
 │   ├── generate_dataset.py         # Phase 2
@@ -205,7 +289,8 @@ document_ai/
 │   ├── phase-3-classification.md
 │   ├── phase-4-ocr.md
 │   ├── phase-5-extraction.md
-│   └── phase-6-api.md
+│   ├── phase-6-api.md
+│   └── phase-7-evaluation.md
 ├── requirements.txt
 ├── requirements-dev.txt
 ├── requirements.lock.txt
@@ -227,32 +312,59 @@ document_ai/
 
 Swagger est disponible sur `http://127.0.0.1:8001/docs`.
 
-Exemple de réponse attendue pour `POST /api/v1/documents/analyze` (corps multipart avec le champ `file`) :
+### Exemple de requête
+
+```powershell
+# Serveur démarré : python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
+curl.exe -X POST "http://127.0.0.1:8001/api/v1/documents/analyze" `
+  -F "file=@dataset/extraction/images/SYN-CIN-0001.png"
+```
+
+Exemple de réponse réelle pour `POST /api/v1/documents/analyze` (corps multipart avec le champ `file`) :
 
 ```json
 {
-  "document_id": "DOC-a1b2c3d4e5f6",
+  "document_id": "DOC-2459d099f885",
   "document_type": "CIN",
-  "classification_confidence": 0.96,
-  "ocr_text": "Texte extrait du document...",
+  "classification_confidence": 0.612103,
+  "ocr_text": "CARTE NATIONALE D'IDENTITÉ\nDOCUMENT FICTIF - USAGE PEDAGOGIQUE\nNom : ZAHRAOUI\nPrénom : YOUSSEF\nDate de naissance : 23/10/2001\nNuméro CIN : LR611233\n−\nOCUMENT FICTI\n.\nLes informations presentes sont entierement fictives.\nDocument genere automatiquement pour un projet pedagogique.\nCe fichier ne possede aucune valeur administrative ou legale\nCACHET FICTIF\nReference : SYN-CIN-0001\nPage 1/1",
   "fields": {
     "nom": {
-      "value": "ALAMI",
-      "confidence": 0.98,
-      "status": "FOUND"
+      "value": "ZAHRAOUI",
+      "confidence": 0.9853,
+      "status": "FOUND",
+      "page": 1,
+      "bbox": [80, 219, 326, 243],
+      "requires_human_confirmation": false
     },
     "prenom": {
-      "value": "MOHAMED",
-      "confidence": 0.95,
-      "status": "FOUND"
+      "value": "YOUSSEF",
+      "confidence": 0.9707,
+      "status": "FOUND",
+      "page": 1,
+      "bbox": [80, 278, 352, 307],
+      "requires_human_confirmation": false
     },
     "date_naissance": {
-      "value": null,
-      "confidence": 0.0,
-      "status": "MISSING"
+      "value": "2001-10-23",
+      "confidence": 0.9962,
+      "status": "FOUND",
+      "page": 1,
+      "bbox": [77, 340, 489, 368],
+      "requires_human_confirmation": false
+    },
+    "numero_cin": {
+      "value": "LR611233",
+      "confidence": 0.9895,
+      "status": "FOUND",
+      "page": 1,
+      "bbox": [79, 409, 392, 433],
+      "requires_human_confirmation": false
     }
   },
-  "processing_status": "PROCESSED"
+  "processing_status": "PROCESSED",
+  "warnings": [],
+  "requires_human_confirmation": false
 }
 ```
 

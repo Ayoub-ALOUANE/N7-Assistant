@@ -1,6 +1,6 @@
 # Document AI — Phase 1 : analyse des besoins et architecture
 
-> **Statut :** Phase 1 terminée, en attente de validation.
+> **Statut :** Phase 1 terminée, validée et commitée.
 > **Périmètre :** module autonome `document_ai/` (Étudiant 1).
 > **Branche :** `feature/student1-document-ai`, créée depuis `origin/main` (`6b3a411`).
 > **Données :** documents strictement fictifs ou anonymisés.
@@ -123,7 +123,8 @@ Python 3.11.9 a été installé et le venv a été créé avec `requirements-dev
 | `app/schemas/document_schema.py` | modèles Pydantic de requête/réponse et validation JSON | 6 |
 | `scripts/check_environment.py` | diagnostic des dépendances | 1 |
 | `scripts/check_dataset.py` | validation de l'arborescence et des annotations | 2 |
-| `scripts/evaluate.py` | évaluation classification, OCR et extraction | 7 |
+| `app/evaluation/evaluator.py` | métriques et orchestration de l'évaluation reproductible | 7 |
+| `scripts/evaluate.py` | CLI d'évaluation classification, OCR et extraction | 7 |
 
 Le module est volontairement **indépendant** de `backend/` : il possède son propre venv, ses propres dépendances et son propre serveur FastAPI (port `8001` par défaut). L'intégration avec les autres étudiants se fait uniquement via HTTP/JSON.
 

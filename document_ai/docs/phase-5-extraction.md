@@ -1,6 +1,6 @@
 # Document AI — Phase 5 : Extraction structurée des champs
 
-> **Statut :** Phase 5 terminée, en attente de validation.
+> **Statut :** Phase 5 terminée, validée et commitée.
 > **Branche :** `feature/student1-document-ai`.
 > **Périmètre :** documents fictifs/anonymisés uniquement ; aucune valeur n'est inventée.
 
