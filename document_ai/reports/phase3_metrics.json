@@ -1,0 +1,301 @@
+{
+  "model": {
+    "architecture": "resnet18",
+    "pretrained": true,
+    "input_size": 224,
+    "device": "cpu"
+  },
+  "config": {
+    "epochs": 12,
+    "batch_size": 16,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.0001,
+    "seed": 42,
+    "freeze_backbone": false
+  },
+  "dataset": {
+    "path": "dataset",
+    "sizes": {
+      "train": 48,
+      "validation": 12,
+      "test": 12
+    },
+    "class_names": [
+      "ATTESTATION_REVENU",
+      "CERTIFICAT_SCOLARITE",
+      "CIN",
+      "DIPLOME",
+      "JUSTIFICATIF_DOMICILE",
+      "RELEVE_NOTES"
+    ]
+  },
+  "best_epoch": 12,
+  "best_validation_accuracy": 0.6667,
+  "best_validation_loss": 0.9393,
+  "training_seconds": 110.8,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.9368,
+      "train_accuracy": 0.1458,
+      "validation_loss": 1.8609,
+      "validation_accuracy": 0.1667,
+      "seconds": 7.87
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.5782,
+      "train_accuracy": 0.375,
+      "validation_loss": 1.8166,
+      "validation_accuracy": 0.0833,
+      "seconds": 8.2
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.3368,
+      "train_accuracy": 0.5,
+      "validation_loss": 1.744,
+      "validation_accuracy": 0.1667,
+      "seconds": 8.59
+    },
+    {
+      "epoch": 4,
+      "train_loss": 1.029,
+      "train_accuracy": 0.6875,
+      "validation_loss": 1.6055,
+      "validation_accuracy": 0.3333,
+      "seconds": 8.37
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.805,
+      "train_accuracy": 0.7292,
+      "validation_loss": 1.4635,
+      "validation_accuracy": 0.5,
+      "seconds": 8.45
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.7806,
+      "train_accuracy": 0.7083,
+      "validation_loss": 1.3642,
+      "validation_accuracy": 0.5833,
+      "seconds": 8.76
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.7017,
+      "train_accuracy": 0.7917,
+      "validation_loss": 1.2843,
+      "validation_accuracy": 0.5833,
+      "seconds": 8.96
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.5519,
+      "train_accuracy": 0.875,
+      "validation_loss": 1.2644,
+      "validation_accuracy": 0.5,
+      "seconds": 8.76
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.4898,
+      "train_accuracy": 0.8958,
+      "validation_loss": 1.2082,
+      "validation_accuracy": 0.5833,
+      "seconds": 9.03
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.394,
+      "train_accuracy": 0.9167,
+      "validation_loss": 1.1288,
+      "validation_accuracy": 0.6667,
+      "seconds": 10.14
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.3812,
+      "train_accuracy": 0.8958,
+      "validation_loss": 1.0518,
+      "validation_accuracy": 0.6667,
+      "seconds": 11.38
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.3341,
+      "train_accuracy": 0.9375,
+      "validation_loss": 0.9393,
+      "validation_accuracy": 0.6667,
+      "seconds": 10.23
+    }
+  ],
+  "test": {
+    "accuracy": 0.6667,
+    "precision_macro": 0.6111,
+    "recall_macro": 0.6667,
+    "f1_macro": 0.6056,
+    "precision_weighted": 0.6111,
+    "recall_weighted": 0.6667,
+    "f1_weighted": 0.6056,
+    "per_class": [
+      {
+        "class": "ATTESTATION_REVENU",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 2
+      },
+      {
+        "class": "CERTIFICAT_SCOLARITE",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667,
+        "support": 2
+      },
+      {
+        "class": "CIN",
+        "precision": 0.6667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "support": 2
+      },
+      {
+        "class": "DIPLOME",
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "support": 2
+      },
+      {
+        "class": "JUSTIFICATIF_DOMICILE",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 2
+      },
+      {
+        "class": "RELEVE_NOTES",
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6667,
+        "support": 2
+      }
+    ],
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        2
+      ]
+    ],
+    "class_names": [
+      "ATTESTATION_REVENU",
+      "CERTIFICAT_SCOLARITE",
+      "CIN",
+      "DIPLOME",
+      "JUSTIFICATIF_DOMICILE",
+      "RELEVE_NOTES"
+    ],
+    "support": 12,
+    "classification_report": {
+      "ATTESTATION_REVENU": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 2.0
+      },
+      "CERTIFICAT_SCOLARITE": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1-score": 0.6666666666666666,
+        "support": 2.0
+      },
+      "CIN": {
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "f1-score": 0.8,
+        "support": 2.0
+      },
+      "DIPLOME": {
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1-score": 0.5,
+        "support": 2.0
+      },
+      "JUSTIFICATIF_DOMICILE": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 2.0
+      },
+      "RELEVE_NOTES": {
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1-score": 0.6666666666666666,
+        "support": 2.0
+      },
+      "accuracy": 0.6666666666666666,
+      "macro avg": {
+        "precision": 0.611111111111111,
+        "recall": 0.6666666666666666,
+        "f1-score": 0.6055555555555555,
+        "support": 12.0
+      },
+      "weighted avg": {
+        "precision": 0.611111111111111,
+        "recall": 0.6666666666666666,
+        "f1-score": 0.6055555555555555,
+        "support": 12.0
+      }
+    }
+  },
+  "checkpoints": {
+    "best": "models\\classifier\\resnet18_best.pt",
+    "last": "models\\classifier\\resnet18_last.pt"
+  }
+}

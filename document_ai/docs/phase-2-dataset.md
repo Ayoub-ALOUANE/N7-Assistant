@@ -1,6 +1,6 @@
 # Document AI — Phase 2 : dataset, annotations et scripts de validation
 
-> **Statut :** Phase 2 terminée, en attente de validation.
+> **Statut :** Phase 2 terminée, validée et commitée.
 > **Branche :** `feature/student1-document-ai`.
 > **Données :** documents strictement fictifs, marqués « DOCUMENT FICTIF » sur chaque image.
 

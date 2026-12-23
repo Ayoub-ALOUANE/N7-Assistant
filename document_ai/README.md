@@ -9,19 +9,19 @@ Il reconnaît le type d'un document administratif, extrait son texte par OCR et 
 
 ---
 
-## État actuel : Phase 2 terminée
+## État actuel : Phase 3 terminée — en attente de validation
 
 | Phase | Statut |
 |---|---|
 | 1. Analyse et architecture | ✅ Terminée et commitée |
-| 2. Dataset et validation | ✅ Terminée — en attente de validation |
-| 3. Préprocessing et classification ResNet18 | ⏳ À venir |
+| 2. Dataset et validation | ✅ Terminée et commitée |
+| 3. Préprocessing et classification ResNet18 | ✅ Terminée — en attente de validation |
 | 4. OCR PaddleOCR | ⏳ À venir |
 | 5. Extraction des champs | ⏳ À venir |
 | 6. API FastAPI | ⏳ À venir |
 | 7. Tests, évaluation et documentation finale | ⏳ À venir |
 
-Les fichiers Python des phases 3 à 6 sont des **placeholders d'architecture** : ils contiennent uniquement leur docstring. Le contrat et le découpage sont décrits dans [`docs/phase-1-architecture.md`](docs/phase-1-architecture.md) ; le dataset et les scripts de contrôle sont décrits dans [`docs/phase-2-dataset.md`](docs/phase-2-dataset.md).
+Les fichiers Python des phases 4 à 6 sont des **placeholders d'architecture** : ils contiennent uniquement leur docstring. Le contrat et le découpage sont décrits dans [`docs/phase-1-architecture.md`](docs/phase-1-architecture.md) ; le dataset et les scripts de contrôle dans [`docs/phase-2-dataset.md`](docs/phase-2-dataset.md) ; le préprocessing et la classification dans [`docs/phase-3-classification.md`](docs/phase-3-classification.md).
 
 ---
 
@@ -60,7 +60,7 @@ Copier ensuite `.env.example` vers `.env` et ajuster si nécessaire.
 
 ---
 
-## Vérification des Phases 1 et 2
+## Vérification des Phases 1 à 3
 
 ```powershell
 cd document_ai
@@ -75,10 +75,30 @@ python scripts/check_environment.py --strict
 python scripts/generate_dataset.py --per-class 12 --seed 42 --missing-rate 0.10 --overwrite
 python scripts/check_dataset.py --dataset dataset --strict
 
-# Tests (Phase 1 + Phase 2)
+# Classification ResNet18 (checkpoint local ignoré par Git, rapport JSON versionné)
+python -m app.classification.train --dataset dataset --output models/classifier `
+  --epochs 12 --batch-size 16 --lr 0.0001 --weight-decay 0.0001 --seed 42 `
+  --report reports/phase3_metrics.json
+python -m app.classification.train --dataset dataset `
+  --checkpoint models/classifier/resnet18_best.pt --eval-only --split test
+
+# Prédiction d'une image
+python -m app.classification.predict --image dataset/extraction/images/SYN-CIN-0001.png `
+  --checkpoint models/classifier/resnet18_best.pt --json
+
+# Tests (Phases 1 à 3)
 python -m unittest discover -s tests -v
 # ou : pytest -q
 ```
+
+---
+
+## Résultats Phase 3 (exécution réelle)
+
+- ResNet18 préentraîné ImageNet, 12 époques sur 48 images d'entraînement (CPU, graine 42).
+- Jeu de test : **accuracy 0.6667** (8/12), F1 macro 0.6056, precision macro 0.6111.
+- Seuil de rejet `UNKNOWN` par défaut : `0.40` (choisi sur la validation).
+- Ces métriques portent sur un jeu de test de **12 images** (2 par classe) : elles sont bruitées et non représentatives de documents réels. Détails complets, matrice de confusion et limites dans [`docs/phase-3-classification.md`](docs/phase-3-classification.md).
 
 ---
 
@@ -111,6 +131,8 @@ document_ai/
 │   ├── extraction/{images,annotations}/
 │   └── synthetic_documents/
 ├── models/                         # checkpoints locaux (ignorés par Git)
+├── reports/
+│   └── phase3_metrics.json         # métriques réelles de la Phase 3
 ├── scripts/
 │   ├── check_environment.py        # Phase 1
 │   ├── generate_dataset.py         # Phase 2
@@ -120,7 +142,8 @@ document_ai/
 ├── tests/
 ├── docs/
 │   ├── phase-1-architecture.md
-│   └── phase-2-dataset.md
+│   ├── phase-2-dataset.md
+│   └── phase-3-classification.md
 ├── requirements.txt
 ├── requirements-dev.txt
 ├── requirements.lock.txt
