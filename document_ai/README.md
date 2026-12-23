@@ -9,19 +9,19 @@ Il reconnaît le type d'un document administratif, extrait son texte par OCR et 
 
 ---
 
-## État actuel : Phase 4 terminée — en attente de validation
+## État actuel : Phase 5 terminée — en attente de validation
 
 | Phase | Statut |
 |---|---|
 | 1. Analyse et architecture | ✅ Terminée et commitée |
 | 2. Dataset et validation | ✅ Terminée et commitée |
 | 3. Préprocessing et classification ResNet18 | ✅ Terminée et commitée |
-| 4. OCR PaddleOCR + PDF PyMuPDF | ✅ Terminée — en attente de validation |
-| 5. Extraction des champs | ⏳ À venir |
+| 4. OCR PaddleOCR + PDF PyMuPDF | ✅ Terminée et commitée |
+| 5. Extraction des champs | ✅ Terminée — en attente de validation |
 | 6. API FastAPI | ⏳ À venir |
 | 7. Tests, évaluation et documentation finale | ⏳ À venir |
 
-Les fichiers Python des phases 5 et 6 sont des **placeholders d'architecture** : ils contiennent uniquement leur docstring. Le contrat et le découpage sont décrits dans [`docs/phase-1-architecture.md`](docs/phase-1-architecture.md) ; le dataset dans [`docs/phase-2-dataset.md`](docs/phase-2-dataset.md) ; la classification dans [`docs/phase-3-classification.md`](docs/phase-3-classification.md) ; l'OCR et le PDF dans [`docs/phase-4-ocr.md`](docs/phase-4-ocr.md).
+Le fichier Python de la phase 6 est encore un **placeholder d'architecture** : il contient uniquement sa docstring. Le contrat et le découpage sont décrits dans [`docs/phase-1-architecture.md`](docs/phase-1-architecture.md) ; le dataset dans [`docs/phase-2-dataset.md`](docs/phase-2-dataset.md) ; la classification dans [`docs/phase-3-classification.md`](docs/phase-3-classification.md) ; l'OCR et le PDF dans [`docs/phase-4-ocr.md`](docs/phase-4-ocr.md) ; l'extraction des champs dans [`docs/phase-5-extraction.md`](docs/phase-5-extraction.md).
 
 ---
 
@@ -69,7 +69,7 @@ Copier ensuite `.env.example` vers `.env` et ajuster si nécessaire.
 
 ---
 
-## Vérification des Phases 1 à 4
+## Vérification des Phases 1 à 5
 
 ```powershell
 cd document_ai
@@ -99,7 +99,12 @@ python -m app.classification.predict --image dataset/extraction/images/SYN-CIN-0
 python scripts/run_ocr.py --input dataset/extraction/images/SYN-CIN-0001.png
 python scripts/run_ocr.py --input document.pdf --json
 
-# Tests (Phases 1 à 4)
+# Extraction structurée (OCR complet ou fichier texte hors ligne)
+python scripts/run_extraction.py --input dataset/extraction/images/SYN-CIN-0001.png --type CIN
+python scripts/run_extraction.py --input document.pdf --type DIPLOME --json
+python scripts/run_extraction.py --text-file ocr.txt --type CIN --json
+
+# Tests (Phases 1 à 5)
 python -m unittest discover -s tests -v
 # ou : pytest -q
 
@@ -126,6 +131,16 @@ python -m pytest tests/test_phase4_ocr.py -q -rs
 - PDF fictif d'une page généré en mémoire : 13 lignes, score moyen `0.9875`, champs clés retrouvés.
 - Échantillon d'un document par type (6 documents) : **29/29 valeurs annotées retrouvées** dans le texte OCR normalisé ; ce n'est pas encore l'évaluation complète du corpus (Phase 7).
 - `enable_mkldnn=False` par défaut (contournement du bug oneDNN PaddlePaddle 3.3.1 sur Windows CPU). Détails dans [`docs/phase-4-ocr.md`](docs/phase-4-ocr.md).
+
+---
+
+## Résultats Phase 5 (exécution réelle)
+
+- Règles déclaratives pour les 6 types de documents, alignées sur `EXPECTED_FIELDS` (384 champs attendus sur le corpus : 358 présents, 26 absents).
+- CLI bout en bout `SYN-CIN-0001.png` : `PROCESSED`, 4/4 champs `FOUND` (`ZAHRAOUI`, `YOUSSEF`, `2001-10-23`, `LR611233`), confiances `0.9707` à `0.9962`.
+- OCR réel d'un échantillon de 6 documents (un par type) : **29/29 valeurs présentes extraites exactement** et **3/3 absents laissés `MISSING`** ; libellé bruité `Moyeņne` correctement associé à `moyenne`.
+- Validation sur les 72 annotations avec OCR parfait simulé : **384/384 décisions correctes** (358 valeurs, 26 absents).
+- Confiance champ = `score OCR × qualité libellé`, seuil de revue humaine `0.75`. Détails dans [`docs/phase-5-extraction.md`](docs/phase-5-extraction.md).
 
 ---
 
@@ -166,13 +181,15 @@ document_ai/
 │   ├── check_dataset.py            # Phase 2
 │   ├── import_external.py          # Phase 2
 │   ├── run_ocr.py                  # Phase 4
+│   ├── run_extraction.py           # Phase 5
 │   └── evaluate.py                 # Phase 7
 ├── tests/
 ├── docs/
 │   ├── phase-1-architecture.md
 │   ├── phase-2-dataset.md
 │   ├── phase-3-classification.md
-│   └── phase-4-ocr.md
+│   ├── phase-4-ocr.md
+│   └── phase-5-extraction.md
 ├── requirements.txt
 ├── requirements-dev.txt
 ├── requirements.lock.txt

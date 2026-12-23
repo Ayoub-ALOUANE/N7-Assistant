@@ -1,6 +1,6 @@
 # Document AI — Phase 4 : OCR PaddleOCR et rendu PDF PyMuPDF
 
-> **Statut :** Phase 4 terminée, en attente de validation.
+> **Statut :** Phase 4 terminée, validée et commitée.
 > **Branche :** `feature/student1-document-ai`.
 > **Entrées :** images JPG/JPEG/PNG et PDF fictifs ou anonymisés uniquement.
 
