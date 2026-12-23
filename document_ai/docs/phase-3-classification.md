@@ -1,6 +1,6 @@
 # Document AI — Phase 3 : préprocessing OpenCV et classification ResNet18
 
-> **Statut :** Phase 3 terminée, en attente de validation.
+> **Statut :** Phase 3 terminée, validée et commitée.
 > **Branche :** `feature/student1-document-ai`.
 > **Modèle :** ResNet18 préentraîné ImageNet (`ResNet18_Weights.DEFAULT`), jamais entraîné from scratch.
 

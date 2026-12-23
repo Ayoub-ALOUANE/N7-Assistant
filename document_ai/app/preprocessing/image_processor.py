@@ -24,6 +24,68 @@ class PreprocessResult:
     processed_size: tuple[int, int]  # (width, height)
     skew_angle: float
     color_order: str = "RGB"
+    # Resize factors: processed_size / original_size (1.0 when no resizing).
+    scale_x: float | None = None
+    scale_y: float | None = None
+
+    def _inverse_rotation_matrix(self) -> np.ndarray | None:
+        if abs(self.skew_angle) < 1e-6:
+            return None
+        width, height = self.processed_size
+        center = (width / 2.0, height / 2.0)
+        forward = cv2.getRotationMatrix2D(center, self.skew_angle, 1.0)
+        return cv2.invertAffineTransform(forward)
+
+    def map_point_to_original(self, x: float, y: float) -> tuple[float, float]:
+        """Map a point from the processed (deskewed) image back to the original image."""
+        inverse = self._inverse_rotation_matrix()
+        if inverse is not None:
+            x_resized = inverse[0, 0] * x + inverse[0, 1] * y + inverse[0, 2]
+            y_resized = inverse[1, 0] * x + inverse[1, 1] * y + inverse[1, 2]
+        else:
+            x_resized, y_resized = float(x), float(y)
+        scale_x = (
+            self.scale_x
+            if self.scale_x is not None
+            else self.processed_size[0] / self.original_size[0]
+        )
+        scale_y = (
+            self.scale_y
+            if self.scale_y is not None
+            else self.processed_size[1] / self.original_size[1]
+        )
+        original_x = min(max(x_resized / scale_x, 0.0), float(self.original_size[0]))
+        original_y = min(max(y_resized / scale_y, 0.0), float(self.original_size[1]))
+        return original_x, original_y
+
+    def map_polygon_to_original(self, polygon: list[list[float]] | np.ndarray) -> list[list[float]]:
+        """Map a polygon's points back to original image coordinates."""
+        mapped: list[list[float]] = []
+        for point in polygon:
+            if len(point) < 2:
+                continue
+            x_original, y_original = self.map_point_to_original(float(point[0]), float(point[1]))
+            mapped.append([round(x_original, 2), round(y_original, 2)])
+        return mapped
+
+    def map_bbox_to_original(self, bbox: tuple[float, float, float, float] | list[float]) -> tuple[int, int, int, int]:
+        """Map an axis-aligned box back to original coordinates."""
+        x1, y1, x2, y2 = (float(value) for value in bbox)
+        corners = [
+            self.map_point_to_original(x1, y1),
+            self.map_point_to_original(x2, y1),
+            self.map_point_to_original(x2, y2),
+            self.map_point_to_original(x1, y2),
+        ]
+        xs = [point[0] for point in corners]
+        ys = [point[1] for point in corners]
+        width, height = self.original_size
+        return (
+            int(round(min(max(min(xs), 0.0), width))),
+            int(round(min(max(min(ys), 0.0), height))),
+            int(round(min(max(max(xs), 0.0), width))),
+            int(round(min(max(max(ys), 0.0), height))),
+        )
 
 
 def load_image(source: str | Path | bytes) -> np.ndarray:
@@ -206,6 +268,8 @@ def preprocess_image(
         processed_size=(processed_width, processed_height),
         skew_angle=round(skew_angle, 2),
         color_order="RGB",
+        scale_x=processed_width / float(original_width),
+        scale_y=processed_height / float(original_height),
     )
 
 

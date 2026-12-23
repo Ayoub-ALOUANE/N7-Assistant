@@ -9,19 +9,19 @@ Il reconnaît le type d'un document administratif, extrait son texte par OCR et 
 
 ---
 
-## État actuel : Phase 3 terminée — en attente de validation
+## État actuel : Phase 4 terminée — en attente de validation
 
 | Phase | Statut |
 |---|---|
 | 1. Analyse et architecture | ✅ Terminée et commitée |
 | 2. Dataset et validation | ✅ Terminée et commitée |
-| 3. Préprocessing et classification ResNet18 | ✅ Terminée — en attente de validation |
-| 4. OCR PaddleOCR | ⏳ À venir |
+| 3. Préprocessing et classification ResNet18 | ✅ Terminée et commitée |
+| 4. OCR PaddleOCR + PDF PyMuPDF | ✅ Terminée — en attente de validation |
 | 5. Extraction des champs | ⏳ À venir |
 | 6. API FastAPI | ⏳ À venir |
 | 7. Tests, évaluation et documentation finale | ⏳ À venir |
 
-Les fichiers Python des phases 4 à 6 sont des **placeholders d'architecture** : ils contiennent uniquement leur docstring. Le contrat et le découpage sont décrits dans [`docs/phase-1-architecture.md`](docs/phase-1-architecture.md) ; le dataset et les scripts de contrôle dans [`docs/phase-2-dataset.md`](docs/phase-2-dataset.md) ; le préprocessing et la classification dans [`docs/phase-3-classification.md`](docs/phase-3-classification.md).
+Les fichiers Python des phases 5 et 6 sont des **placeholders d'architecture** : ils contiennent uniquement leur docstring. Le contrat et le découpage sont décrits dans [`docs/phase-1-architecture.md`](docs/phase-1-architecture.md) ; le dataset dans [`docs/phase-2-dataset.md`](docs/phase-2-dataset.md) ; la classification dans [`docs/phase-3-classification.md`](docs/phase-3-classification.md) ; l'OCR et le PDF dans [`docs/phase-4-ocr.md`](docs/phase-4-ocr.md).
 
 ---
 
@@ -31,6 +31,7 @@ Les fichiers Python des phases 4 à 6 sont des **placeholders d'architecture** :
 - **Python 3.11.9 installé** en plus du Python 3.14 système, conformément à la version recommandée
 - Un venv dédié `document_ai/.venv` est créé avec **Python 3.11**
 - Les dépendances sont installées depuis `requirements-dev.txt` ; les versions résolues sont figées dans `requirements.lock.txt`
+- Les modèles PaddleOCR sont téléchargés automatiquement au premier OCR dans `~/.paddlex/official_models` (hors dépôt Git)
 
 ### Installation reproductible
 
@@ -58,9 +59,17 @@ Copier ensuite `.env.example` vers `.env` et ajuster si nécessaire.
 
 > Si Python 3.11 n'est pas disponible sur la machine, l'installer ou utiliser `uv` pour créer un venv 3.11 avant les phases 3 et 4.
 
+> **Important :** ne pas lancer `py -m pytest` ou `python -m pytest` avec le Python global 3.14 : il ne contient pas `torchvision`, OpenCV, PaddleOCR, etc. Utiliser le Python du venv :
+>
+> ```powershell
+> .\.venv\Scripts\python.exe -m pytest -q
+> ```
+>
+> ou activer d'abord le venv (`.\.venv\Scripts\Activate.ps1`) puis lancer `python -m pytest -q`.
+
 ---
 
-## Vérification des Phases 1 à 3
+## Vérification des Phases 1 à 4
 
 ```powershell
 cd document_ai
@@ -86,9 +95,17 @@ python -m app.classification.train --dataset dataset `
 python -m app.classification.predict --image dataset/extraction/images/SYN-CIN-0001.png `
   --checkpoint models/classifier/resnet18_best.pt --json
 
-# Tests (Phases 1 à 3)
+# OCR PaddleOCR + PDF PyMuPDF
+python scripts/run_ocr.py --input dataset/extraction/images/SYN-CIN-0001.png
+python scripts/run_ocr.py --input document.pdf --json
+
+# Tests (Phases 1 à 4)
 python -m unittest discover -s tests -v
 # ou : pytest -q
+
+# Tests d'intégration PaddleOCR réels (image + PDF, modèles requis)
+$env:DOCUMENT_AI_RUN_OCR_INTEGRATION = "1"
+python -m pytest tests/test_phase4_ocr.py -q -rs
 ```
 
 ---
@@ -99,6 +116,16 @@ python -m unittest discover -s tests -v
 - Jeu de test : **accuracy 0.6667** (8/12), F1 macro 0.6056, precision macro 0.6111.
 - Seuil de rejet `UNKNOWN` par défaut : `0.40` (choisi sur la validation).
 - Ces métriques portent sur un jeu de test de **12 images** (2 par classe) : elles sont bruitées et non représentatives de documents réels. Détails complets, matrice de confusion et limites dans [`docs/phase-3-classification.md`](docs/phase-3-classification.md).
+
+---
+
+## Résultats Phase 4 (exécution réelle)
+
+- OCR PaddleOCR 3.8 avec modèles mobiles (`PP-OCRv4_mobile_det` + `latin_PP-OCRv5_mobile_rec`), rendu PDF PyMuPDF en mémoire.
+- `SYN-CIN-0001.png` : 15 lignes, score moyen `0.9508`, champs `ZAHRAOUI`, `YOUSSEF`, `23/10/2001`, `LR611233` correctement lus.
+- PDF fictif d'une page généré en mémoire : 13 lignes, score moyen `0.9875`, champs clés retrouvés.
+- Échantillon d'un document par type (6 documents) : **29/29 valeurs annotées retrouvées** dans le texte OCR normalisé ; ce n'est pas encore l'évaluation complète du corpus (Phase 7).
+- `enable_mkldnn=False` par défaut (contournement du bug oneDNN PaddlePaddle 3.3.1 sur Windows CPU). Détails dans [`docs/phase-4-ocr.md`](docs/phase-4-ocr.md).
 
 ---
 
@@ -138,12 +165,14 @@ document_ai/
 │   ├── generate_dataset.py         # Phase 2
 │   ├── check_dataset.py            # Phase 2
 │   ├── import_external.py          # Phase 2
+│   ├── run_ocr.py                  # Phase 4
 │   └── evaluate.py                 # Phase 7
 ├── tests/
 ├── docs/
 │   ├── phase-1-architecture.md
 │   ├── phase-2-dataset.md
-│   └── phase-3-classification.md
+│   ├── phase-3-classification.md
+│   └── phase-4-ocr.md
 ├── requirements.txt
 ├── requirements-dev.txt
 ├── requirements.lock.txt
