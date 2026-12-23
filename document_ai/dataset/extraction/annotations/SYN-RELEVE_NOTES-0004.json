@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-RELEVE_NOTES-0004",
+  "document_type": "RELEVE_NOTES",
+  "split": "train",
+  "image_path": "extraction/images/SYN-RELEVE_NOTES-0004.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "EL FASSI",
+      "rendered_value": "EL FASSI",
+      "bbox": [
+        158,
+        224,
+        287,
+        248
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "AMINE",
+      "rendered_value": "AMINE",
+      "bbox": [
+        205,
+        288,
+        299,
+        312
+      ],
+      "page": 1
+    },
+    "annee_universitaire": {
+      "value": "2025-2026",
+      "rendered_value": "2025-2026",
+      "bbox": [
+        336,
+        352,
+        477,
+        376
+      ],
+      "page": 1
+    },
+    "moyenne": {
+      "value": "11.77",
+      "rendered_value": "11.77 / 20",
+      "bbox": [
+        212,
+        412,
+        344,
+        436
+      ],
+      "page": 1
+    },
+    "date_emission": {
+      "value": "2026-01-20",
+      "rendered_value": "20/01/2026",
+      "bbox": [
+        295,
+        474,
+        443,
+        498
+      ],
+      "page": 1
+    }
+  }
+}

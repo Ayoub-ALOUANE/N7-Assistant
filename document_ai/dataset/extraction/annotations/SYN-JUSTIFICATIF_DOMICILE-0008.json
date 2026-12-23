@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-JUSTIFICATIF_DOMICILE-0008",
+  "document_type": "JUSTIFICATIF_DOMICILE",
+  "split": "train",
+  "image_path": "extraction/images/SYN-JUSTIFICATIF_DOMICILE-0008.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "ALAMI",
+      "rendered_value": "ALAMI",
+      "bbox": [
+        152,
+        233,
+        242,
+        254
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "YOUSSEF",
+      "rendered_value": "YOUSSEF",
+      "bbox": [
+        181,
+        297,
+        300,
+        318
+      ],
+      "page": 1
+    },
+    "adresse": {
+      "value": "12 RUE DES JARDINS, RABAT (FICTIF)",
+      "rendered_value": "12 RUE DES JARDINS, RABAT (FICTIF)",
+      "bbox": [
+        190,
+        358,
+        655,
+        385
+      ],
+      "page": 1
+    },
+    "date_emission": {
+      "value": "2025-01-02",
+      "rendered_value": "02/01/2025",
+      "bbox": [
+        288,
+        418,
+        410,
+        440
+      ],
+      "page": 1
+    }
+  }
+}

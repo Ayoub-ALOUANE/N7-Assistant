@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-ATTESTATION_REVENU-0010",
+  "document_type": "ATTESTATION_REVENU",
+  "split": "validation",
+  "image_path": "extraction/images/SYN-ATTESTATION_REVENU-0010.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "BENJELLOUN",
+      "rendered_value": "BENJELLOUN",
+      "bbox": [
+        167,
+        225,
+        338,
+        246
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "SARAH",
+      "rendered_value": "SARAH",
+      "bbox": [
+        220,
+        289,
+        312,
+        310
+      ],
+      "page": 1
+    },
+    "revenu_annuel": {
+      "value": "35911.00",
+      "rendered_value": "35911.00 MAD",
+      "bbox": [
+        309,
+        349,
+        479,
+        370
+      ],
+      "page": 1
+    },
+    "date_emission": {
+      "value": "2026-09-21",
+      "rendered_value": "21/09/2026",
+      "bbox": [
+        327,
+        412,
+        449,
+        434
+      ],
+      "page": 1
+    },
+    "organisme": {
+      "value": "ETABLISSEMENT PUBLIC DEMO",
+      "rendered_value": "ETABLISSEMENT PUBLIC DEMO",
+      "bbox": [
+        257,
+        477,
+        655,
+        498
+      ],
+      "page": 1
+    }
+  }
+}

@@ -9,32 +9,32 @@ Il reconnaît le type d'un document administratif, extrait son texte par OCR et 
 
 ---
 
-## État actuel : Phase 1 terminée
+## État actuel : Phase 2 terminée
 
 | Phase | Statut |
 |---|---|
-| 1. Analyse et architecture | ✅ Terminée — en attente de validation |
-| 2. Dataset et validation | ⏳ À venir |
+| 1. Analyse et architecture | ✅ Terminée et commitée |
+| 2. Dataset et validation | ✅ Terminée — en attente de validation |
 | 3. Préprocessing et classification ResNet18 | ⏳ À venir |
 | 4. OCR PaddleOCR | ⏳ À venir |
 | 5. Extraction des champs | ⏳ À venir |
 | 6. API FastAPI | ⏳ À venir |
 | 7. Tests, évaluation et documentation finale | ⏳ À venir |
 
-Les fichiers Python des phases 3 à 6 sont des **placeholders d'architecture** : ils contiennent uniquement leur docstring. Le contrat et le découpage sont décrits dans [`docs/phase-1-architecture.md`](docs/phase-1-architecture.md).
+Les fichiers Python des phases 3 à 6 sont des **placeholders d'architecture** : ils contiennent uniquement leur docstring. Le contrat et le découpage sont décrits dans [`docs/phase-1-architecture.md`](docs/phase-1-architecture.md) ; le dataset et les scripts de contrôle sont décrits dans [`docs/phase-2-dataset.md`](docs/phase-2-dataset.md).
 
 ---
 
-## Environnement constaté (2026-12-23)
+## Environnement (mis à jour)
 
 - Windows 10 (AMD64), Git 2.54, branche `feature/student1-document-ai`
-- **Python 3.14.10 installé uniquement** — non compatible avec `paddlepaddle` (aucune distribution disponible sur PyPI pour Python 3.14)
-- Déjà présents : `torch`, `pydantic`, `pydantic-settings`, `numpy`, `Pillow`, `scikit-learn`, `uvicorn`, `python-multipart`, `httpx`
-- Manquants : `fastapi`, `opencv-python-headless`, `PyMuPDF`, `torchvision`, `paddlepaddle`, `paddleocr`, `pytest`
+- **Python 3.11.9 installé** en plus du Python 3.14 système, conformément à la version recommandée
+- Un venv dédié `document_ai/.venv` est créé avec **Python 3.11**
+- Les dépendances sont installées depuis `requirements-dev.txt` ; les versions résolues sont figées dans `requirements.lock.txt`
 
-### Environnement recommandé
+### Installation reproductible
 
-Utiliser un venv **Python 3.11** dédié au module (ne pas installer PaddlePaddle dans le Python global 3.14) :
+Utiliser le venv **Python 3.11** dédié au module :
 
 ```powershell
 cd document_ai
@@ -60,31 +60,24 @@ Copier ensuite `.env.example` vers `.env` et ajuster si nécessaire.
 
 ---
 
-## Vérification de la Phase 1
-
-Aucune dépendance externe n'est requise pour les commandes ci-dessous (bibliothèque standard uniquement).
+## Vérification des Phases 1 et 2
 
 ```powershell
 cd document_ai
+.\.venv\Scripts\Activate.ps1
 
-# Rapport lisible
-py -3.14 scripts/check_environment.py
-
-# Rapport JSON exploitable
-py -3.14 scripts/check_environment.py --json
-
-# Échec si Python n'est pas recommandé ou si une dépendance requise manque
-py -3.14 scripts/check_environment.py --strict
-
-# Tests de structure, de contrat documentaire et du checker
-py -3.14 -m unittest discover -s tests -v
-```
-
-Une fois le venv Python 3.11 installé, les mêmes commandes s'exécutent avec `python` et `pytest` :
-
-```powershell
+# Rapport lisible / JSON / strict
+python scripts/check_environment.py
+python scripts/check_environment.py --json
 python scripts/check_environment.py --strict
-pytest -q
+
+# Dataset synthétique (72 documents fictifs, 72 annotations, 358 champs)
+python scripts/generate_dataset.py --per-class 12 --seed 42 --missing-rate 0.10 --overwrite
+python scripts/check_dataset.py --dataset dataset --strict
+
+# Tests (Phase 1 + Phase 2)
+python -m unittest discover -s tests -v
+# ou : pytest -q
 ```
 
 ---
@@ -96,6 +89,11 @@ document_ai/
 ├── app/
 │   ├── main.py                     # application FastAPI (Phase 6)
 │   ├── api/routes.py               # endpoints REST (Phase 6)
+│   ├── dataset/
+│   │   ├── schema.py               # constantes et champs attendus (Phase 2)
+│   │   ├── synthetic.py            # générateur fictif déterministe (Phase 2)
+│   │   ├── checker.py              # validation dataset (Phase 2)
+│   │   └── external.py             # adaptateurs FUNSD/FUNSD+/RVL-CDIP (Phase 2)
 │   ├── classification/
 │   │   ├── model.py                # ResNet18 (Phase 3)
 │   │   ├── train.py                # entraînement + métriques (Phase 3)
@@ -108,17 +106,24 @@ document_ai/
 │   ├── schemas/document_schema.py  # Pydantic (Phase 6)
 │   └── services/document_service.py # orchestration (Phase 6)
 ├── dataset/
+│   ├── adapters/                   # mappings externes explicites
 │   ├── classification/{train,validation,test}/
 │   ├── extraction/{images,annotations}/
 │   └── synthetic_documents/
 ├── models/                         # checkpoints locaux (ignorés par Git)
 ├── scripts/
-│   ├── check_environment.py        # disponible
-│   └── (check_dataset.py, evaluate.py à venir)
+│   ├── check_environment.py        # Phase 1
+│   ├── generate_dataset.py         # Phase 2
+│   ├── check_dataset.py            # Phase 2
+│   ├── import_external.py          # Phase 2
+│   └── evaluate.py                 # Phase 7
 ├── tests/
-├── docs/phase-1-architecture.md
+├── docs/
+│   ├── phase-1-architecture.md
+│   └── phase-2-dataset.md
 ├── requirements.txt
 ├── requirements-dev.txt
+├── requirements.lock.txt
 ├── .env.example
 └── README.md
 ```

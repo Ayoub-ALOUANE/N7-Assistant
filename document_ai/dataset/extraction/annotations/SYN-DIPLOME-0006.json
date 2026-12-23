@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-DIPLOME-0006",
+  "document_type": "DIPLOME",
+  "split": "train",
+  "image_path": "extraction/images/SYN-DIPLOME-0006.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "BENJELLOUN",
+      "rendered_value": "BENJELLOUN",
+      "bbox": [
+        161,
+        213,
+        334,
+        236
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "AYA",
+      "rendered_value": "AYA",
+      "bbox": [
+        207,
+        272,
+        264,
+        295
+      ],
+      "page": 1
+    },
+    "etablissement": {
+      "value": "ECOLE SUPERIEURE DE GENIE INFORMATIQUE",
+      "rendered_value": "ECOLE SUPERIEURE DE GENIE INFORMATIQUE",
+      "bbox": [
+        298,
+        332,
+        814,
+        353
+      ],
+      "page": 1
+    },
+    "intitule_diplome": {
+      "value": "MASTER EN BIG DATA ET CLOUD COMPUTING",
+      "rendered_value": "MASTER EN BIG DATA ET CLOUD COMPUTING",
+      "bbox": [
+        346,
+        393,
+        798,
+        412
+      ],
+      "page": 1
+    },
+    "date_obtention": {
+      "value": "2024-02-19",
+      "rendered_value": "19/02/2024",
+      "bbox": [
+        323,
+        455,
+        453,
+        478
+      ],
+      "page": 1
+    },
+    "mention": {
+      "value": "BIEN",
+      "rendered_value": "BIEN",
+      "bbox": [
+        216,
+        514,
+        280,
+        537
+      ],
+      "page": 1
+    },
+    "numero_diplome": {
+      "value": "DIP-2025-2979",
+      "rendered_value": "DIP-2025-2979",
+      "bbox": [
+        371,
+        575,
+        548,
+        598
+      ],
+      "page": 1
+    }
+  }
+}

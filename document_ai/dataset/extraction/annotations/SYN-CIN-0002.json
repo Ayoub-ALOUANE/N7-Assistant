@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-CIN-0002",
+  "document_type": "CIN",
+  "split": "train",
+  "image_path": "extraction/images/SYN-CIN-0002.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "BENANI",
+      "rendered_value": "BENANI",
+      "bbox": [
+        175,
+        222,
+        275,
+        245
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "AMINE",
+      "rendered_value": "AMINE",
+      "bbox": [
+        212,
+        281,
+        299,
+        304
+      ],
+      "page": 1
+    },
+    "date_naissance": {
+      "value": "2000-07-16",
+      "rendered_value": "16/07/2000",
+      "bbox": [
+        347,
+        340,
+        477,
+        363
+      ],
+      "page": 1
+    },
+    "numero_cin": {
+      "value": "YD397909",
+      "rendered_value": "YD397909",
+      "bbox": [
+        271,
+        395,
+        395,
+        418
+      ],
+      "page": 1
+    }
+  }
+}

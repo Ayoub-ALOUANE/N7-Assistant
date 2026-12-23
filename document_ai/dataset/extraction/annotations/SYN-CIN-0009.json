@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-CIN-0009",
+  "document_type": "CIN",
+  "split": "validation",
+  "image_path": "extraction/images/SYN-CIN-0009.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "IDRISSI",
+      "rendered_value": "IDRISSI",
+      "bbox": [
+        157,
+        239,
+        263,
+        263
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "YOUSSEF",
+      "rendered_value": "YOUSSEF",
+      "bbox": [
+        199,
+        302,
+        338,
+        326
+      ],
+      "page": 1
+    },
+    "date_naissance": {
+      "value": "2000-05-15",
+      "rendered_value": "15/05/2000",
+      "bbox": [
+        329,
+        367,
+        477,
+        391
+      ],
+      "page": 1
+    },
+    "numero_cin": {
+      "value": "SL370166",
+      "rendered_value": "SL370166",
+      "bbox": [
+        257,
+        432,
+        392,
+        456
+      ],
+      "page": 1
+    }
+  }
+}

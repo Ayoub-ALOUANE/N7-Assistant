@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-CERTIFICAT_SCOLARITE-0003",
+  "document_type": "CERTIFICAT_SCOLARITE",
+  "split": "train",
+  "image_path": "extraction/images/SYN-CERTIFICAT_SCOLARITE-0003.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "CHRAIBI",
+      "rendered_value": "CHRAIBI",
+      "bbox": [
+        167,
+        219,
+        285,
+        243
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "OMAR",
+      "rendered_value": "OMAR",
+      "bbox": [
+        213,
+        288,
+        301,
+        312
+      ],
+      "page": 1
+    },
+    "etablissement": {
+      "value": "INSTITUT SUPERIEUR FICTIF DE CASABLANCA",
+      "rendered_value": "INSTITUT SUPERIEUR FICTIF DE CASABLANCA",
+      "bbox": [
+        298,
+        359,
+        821,
+        380
+      ],
+      "page": 1
+    },
+    "annee_universitaire": {
+      "value": "2026-2027",
+      "rendered_value": "2026-2027",
+      "bbox": [
+        366,
+        432,
+        507,
+        456
+      ],
+      "page": 1
+    },
+    "date_emission": {
+      "value": "2026-10-02",
+      "rendered_value": "02/10/2026",
+      "bbox": [
+        321,
+        505,
+        469,
+        529
+      ],
+      "page": 1
+    }
+  }
+}

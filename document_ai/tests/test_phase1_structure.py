@@ -102,7 +102,7 @@ class Phase1ArchitectureTests(unittest.TestCase):
         packages = {item["package"] for item in report["dependencies"]}
         expected = {
             "fastapi",
-            "opencv-python-headless",
+            "opencv-contrib-python",
             "PyMuPDF",
             "torch",
             "torchvision",

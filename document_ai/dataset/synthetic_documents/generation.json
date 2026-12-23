@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "seed": 42,
+  "per_class": 12,
+  "missing_rate": 0.1,
+  "total_documents": 72,
+  "split_counts": {
+    "train": {
+      "CIN": 8,
+      "DIPLOME": 8,
+      "CERTIFICAT_SCOLARITE": 8,
+      "RELEVE_NOTES": 8,
+      "ATTESTATION_REVENU": 8,
+      "JUSTIFICATIF_DOMICILE": 8
+    },
+    "validation": {
+      "CIN": 2,
+      "DIPLOME": 2,
+      "CERTIFICAT_SCOLARITE": 2,
+      "RELEVE_NOTES": 2,
+      "ATTESTATION_REVENU": 2,
+      "JUSTIFICATIF_DOMICILE": 2
+    },
+    "test": {
+      "CIN": 2,
+      "DIPLOME": 2,
+      "CERTIFICAT_SCOLARITE": 2,
+      "RELEVE_NOTES": 2,
+      "ATTESTATION_REVENU": 2,
+      "JUSTIFICATIF_DOMICILE": 2
+    }
+  },
+  "document_types": [
+    "CIN",
+    "DIPLOME",
+    "CERTIFICAT_SCOLARITE",
+    "RELEVE_NOTES",
+    "ATTESTATION_REVENU",
+    "JUSTIFICATIF_DOMICILE"
+  ]
+}

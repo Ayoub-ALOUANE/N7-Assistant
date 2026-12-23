@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-CERTIFICAT_SCOLARITE-0001",
+  "document_type": "CERTIFICAT_SCOLARITE",
+  "split": "train",
+  "image_path": "extraction/images/SYN-CERTIFICAT_SCOLARITE-0001.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "TAZI",
+      "rendered_value": "TAZI",
+      "bbox": [
+        177,
+        210,
+        241,
+        231
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "LINA",
+      "rendered_value": "LINA",
+      "bbox": [
+        215,
+        264,
+        282,
+        285
+      ],
+      "page": 1
+    },
+    "etablissement": {
+      "value": "UNIVERSITE FICTIVE DE RABAT",
+      "rendered_value": "UNIVERSITE FICTIVE DE RABAT",
+      "bbox": [
+        295,
+        322,
+        697,
+        343
+      ],
+      "page": 1
+    },
+    "annee_universitaire": {
+      "value": "2025-2026",
+      "rendered_value": "2025-2026",
+      "bbox": [
+        370,
+        376,
+        487,
+        397
+      ],
+      "page": 1
+    },
+    "date_emission": {
+      "value": "2025-12-17",
+      "rendered_value": "17/12/2025",
+      "bbox": [
+        325,
+        433,
+        447,
+        455
+      ],
+      "page": 1
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-JUSTIFICATIF_DOMICILE-0005",
+  "document_type": "JUSTIFICATIF_DOMICILE",
+  "split": "train",
+  "image_path": "extraction/images/SYN-JUSTIFICATIF_DOMICILE-0005.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "BENANI",
+      "rendered_value": "BENANI",
+      "bbox": [
+        152,
+        217,
+        261,
+        241
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "MOHAMED",
+      "rendered_value": "MOHAMED",
+      "bbox": [
+        193,
+        282,
+        343,
+        306
+      ],
+      "page": 1
+    },
+    "adresse": {
+      "value": "8 IMPASSE DES ECOLES, FES (FICTIF)",
+      "rendered_value": "8 IMPASSE DES ECOLES, FES (FICTIF)",
+      "bbox": [
+        203,
+        343,
+        730,
+        373
+      ],
+      "page": 1
+    },
+    "organisme": {
+      "value": "ETABLISSEMENT PUBLIC DEMO",
+      "rendered_value": "ETABLISSEMENT PUBLIC DEMO",
+      "bbox": [
+        229,
+        404,
+        669,
+        428
+      ],
+      "page": 1
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-CERTIFICAT_SCOLARITE-0009",
+  "document_type": "CERTIFICAT_SCOLARITE",
+  "split": "validation",
+  "image_path": "extraction/images/SYN-CERTIFICAT_SCOLARITE-0009.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "HAKIMI",
+      "rendered_value": "HAKIMI",
+      "bbox": [
+        160,
+        218,
+        253,
+        241
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "LINA",
+      "rendered_value": "LINA",
+      "bbox": [
+        194,
+        289,
+        256,
+        312
+      ],
+      "page": 1
+    },
+    "etablissement": {
+      "value": "ECOLE SUPERIEURE DE GENIE INFORMATIQUE",
+      "rendered_value": "ECOLE SUPERIEURE DE GENIE INFORMATIQUE",
+      "bbox": [
+        271,
+        357,
+        805,
+        379
+      ],
+      "page": 1
+    },
+    "date_emission": {
+      "value": "2026-08-09",
+      "rendered_value": "09/08/2026",
+      "bbox": [
+        292,
+        429,
+        422,
+        452
+      ],
+      "page": 1
+    }
+  }
+}

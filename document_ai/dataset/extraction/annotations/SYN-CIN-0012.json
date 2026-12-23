@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-CIN-0012",
+  "document_type": "CIN",
+  "split": "test",
+  "image_path": "extraction/images/SYN-CIN-0012.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "EL AMRANI",
+      "rendered_value": "EL AMRANI",
+      "bbox": [
+        169,
+        221,
+        299,
+        242
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "MOHAMED",
+      "rendered_value": "MOHAMED",
+      "bbox": [
+        205,
+        295,
+        307,
+        316
+      ],
+      "page": 1
+    },
+    "date_naissance": {
+      "value": "2001-01-22",
+      "rendered_value": "22/01/2001",
+      "bbox": [
+        341,
+        368,
+        485,
+        393
+      ],
+      "page": 1
+    },
+    "numero_cin": {
+      "value": "CX126171",
+      "rendered_value": "CX126171",
+      "bbox": [
+        260,
+        443,
+        376,
+        464
+      ],
+      "page": 1
+    }
+  }
+}

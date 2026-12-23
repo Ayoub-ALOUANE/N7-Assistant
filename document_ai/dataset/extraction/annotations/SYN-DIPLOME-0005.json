@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-DIPLOME-0005",
+  "document_type": "DIPLOME",
+  "split": "train",
+  "image_path": "extraction/images/SYN-DIPLOME-0005.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "ZAHRAOUI",
+      "rendered_value": "ZAHRAOUI",
+      "bbox": [
+        171,
+        216,
+        320,
+        240
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "LINA",
+      "rendered_value": "LINA",
+      "bbox": [
+        204,
+        284,
+        271,
+        308
+      ],
+      "page": 1
+    },
+    "etablissement": {
+      "value": "ENSET RABAT",
+      "rendered_value": "ENSET RABAT",
+      "bbox": [
+        288,
+        352,
+        488,
+        376
+      ],
+      "page": 1
+    },
+    "intitule_diplome": {
+      "value": "DIPLOME D'INGENIEUR EN INFORMATIQUE",
+      "rendered_value": "DIPLOME D'INGENIEUR EN INFORMATIQUE",
+      "bbox": [
+        339,
+        420,
+        802,
+        441
+      ],
+      "page": 1
+    },
+    "date_obtention": {
+      "value": "2024-05-03",
+      "rendered_value": "03/05/2024",
+      "bbox": [
+        309,
+        492,
+        457,
+        516
+      ],
+      "page": 1
+    },
+    "mention": {
+      "value": "TRES BIEN",
+      "rendered_value": "TRES BIEN",
+      "bbox": [
+        212,
+        562,
+        365,
+        586
+      ],
+      "page": 1
+    },
+    "numero_diplome": {
+      "value": "DIP-2025-3992",
+      "rendered_value": "DIP-2025-3992",
+      "bbox": [
+        345,
+        630,
+        542,
+        654
+      ],
+      "page": 1
+    }
+  }
+}

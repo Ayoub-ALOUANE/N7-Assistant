@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-DIPLOME-0011",
+  "document_type": "DIPLOME",
+  "split": "test",
+  "image_path": "extraction/images/SYN-DIPLOME-0011.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "HAKIMI",
+      "rendered_value": "HAKIMI",
+      "bbox": [
+        168,
+        230,
+        285,
+        254
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "MEHDI",
+      "rendered_value": "MEHDI",
+      "bbox": [
+        203,
+        293,
+        306,
+        317
+      ],
+      "page": 1
+    },
+    "etablissement": {
+      "value": "INSTITUT SUPERIEUR FICTIF DE CASABLANCA",
+      "rendered_value": "INSTITUT SUPERIEUR FICTIF DE CASABLANCA",
+      "bbox": [
+        276,
+        353,
+        809,
+        373
+      ],
+      "page": 1
+    },
+    "intitule_diplome": {
+      "value": "MASTER EN BIG DATA ET CLOUD COMPUTING",
+      "rendered_value": "MASTER EN BIG DATA ET CLOUD COMPUTING",
+      "bbox": [
+        333,
+        415,
+        798,
+        433
+      ],
+      "page": 1
+    },
+    "date_obtention": {
+      "value": "2024-04-12",
+      "rendered_value": "12/04/2024",
+      "bbox": [
+        305,
+        477,
+        445,
+        502
+      ],
+      "page": 1
+    },
+    "mention": {
+      "value": "PASSABLE",
+      "rendered_value": "PASSABLE",
+      "bbox": [
+        210,
+        543,
+        365,
+        567
+      ],
+      "page": 1
+    },
+    "numero_diplome": {
+      "value": "DIP-2024-3857",
+      "rendered_value": "DIP-2024-3857",
+      "bbox": [
+        337,
+        604,
+        530,
+        628
+      ],
+      "page": 1
+    }
+  }
+}

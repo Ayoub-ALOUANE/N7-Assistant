@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-CERTIFICAT_SCOLARITE-0002",
+  "document_type": "CERTIFICAT_SCOLARITE",
+  "split": "train",
+  "image_path": "extraction/images/SYN-CERTIFICAT_SCOLARITE-0002.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "EL FASSI",
+      "rendered_value": "EL FASSI",
+      "bbox": [
+        170,
+        231,
+        283,
+        252
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "FATIMA",
+      "rendered_value": "FATIMA",
+      "bbox": [
+        221,
+        295,
+        325,
+        316
+      ],
+      "page": 1
+    },
+    "etablissement": {
+      "value": "ENSET RABAT",
+      "rendered_value": "ENSET RABAT",
+      "bbox": [
+        309,
+        363,
+        489,
+        384
+      ],
+      "page": 1
+    },
+    "annee_universitaire": {
+      "value": "2026-2027",
+      "rendered_value": "2026-2027",
+      "bbox": [
+        372,
+        429,
+        489,
+        450
+      ],
+      "page": 1
+    },
+    "date_emission": {
+      "value": "2026-04-05",
+      "rendered_value": "05/04/2026",
+      "bbox": [
+        326,
+        496,
+        448,
+        518
+      ],
+      "page": 1
+    }
+  }
+}

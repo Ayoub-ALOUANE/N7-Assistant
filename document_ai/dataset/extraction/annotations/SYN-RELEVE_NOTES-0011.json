@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-RELEVE_NOTES-0011",
+  "document_type": "RELEVE_NOTES",
+  "split": "test",
+  "image_path": "extraction/images/SYN-RELEVE_NOTES-0011.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "BERRADA",
+      "rendered_value": "BERRADA",
+      "bbox": [
+        176,
+        237,
+        324,
+        261
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "OMAR",
+      "rendered_value": "OMAR",
+      "bbox": [
+        218,
+        302,
+        314,
+        326
+      ],
+      "page": 1
+    },
+    "annee_universitaire": {
+      "value": "2025-2026",
+      "rendered_value": "2025-2026",
+      "bbox": [
+        368,
+        369,
+        502,
+        393
+      ],
+      "page": 1
+    },
+    "moyenne": {
+      "value": "18.34",
+      "rendered_value": "18.34 / 20",
+      "bbox": [
+        230,
+        435,
+        356,
+        460
+      ],
+      "page": 1
+    },
+    "date_emission": {
+      "value": "2025-07-28",
+      "rendered_value": "28/07/2025",
+      "bbox": [
+        325,
+        504,
+        465,
+        529
+      ],
+      "page": 1
+    }
+  }
+}

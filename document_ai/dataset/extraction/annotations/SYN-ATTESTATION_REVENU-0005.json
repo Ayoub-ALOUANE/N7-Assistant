@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-ATTESTATION_REVENU-0005",
+  "document_type": "ATTESTATION_REVENU",
+  "split": "train",
+  "image_path": "extraction/images/SYN-ATTESTATION_REVENU-0005.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "IDRISSI",
+      "rendered_value": "IDRISSI",
+      "bbox": [
+        176,
+        220,
+        273,
+        243
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "MOHAMED",
+      "rendered_value": "MOHAMED",
+      "bbox": [
+        217,
+        289,
+        357,
+        312
+      ],
+      "page": 1
+    },
+    "revenu_annuel": {
+      "value": "80582.00",
+      "rendered_value": "80582.00 MAD",
+      "bbox": [
+        317,
+        356,
+        491,
+        379
+      ],
+      "page": 1
+    },
+    "date_emission": {
+      "value": "2025-06-20",
+      "rendered_value": "20/06/2025",
+      "bbox": [
+        322,
+        425,
+        452,
+        448
+      ],
+      "page": 1
+    },
+    "organisme": {
+      "value": "ETABLISSEMENT PUBLIC DEMO",
+      "rendered_value": "ETABLISSEMENT PUBLIC DEMO",
+      "bbox": [
+        255,
+        494,
+        657,
+        517
+      ],
+      "page": 1
+    }
+  }
+}

@@ -49,17 +49,17 @@ Analyse réalisée le 2026-12-23 avec `python scripts/check_environment.py`.
 | Git | 2.54.0 | Branche `feature/student1-document-ai` créée depuis `origin/main` à jour |
 | Node.js | 24.18.0 | Non utilisé par ce module |
 | Déjà présents | `torch 2.15.0`, `pydantic 2.14.4`, `pydantic-settings 2.16.3`, `numpy 2.5.4`, `Pillow 13.0.0`, `scikit-learn 1.9.1`, `uvicorn`, `python-multipart`, `httpx` | Réutilisables si compatibles |
-| Manquants | `fastapi`, `opencv-python-headless`, `PyMuPDF`, `torchvision`, `paddlepaddle`, `paddleocr`, `pytest` | À installer dans un environnement dédié |
+| Manquants | `fastapi`, OpenCV (`opencv-contrib-python` retenu car PaddleOCR 3.8 épingle `opencv-contrib-python==4.10.0.84`), `PyMuPDF`, `torchvision`, `paddlepaddle`, `paddleocr`, `pytest` | À installer dans un environnement dédié |
 
 ### Décision d'environnement
 
-Un environnement virtuel **Python 3.11** sera utilisé pour le module :
+Un environnement virtuel **Python 3.11** est utilisé pour le module :
 
 ```text
 document_ai/.venv/
 ```
 
-Il ne faut pas installer PaddlePaddle dans le Python global 3.14. La création du venv avec Python 3.11 et l'installation de `requirements-dev.txt` seront réalisées avant les phases nécessitant l'exécution réelle des modèles (Phase 3 pour PyTorch/OpenCV, Phase 4 pour PaddleOCR). La Phase 1 ne dépend que de la bibliothèque standard et peut être vérifiée dès maintenant.
+Python 3.11.9 a été installé et le venv a été créé avec `requirements-dev.txt`. Les versions résolues sont figées dans `requirements.lock.txt`. Il ne faut pas installer PaddlePaddle dans le Python global 3.14 (aucune distribution disponible).
 
 > Aucun résultat expérimental n'est simulé. Les métriques seront produites uniquement à partir d'exécutions réelles sur le jeu de test synthétique.
 

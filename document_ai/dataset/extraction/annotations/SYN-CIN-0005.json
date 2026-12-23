@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-CIN-0005",
+  "document_type": "CIN",
+  "split": "train",
+  "image_path": "extraction/images/SYN-CIN-0005.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "BENANI",
+      "rendered_value": "BENANI",
+      "bbox": [
+        168,
+        220,
+        277,
+        243
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "YASSINE",
+      "rendered_value": "YASSINE",
+      "bbox": [
+        208,
+        287,
+        330,
+        310
+      ],
+      "page": 1
+    },
+    "date_naissance": {
+      "value": "2000-10-24",
+      "rendered_value": "24/10/2000",
+      "bbox": [
+        355,
+        351,
+        487,
+        375
+      ],
+      "page": 1
+    },
+    "numero_cin": {
+      "value": "EG579413",
+      "rendered_value": "EG579413",
+      "bbox": [
+        264,
+        417,
+        389,
+        440
+      ],
+      "page": 1
+    }
+  }
+}

@@ -10,7 +10,9 @@ python-multipart>=0.0.12,<1
 
 # Image / PDF processing
 numpy>=1.26,<3
-opencv-python-headless>=4.10,<5
+# Pinned to the OpenCV build required by PaddleOCR 3.8 / PaddleX 3.8:
+# this avoids installing two conflicting cv2 distributions in the same venv.
+opencv-contrib-python==4.10.0.84
 Pillow>=10.1,<14
 PyMuPDF>=1.24,<2
 

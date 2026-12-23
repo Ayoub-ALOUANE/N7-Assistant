@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-DIPLOME-0007",
+  "document_type": "DIPLOME",
+  "split": "train",
+  "image_path": "extraction/images/SYN-DIPLOME-0007.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "BENANI",
+      "rendered_value": "BENANI",
+      "bbox": [
+        181,
+        232,
+        297,
+        258
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "YOUSSEF",
+      "rendered_value": "YOUSSEF",
+      "bbox": [
+        214,
+        294,
+        361,
+        320
+      ],
+      "page": 1
+    },
+    "etablissement": {
+      "value": "UNIVERSITE FICTIVE DE RABAT",
+      "rendered_value": "UNIVERSITE FICTIVE DE RABAT",
+      "bbox": [
+        287,
+        356,
+        751,
+        382
+      ],
+      "page": 1
+    },
+    "intitule_diplome": {
+      "value": "DIPLOME D'INGENIEUR EN INFORMATIQUE",
+      "rendered_value": "DIPLOME D'INGENIEUR EN INFORMATIQUE",
+      "bbox": [
+        350,
+        417,
+        792,
+        437
+      ],
+      "page": 1
+    },
+    "date_obtention": {
+      "value": "2024-12-28",
+      "rendered_value": "28/12/2024",
+      "bbox": [
+        315,
+        476,
+        471,
+        502
+      ],
+      "page": 1
+    },
+    "mention": {
+      "value": "TRES BIEN",
+      "rendered_value": "TRES BIEN",
+      "bbox": [
+        214,
+        538,
+        376,
+        564
+      ],
+      "page": 1
+    },
+    "numero_diplome": {
+      "value": "DIP-2026-3760",
+      "rendered_value": "DIP-2026-3760",
+      "bbox": [
+        358,
+        600,
+        568,
+        626
+      ],
+      "page": 1
+    }
+  }
+}

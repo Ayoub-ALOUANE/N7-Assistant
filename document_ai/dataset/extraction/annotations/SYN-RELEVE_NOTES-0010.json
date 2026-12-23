@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-RELEVE_NOTES-0010",
+  "document_type": "RELEVE_NOTES",
+  "split": "validation",
+  "image_path": "extraction/images/SYN-RELEVE_NOTES-0010.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "BENANI",
+      "rendered_value": "BENANI",
+      "bbox": [
+        173,
+        218,
+        282,
+        242
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "MOHAMED",
+      "rendered_value": "MOHAMED",
+      "bbox": [
+        202,
+        279,
+        352,
+        303
+      ],
+      "page": 1
+    },
+    "etablissement": {
+      "value": "INSTITUT SUPERIEUR FICTIF DE CASABLANCA",
+      "rendered_value": "INSTITUT SUPERIEUR FICTIF DE CASABLANCA",
+      "bbox": [
+        280,
+        340,
+        803,
+        361
+      ],
+      "page": 1
+    },
+    "annee_universitaire": {
+      "value": "2025-2026",
+      "rendered_value": "2025-2026",
+      "bbox": [
+        328,
+        407,
+        469,
+        431
+      ],
+      "page": 1
+    },
+    "moyenne": {
+      "value": "17.55",
+      "rendered_value": "17.55 / 20",
+      "bbox": [
+        219,
+        470,
+        351,
+        494
+      ],
+      "page": 1
+    },
+    "date_emission": {
+      "value": "2025-03-27",
+      "rendered_value": "27/03/2025",
+      "bbox": [
+        298,
+        535,
+        446,
+        559
+      ],
+      "page": 1
+    }
+  }
+}

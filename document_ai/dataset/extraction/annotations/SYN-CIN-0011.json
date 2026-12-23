@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-CIN-0011",
+  "document_type": "CIN",
+  "split": "test",
+  "image_path": "extraction/images/SYN-CIN-0011.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "IDRISSI",
+      "rendered_value": "IDRISSI",
+      "bbox": [
+        175,
+        217,
+        298,
+        240
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "AYA",
+      "rendered_value": "AYA",
+      "bbox": [
+        214,
+        285,
+        269,
+        308
+      ],
+      "page": 1
+    },
+    "date_naissance": {
+      "value": "2004-04-21",
+      "rendered_value": "21/04/2004",
+      "bbox": [
+        342,
+        353,
+        516,
+        381
+      ],
+      "page": 1
+    },
+    "numero_cin": {
+      "value": "WV861069",
+      "rendered_value": "WV861069",
+      "bbox": [
+        263,
+        421,
+        403,
+        444
+      ],
+      "page": 1
+    }
+  }
+}

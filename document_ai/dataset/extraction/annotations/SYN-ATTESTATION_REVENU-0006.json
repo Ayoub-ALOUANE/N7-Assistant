@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-ATTESTATION_REVENU-0006",
+  "document_type": "ATTESTATION_REVENU",
+  "split": "train",
+  "image_path": "extraction/images/SYN-ATTESTATION_REVENU-0006.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "BERRADA",
+      "rendered_value": "BERRADA",
+      "bbox": [
+        156,
+        224,
+        307,
+        250
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "SALMA",
+      "rendered_value": "SALMA",
+      "bbox": [
+        181,
+        291,
+        288,
+        317
+      ],
+      "page": 1
+    },
+    "revenu_annuel": {
+      "value": "53189.00",
+      "rendered_value": "53189.00 MAD",
+      "bbox": [
+        265,
+        354,
+        471,
+        380
+      ],
+      "page": 1
+    },
+    "date_emission": {
+      "value": "2025-08-26",
+      "rendered_value": "26/08/2025",
+      "bbox": [
+        278,
+        417,
+        434,
+        443
+      ],
+      "page": 1
+    }
+  }
+}

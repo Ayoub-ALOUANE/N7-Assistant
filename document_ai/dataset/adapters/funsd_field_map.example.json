@@ -1,0 +1,17 @@
+{
+  "Nom": "nom",
+  "Prénom": "prenom",
+  "Date de naissance": "date_naissance",
+  "Numéro CIN": "numero_cin",
+  "Établissement": "etablissement",
+  "Intitulé du diplôme": "intitule_diplome",
+  "Date d'obtention": "date_obtention",
+  "Mention": "mention",
+  "Numéro de diplôme": "numero_diplome",
+  "Année universitaire": "annee_universitaire",
+  "Moyenne": "moyenne",
+  "Date d'émission": "date_emission",
+  "Revenu annuel": "revenu_annuel",
+  "Organisme": "organisme",
+  "Adresse": "adresse"
+}

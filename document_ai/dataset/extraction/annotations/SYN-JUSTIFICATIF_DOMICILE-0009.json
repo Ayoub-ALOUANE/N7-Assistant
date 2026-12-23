@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-JUSTIFICATIF_DOMICILE-0009",
+  "document_type": "JUSTIFICATIF_DOMICILE",
+  "split": "validation",
+  "image_path": "extraction/images/SYN-JUSTIFICATIF_DOMICILE-0009.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "BENANI",
+      "rendered_value": "BENANI",
+      "bbox": [
+        174,
+        232,
+        283,
+        256
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "AMINE",
+      "rendered_value": "AMINE",
+      "bbox": [
+        207,
+        293,
+        301,
+        317
+      ],
+      "page": 1
+    },
+    "adresse": {
+      "value": "45 AVENUE DU PARC, CASABLANCA (FICTIF)",
+      "rendered_value": "45 AVENUE DU PARC, CASABLANCA (FICTIF)",
+      "bbox": [
+        202,
+        354,
+        815,
+        384
+      ],
+      "page": 1
+    },
+    "date_emission": {
+      "value": "2025-05-05",
+      "rendered_value": "05/05/2025",
+      "bbox": [
+        298,
+        415,
+        446,
+        439
+      ],
+      "page": 1
+    },
+    "organisme": {
+      "value": "AGENCE FICTIVE AL BARAKA",
+      "rendered_value": "AGENCE FICTIVE AL BARAKA",
+      "bbox": [
+        235,
+        478,
+        641,
+        502
+      ],
+      "page": 1
+    }
+  }
+}

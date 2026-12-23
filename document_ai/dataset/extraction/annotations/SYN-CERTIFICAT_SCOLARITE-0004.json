@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-CERTIFICAT_SCOLARITE-0004",
+  "document_type": "CERTIFICAT_SCOLARITE",
+  "split": "train",
+  "image_path": "extraction/images/SYN-CERTIFICAT_SCOLARITE-0004.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "CHRAIBI",
+      "rendered_value": "CHRAIBI",
+      "bbox": [
+        151,
+        216,
+        279,
+        240
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "AMINE",
+      "rendered_value": "AMINE",
+      "bbox": [
+        188,
+        273,
+        291,
+        297
+      ],
+      "page": 1
+    },
+    "etablissement": {
+      "value": "FACULTE DES SCIENCES DEMO",
+      "rendered_value": "FACULTE DES SCIENCES DEMO",
+      "bbox": [
+        250,
+        334,
+        701,
+        358
+      ],
+      "page": 1
+    },
+    "annee_universitaire": {
+      "value": "2025-2026",
+      "rendered_value": "2025-2026",
+      "bbox": [
+        319,
+        395,
+        453,
+        419
+      ],
+      "page": 1
+    }
+  }
+}
