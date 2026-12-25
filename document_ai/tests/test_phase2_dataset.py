@@ -72,6 +72,68 @@ class SyntheticDatasetTests(unittest.TestCase):
                     json.loads(right.read_text(encoding="utf-8")),
                 )
 
+    def test_cnie_template_generation_and_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            dataset = Path(tmp) / "dataset_cnie"
+            summary = generate_dataset(
+                dataset,
+                per_class=4,
+                seed=11,
+                missing_rate=0.25,
+                template="cnie",
+            )
+            self.assertEqual(summary["template"], "cnie")
+            self.assertEqual(summary["total_documents"], 4 * len(DOCUMENT_TYPES))
+            report = validate_dataset(dataset)
+            self.assertTrue(report["valid"], report["errors"])
+            self.assertEqual(report["errors"], [])
+
+            cnie_annotations = sorted(
+                (dataset / "extraction" / "annotations").glob("SYN-CIN-*.json")
+            )
+            self.assertEqual(len(cnie_annotations), 4)
+            for annotation_path in cnie_annotations:
+                annotation = json.loads(annotation_path.read_text(encoding="utf-8"))
+                with Image.open(dataset / annotation["image_path"]) as image:
+                    self.assertEqual(image.size, (1040, 700))
+                self.assertTrue(annotation["fields"])
+                for field_name, field in annotation["fields"].items():
+                    self.assertIn(field_name, EXPECTED_FIELDS["CIN"])
+                    if field_name == "numero_cin":
+                        self.assertRegex(field["value"], r"^[A-Z]{1,3}\d{6,7}$")
+                    x1, y1, x2, y2 = field["bbox"]
+                    self.assertLess(x1, x2)
+                    self.assertLess(y1, y2)
+
+            other_annotation = json.loads(
+                (dataset / "extraction" / "annotations" / "SYN-DIPLOME-0001.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            with Image.open(dataset / other_annotation["image_path"]) as image:
+                self.assertEqual(image.size, (900, 1270))
+
+            with self.assertRaises(ValueError):
+                generate_dataset(Path(tmp) / "bad", per_class=3, template="unknown")
+
+    def test_cnie_template_deterministic_annotations(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            first = Path(tmp) / "first"
+            second = Path(tmp) / "second"
+            generate_dataset(first, per_class=3, seed=77, template="cnie", capture_effects=False)
+            generate_dataset(second, per_class=3, seed=77, template="cnie", capture_effects=False)
+            first_annotations = sorted((first / "extraction" / "annotations").glob("SYN-CIN-*.json"))
+            second_annotations = sorted((second / "extraction" / "annotations").glob("SYN-CIN-*.json"))
+            self.assertEqual(
+                [p.name for p in first_annotations],
+                [p.name for p in second_annotations],
+            )
+            for left, right in zip(first_annotations, second_annotations):
+                self.assertEqual(
+                    json.loads(left.read_text(encoding="utf-8")),
+                    json.loads(right.read_text(encoding="utf-8")),
+                )
+
     def test_existing_dataset_requires_overwrite(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             dataset = Path(tmp) / "dataset"
@@ -127,6 +189,37 @@ class SyntheticDatasetTests(unittest.TestCase):
             payload = json.loads(result.stdout)
             self.assertEqual(payload["generation"]["total_documents"], 18)
             self.assertTrue(payload["validation"]["valid"])
+
+    def test_generate_cli_cnie_template_smoke(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            dataset = Path(tmp) / "dataset_cnie"
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "scripts/generate_dataset.py",
+                    "--output",
+                    str(dataset),
+                    "--per-class",
+                    "3",
+                    "--seed",
+                    "5",
+                    "--template",
+                    "cnie",
+                    "--no-capture-effects",
+                    "--json",
+                ],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            payload = json.loads(result.stdout)
+            self.assertEqual(payload["generation"]["template"], "cnie")
+            self.assertEqual(payload["generation"]["total_documents"], 18)
+            self.assertTrue(payload["validation"]["valid"])
+            with Image.open(dataset / "extraction" / "images" / "SYN-CIN-0001.png") as image:
+                self.assertEqual(image.size, (1040, 700))
 
 
 class ExternalAdapterTests(unittest.TestCase):

@@ -125,10 +125,38 @@ Les champs attendus par type sont définis dans `app/dataset/schema.py` (`EXPECT
 ### Génération des valeurs
 
 - Dates : naissance 1998–2006, émission 2025–2026, obtention 2024–2026.
-- Numéros CIN : 2 lettres + 6 chiffres, ex. `LR611233`.
+- Numéros CIN : 2 lettres + 6 chiffres en gabarit classique (ex. `LR611233`) ; en gabarit CNIE, mélange de 1 lettre + 7 chiffres (ex. `U1234567`) et de 2 lettres + 6 chiffres.
 - Montants : moyenne entre 10.50 et 18.50, revenu entre 24 000 et 96 000 MAD.
 - Polices, couleurs d'en-tête, bordures, marges, espacement des lignes, bruit de scan et texte de remplissage varient selon la graine.
 - Les documents restent visuellement distincts par type (titre, palette, champs) pour permettre l'apprentissage supervisé.
+
+### Gabarit CNIE réaliste pour les CIN (`--template cnie`)
+
+Par défaut (`--template classic`), le générateur produit exactement la mise en page
+initiale des 72 documents. L'option `--template cnie` rend uniquement les documents
+`CIN` comme des cartes CNIE fictives recto au format paysage (`1040 × 700`) :
+
+- fond de carte coloré, en-tête `ROYAUME DU MAROC` / `CARTE NATIONALE D'IDENTITÉ ÉLECTRONIQUE`, photo factice, puce, signature et filigrane `DOCUMENT FICTIF` ;
+- trois variantes de mise en page : libellé et valeur sur la même ligne, libellé au-dessus de la valeur, ou libellé et valeur dans des boîtes séparées sur la même ligne ;
+- libellés variables (`Nom`/`Nom de famille`, `Prénom`/`Prénoms`, `Né le`/`Née le`/`Date de naissance`, `Numéro CIN`/`N° CIN`/`N° de carte`/`Numéro de carte`) ;
+- champs factices secondaires non annotés (`Lieu de naissance`, `Sexe`, `Date de délivrance`, `Date d'expiration`, `Nationalité`) pour tester que l'extraction ne les confond pas avec les 4 champs cibles ;
+- effets légers de scan/photo (luminosité, contraste, léger flou, bruit, compression JPEG) appliqués sans modifier les boîtes annotées ; `--no-capture-effects` les désactive ;
+- champs manquants : le libellé peut rester imprimé sans valeur, ce qui produit un cas réel `MISSING` sans annotation inventée.
+
+Le gabarit couvre le recto et les 4 champs du schéma (`nom`, `prenom`,
+`date_naissance`, `numero_cin`) ; le verso/la bande MRZ ne sont pas modélisés
+(ils ne contiennent pas ces champs étiquetés).
+
+```powershell
+# Variante CNIE seule (dossier séparé pour ne pas modifier dataset/)
+python scripts/generate_dataset.py --output dataset_cnie --per-class 100 --seed 42 `
+  --missing-rate 0.10 --template cnie --overwrite
+python scripts/check_dataset.py --dataset dataset_cnie --strict
+
+# Sans effets de capture (images plus nettes)
+python scripts/generate_dataset.py --output dataset_cnie_clean --per-class 20 `
+  --template cnie --no-capture-effects --overwrite
+```
 
 ---
 
@@ -226,13 +254,14 @@ Source principale : le générateur interne. Les six catégories sont couvertes 
 python -m unittest discover -s tests -v
 ```
 
-Résultat observé : 15 tests verts (7 Phase 1 + 8 Phase 2), dont :
+Résultat observé : 18 tests verts (7 Phase 1 + 11 Phase 2), dont :
 
 - génération et validation d'un dataset de 24 documents ;
 - déterminisme de la génération ;
+- génération et validation du gabarit CNIE (`--template cnie`) avec annotations déterministes ;
 - refus d'écrasement sans `--overwrite` ;
 - détection d'une bbox hors image et d'une image manquante ;
-- smoke test CLI de génération ;
+- smoke tests CLI de génération (gabarit classique et CNIE) ;
 - import FUNSD avec mapping de champs ;
 - import FUNSD+ avec clé `entities` ;
 - import RVL-CDIP avec mapping et classe ignorée.

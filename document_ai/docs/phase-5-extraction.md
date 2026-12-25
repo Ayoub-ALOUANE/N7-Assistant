@@ -25,7 +25,7 @@ Chaque type de document possède une tuple ordonnée de `FieldRule` alignée sur
 | Champ de règle | Contenu |
 |---|---|
 | `name` | nom normalisé du champ (`nom`, `prenom`, `date_naissance`, etc.) |
-| `labels` | libellé principal (`FIELD_LABELS`) + alias tolérés (ex. `Nom de famille`, `N° CIN`) |
+| `labels` | libellé principal (`FIELD_LABELS`) + alias tolérés (ex. `Nom de famille`, `N° CIN`, `N° de carte`) |
 | `kind` | `text`, `name`, `date`, `cin`, `diploma_number`, `academic_year`, `average`, `amount` |
 | `pattern` | regex de validation/format associée au kind (`KIND_PATTERNS`) |
 | `required` | `True` uniquement pour `nom` et `prenom` |
@@ -70,10 +70,26 @@ pour le visualiseur de la Phase 6 ; le dictionnaire minimal d'un champ reste
    les petites erreurs OCR de libellé sont tolérées (ex. `Meneion` → `mention`),
    sans confondre un libellé avec un autre (`Prénom` ne déclenche jamais `nom`).
 4. Si les deux-points manquent, un libellé exact en début de ligne est accepté
-   (`Prénom YOUSSEF`).
-5. Si la valeur est sur la ligne suivante (`Nom :` puis `ZAHRAOUI`), elle est
-   lue sur la même page ; la confiance utilise alors le score minimal des deux
-   lignes.
+   (`Prénom YOUSSEF`) ou un libellé seul sur sa ligne (`NOM`, valeur en dessous).
+5. Pour un libellé sans valeur sur la même ligne, la valeur est cherchée par
+   **géométrie** parmi les boîtes OCR de la même page :
+   - boîte à droite sur la même ligne (recouvrement vertical ≥ 50 %, écart
+     horizontal entre `-6` et `320` px) ;
+   - ou boîte juste en dessous dans la même colonne (alignée à gauche ou
+     centrée, écart vertical ≤ `1,6 × hauteur du libellé`).
+   L'ordre des lignes OCR n'importe pas ; les boîtes déjà consommées par un autre
+   champ et les lignes qui sont elles-mêmes des libellés sont ignorées. Cela
+   couvre les cartes CNIE où libellé et valeur sont dans des boîtes séparées ou
+   sur des lignes/colonnes différentes (`Nom` / `EL AMRANI`, `N° de carte` /
+   `L9704527`).
+6. Repli sans géométrie (texte brut ou OCR sans `bbox`) : la valeur est lue sur
+   la ligne suivante de la même page, si ce n'est pas un libellé. Dans tous les
+   cas, la confiance utilise le score minimal des deux lignes.
+7. Alias CNIE reconnus : `Nom de famille`, `Nom patronymique`, `Prénoms`,
+   `Prénom(s)`, `Né le`, `Née le`, `Né(e) le`, `Naissance le`, `Numéro CIN`,
+   `N° CIN`, `N° de carte`, `Numéro de carte`, `N° de la carte`, `N° CNIE`,
+   etc. Les libellés factices proches (`Lieu de naissance`, `Date d'expiration`)
+   restent sous le seuil de similarité et ne produisent aucun champ.
 
 ### Normalisation contrôlée des valeurs
 
@@ -83,7 +99,7 @@ normalisations de format suivantes :
 | Kind | Exemple lu | Valeur retournée |
 |---|---|---|
 | `date` | `23/10/2001`, `23.10.2001`, `2001-10-23` | `2001-10-23` (date calendaire validée) |
-| `cin` | `lr 611233` | `LR611233` |
+| `cin` | `lr 611233`, `u 1234567` | `LR611233`, `U1234567` |
 | `diploma_number` | `dip 2024 6197` | `DIP-2024-6197` |
 | `academic_year` | `2025/2026` | `2025-2026` (années consécutives) |
 | `average` | `16,26/ 20` | `16.26` (borné `[0, 20]`) |
@@ -191,6 +207,22 @@ Cela valide toutes les règles de format et de libellé sur le corpus synthétiq
 indépendamment des erreurs OCR ; l'évaluation OCR + extraction réelle complète
 sur les 72 documents est prévue en Phase 7.
 
+### Cartes CNIE synthétiques (OCR réel)
+
+Sur 6 cartes `CIN` générées avec `--template cnie --per-class 6 --seed 42`
+(variantes libellé/valeur, champs manquants et effets légers), l'OCR PaddleOCR
+réel + extraction donne **23/24 décisions correctes** (valeurs présentes et
+champs absents) :
+- 22/23 valeurs présentes extraites exactement et 1/1 champ absent laissé
+  `MISSING` ;
+- seule erreur : OCR résiduel `OUAZZANI` lu `CUAZZANI` (champ `FOUND` mais valeur
+  erronée), conservé tel quel car la correction automatique est interdite.
+
+```powershell
+python scripts/generate_dataset.py --output dataset_cnie --per-class 6 --seed 42 --template cnie --overwrite
+python scripts/run_extraction.py --input dataset_cnie/extraction/images/SYN-CIN-0001.png --type CIN
+```
+
 ---
 
 ## 5. Commandes reproductibles
@@ -205,6 +237,10 @@ python scripts/run_extraction.py --input document.pdf --type DIPLOME --json
 # Extraction hors ligne depuis un fichier texte (une ligne OCR par ligne)
 python scripts/run_extraction.py --text-file ocr.txt --type CIN --json
 
+# Variante CNIE synthétique puis extraction sur une carte
+python scripts/generate_dataset.py --output dataset_cnie --per-class 6 --seed 42 --template cnie --overwrite
+python scripts/run_extraction.py --input dataset_cnie/extraction/images/SYN-CIN-0001.png --type CIN
+
 # Tests Phase 5
 python -m pytest tests/test_phase5_extraction.py -q
 ```
@@ -215,6 +251,9 @@ python -m pytest tests/test_phase5_extraction.py -q
 
 - L'extraction repose sur des règles et des libellés français : elle suppose un
   document lisible par OCR et des libellés proches de ceux du corpus synthétique.
+- L'appariement géométrique libellé/valeur dépend des `bbox` OCR : sans boîtes
+  (texte brut), seul le repli « ligne suivante » s'applique. Le gabarit CNIE
+  synthétique couvre le recto et les 4 champs du schéma, pas le verso/MRZ.
 - `nom` et `prenom` sont les seuls champs déclarés obligatoires ; les autres
   champs manquants sont signalés `MISSING` sans être inventés.
 - Les erreurs OCR sur les **valeurs** (ex. `O`/`0` dans un nom ou un numéro) ne

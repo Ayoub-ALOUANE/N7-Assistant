@@ -33,10 +33,20 @@ KIND_PATTERNS: dict[str, str] = {
 # Additional labels accepted besides FIELD_LABELS, covering common variants while
 # avoiding overly broad aliases that could match document headings.
 LABEL_ALIASES: dict[str, tuple[str, ...]] = {
-    "nom": ("Nom de famille",),
-    "prenom": ("Prénoms",),
-    "date_naissance": ("Né le", "Née le"),
-    "numero_cin": ("Numéro de CIN", "N° CIN", "No CIN"),
+    "nom": ("Nom de famille", "Nom patronymique"),
+    "prenom": ("Prénoms", "Prénom(s)"),
+    "date_naissance": ("Né le", "Née le", "Né(e) le", "Naissance le"),
+    "numero_cin": (
+        "Numéro de CIN",
+        "N° CIN",
+        "No CIN",
+        "Numéro de carte",
+        "N° de carte",
+        "N° de la carte",
+        "Numéro de la carte",
+        "N° CNIE",
+        "Numéro CNIE",
+    ),
     "etablissement": ("Institution",),
     "intitule_diplome": ("Intitulé diplôme", "Intitulé"),
     "date_obtention": ("Date obtention", "Obtenu le"),

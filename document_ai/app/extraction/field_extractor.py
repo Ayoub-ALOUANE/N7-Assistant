@@ -34,6 +34,13 @@ from app.extraction.document_rules import FieldRule, KIND_PATTERNS, get_document
 DEFAULT_FIELD_CONFIDENCE_THRESHOLD = 0.75
 FUZZY_LABEL_THRESHOLD = 0.85
 
+# Geometry pairing for label-only boxes (real CNIE/card layouts): a value box can
+# sit on the same row to the right of its label, or just below it in the same
+# column. Thresholds are in pixels relative to the label box height.
+MAX_RIGHT_VALUE_GAP = 320
+MAX_BELOW_GAP_FACTOR = 1.6
+MIN_BELOW_GAP = 26
+
 STATUS_FOUND = "FOUND"
 STATUS_MISSING = "MISSING"
 PROCESSING_PROCESSED = "PROCESSED"
@@ -349,6 +356,102 @@ def normalize_value(kind: str, raw: str) -> str | None:
 
 
 # ---------------------------------------------------------------------------
+# Label/value pairing for multi-column layouts
+# ---------------------------------------------------------------------------
+
+
+def _box_overlap(start_a: int, end_a: int, start_b: int, end_b: int) -> int:
+    return min(end_a, end_b) - max(start_a, start_b)
+
+
+def _is_label_line(line: _InputLine, rules: tuple[FieldRule, ...]) -> bool:
+    return _match_label(line.text, rules) is not None
+
+
+def _find_geometric_value_line(
+    label_line: _InputLine,
+    lines: list[_InputLine],
+    rules: tuple[FieldRule, ...],
+    consumed: set[int],
+) -> _InputLine | None:
+    """Find the value box paired with a label box by spatial proximity.
+
+    Two realistic layouts are supported:
+    - value box on the same row, to the right of the label box (gap <= 320 px);
+    - value box directly below the label box, horizontally aligned with it.
+    Lines that are themselves labels and boxes already consumed as values for
+    another field are ignored. Ordering of OCR lines does not matter here.
+    """
+    label_bbox = label_line.bbox
+    if label_bbox is None:
+        return None
+    lx1, ly1, lx2, ly2 = label_bbox
+    label_height = max(1, ly2 - ly1)
+    label_width = max(1, lx2 - lx1)
+    max_below_gap = max(MIN_BELOW_GAP, int(round(label_height * MAX_BELOW_GAP_FACTOR)))
+    best: tuple[int, float, int, _InputLine] | None = None
+
+    for candidate in lines:
+        if candidate.index == label_line.index or candidate.page != label_line.page:
+            continue
+        if candidate.index in consumed or candidate.bbox is None:
+            continue
+        if _is_label_line(candidate, rules):
+            continue
+        cx1, cy1, cx2, cy2 = candidate.bbox
+        candidate_height = max(1, cy2 - cy1)
+        candidate_width = max(1, cx2 - cx1)
+        vertical_overlap = _box_overlap(ly1, ly2, cy1, cy2)
+        same_row = vertical_overlap >= 0.5 * min(label_height, candidate_height)
+
+        rank: tuple[int, float, int, _InputLine] | None = None
+        gap_x = cx1 - lx2
+        if same_row and -6 <= gap_x <= MAX_RIGHT_VALUE_GAP:
+            distance = float(gap_x) + abs((ly1 + ly2) - (cy1 + cy2)) * 0.5
+            rank = (2, distance, candidate.index, candidate)
+        else:
+            gap_y = cy1 - ly2
+            if -4 <= gap_y <= max_below_gap:
+                left_delta = abs(cx1 - lx1)
+                centers_delta = abs((lx1 + lx2) - (cx1 + cx2)) / 2.0
+                # Value boxes are left-aligned under their label, or centered
+                # under it; a line merged across columns is not accepted.
+                aligned = left_delta <= max(36, 0.5 * label_width) or (
+                    centers_delta <= 0.5 * label_width
+                    and candidate_width <= 4 * label_width
+                )
+                if aligned:
+                    distance = (
+                        float(max(gap_y, 0))
+                        + abs(cx1 - lx1) * 0.35
+                        + centers_delta * 0.15
+                    )
+                    rank = (1, distance, candidate.index, candidate)
+        if rank is not None and (best is None or rank[:3] < best[:3]):
+            best = rank
+
+    return best[3] if best is not None else None
+
+
+def _find_sequential_value_line(
+    position: int,
+    label_line: _InputLine,
+    lines: list[_InputLine],
+    rules: tuple[FieldRule, ...],
+    consumed: set[int],
+) -> _InputLine | None:
+    """Fallback for plain text / OCR without usable geometry (next line only)."""
+    if position + 1 >= len(lines):
+        return None
+    candidate = lines[position + 1]
+    if candidate.page != label_line.page or candidate.index in consumed:
+        return None
+    if _is_label_line(candidate, rules):
+        return None
+    return candidate
+
+
+# ---------------------------------------------------------------------------
 # Input adaptation
 # ---------------------------------------------------------------------------
 
@@ -444,6 +547,7 @@ def extract_fields(
     best_candidates: dict[str, _Candidate] = {}
     invalid_fields: set[str] = set()
     distinct_values: dict[str, set[str]] = {}
+    consumed_value_lines: set[int] = set()
 
     for position, line in enumerate(lines):
         match = _match_label(line.text, rules)
@@ -453,13 +557,28 @@ def extract_fields(
         value_score = line.score
         value_line = line
         if not value_text:
-            # Value placed on the next line on the same page.
-            next_line = lines[position + 1] if position + 1 < len(lines) else None
-            if next_line is None or next_line.page != line.page:
+            # Real card/form layouts: pair the label with its value box by
+            # geometry first, then fall back to the next OCR line.
+            value_candidate = _find_geometric_value_line(
+                line,
+                lines,
+                rules,
+                consumed_value_lines,
+            )
+            if value_candidate is None:
+                value_candidate = _find_sequential_value_line(
+                    position,
+                    line,
+                    lines,
+                    rules,
+                    consumed_value_lines,
+                )
+            if value_candidate is None:
                 continue
-            value_text = next_line.text.strip()
-            value_score = min(line.score, next_line.score)
-            value_line = next_line
+            value_text = value_candidate.text.strip()
+            value_score = min(line.score, value_candidate.score)
+            value_line = value_candidate
+            consumed_value_lines.add(value_candidate.index)
 
         normalized_value = normalize_value(match.rule.kind, value_text)
         if normalized_value is None:

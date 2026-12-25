@@ -23,6 +23,8 @@ Il reconnaît le type d'un document administratif, extrait son texte par OCR et 
 
 Le contrat et le découpage sont décrits dans [`docs/phase-1-architecture.md`](docs/phase-1-architecture.md) ; le dataset dans [`docs/phase-2-dataset.md`](docs/phase-2-dataset.md) ; la classification dans [`docs/phase-3-classification.md`](docs/phase-3-classification.md) ; l'OCR et le PDF dans [`docs/phase-4-ocr.md`](docs/phase-4-ocr.md) ; l'extraction des champs dans [`docs/phase-5-extraction.md`](docs/phase-5-extraction.md) ; l'API dans [`docs/phase-6-api.md`](docs/phase-6-api.md) ; l'évaluation finale dans [`docs/phase-7-evaluation.md`](docs/phase-7-evaluation.md).
 
+Une documentation complète et autonome du modèle de classification (architecture, entraînement, inférence, API, résultats et limites) est disponible dans [`docs/documentation-classification.md`](docs/documentation-classification.md).
+
 ---
 
 ## Environnement (mis à jour)
@@ -84,6 +86,11 @@ python scripts/check_environment.py --strict
 python scripts/generate_dataset.py --per-class 12 --seed 42 --missing-rate 0.10 --overwrite
 python scripts/check_dataset.py --dataset dataset --strict
 
+# Variante réaliste CNIE pour les CIN (cartes fictives, à générer dans un dossier séparé)
+python scripts/generate_dataset.py --output dataset_cnie --per-class 100 --seed 42 `
+  --missing-rate 0.10 --template cnie --overwrite
+python scripts/check_dataset.py --dataset dataset_cnie --strict
+
 # Classification ResNet18 (checkpoint local ignoré par Git, rapport JSON versionné)
 python -m app.classification.train --dataset dataset --output models/classifier `
   --epochs 12 --batch-size 16 --lr 0.0001 --weight-decay 0.0001 --seed 42 `
@@ -107,6 +114,10 @@ python scripts/run_extraction.py --text-file ocr.txt --type CIN --json
 # API FastAPI (Swagger sur http://127.0.0.1:8001/docs)
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
 # ou : python -m app.main
+
+# Profilage par étape : chargement, classification, OCR, extraction
+python scripts/profile_pipeline.py --input dataset_cnie/extraction/images/SYN-CIN-0001.png `
+  --type CIN --runs 3 --warmup 1
 
 # Évaluation reproductible (classification test + OCR/extraction 72 documents)
 python scripts/evaluate.py
@@ -150,6 +161,13 @@ python -m pytest tests/test_phase4_ocr.py -q -rs
 - OCR réel d'un échantillon de 6 documents (un par type) : **29/29 valeurs présentes extraites exactement** et **3/3 absents laissés `MISSING`** ; libellé bruité `Moyeņne` correctement associé à `moyenne`.
 - Validation sur les 72 annotations avec OCR parfait simulé : **384/384 décisions correctes** (358 valeurs, 26 absents).
 - Confiance champ = `score OCR × qualité libellé`, seuil de revue humaine `0.75`. Détails dans [`docs/phase-5-extraction.md`](docs/phase-5-extraction.md).
+
+### Ajout local : gabarit CNIE et extraction adaptée aux cartes
+
+- `scripts/generate_dataset.py --template cnie` génère les `CIN` comme des cartes CNIE fictives recto (format paysage `1040 × 700`), avec variantes de mise en page, champs factices secondaires, effets légers de scan/photo et filigrane `DOCUMENT FICTIF`. Le gabarit classique reste le défaut.
+- L'extraction associe désormais les boîtes `libellé` et `valeur` par géométrie (valeur à droite sur la même ligne ou juste en dessous dans la même colonne), même si l'OCR renvoie les lignes dans un autre ordre.
+- Alias CNIE ajoutés : `Nom de famille`, `Prénom(s)`, `Né(e) le`, `Née le`, `N° de carte`, `Numéro de carte`, etc. Les libellés factices (`Lieu de naissance`, `Sexe`, `Date d'expiration`) restent ignorés et aucune valeur n'est inventée.
+- Essai réel sur 6 cartes CNIE synthétiques (`--template cnie --per-class 6 --seed 42`) : **23/24 décisions correctes** (présent/absent et valeur) ; seule erreur résiduelle OCR `OUAZZANI` → `CUAZZANI`, non corrigée volontairement.
 
 ---
 

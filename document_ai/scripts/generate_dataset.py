@@ -32,6 +32,17 @@ def main() -> int:
         help="Probability of omitting a field (keeps at least two fields per document).",
     )
     parser.add_argument("--overwrite", action="store_true", help="Replace existing generated dataset files.")
+    parser.add_argument(
+        "--template",
+        choices=("classic", "cnie"),
+        default="classic",
+        help="CIN rendering template: classic page (default) or realistic CNIE card.",
+    )
+    parser.add_argument(
+        "--no-capture-effects",
+        action="store_true",
+        help="Disable light scan/photo effects on CNIE cards (template=cnie).",
+    )
     parser.add_argument("--json", action="store_true", help="Print the generation summary as JSON.")
     args = parser.parse_args()
 
@@ -42,6 +53,8 @@ def main() -> int:
             seed=args.seed,
             missing_rate=args.missing_rate,
             overwrite=args.overwrite,
+            template=args.template,
+            capture_effects=not args.no_capture_effects,
         )
     except (ValueError, FileExistsError) as error:
         print(f"Error: {error}", file=sys.stderr)

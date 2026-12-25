@@ -332,6 +332,89 @@ class ExtractionTests(unittest.TestCase):
         self.assertEqual(result.fields["date_naissance"].value, "2001-10-23")
         self.assertEqual(result.fields["numero_cin"].value, "LR611233")
 
+    def test_cnie_label_above_two_columns_geometry_any_line_order(self) -> None:
+        lines = [
+            _line("SALMA", 0.96, (430, 196, 515, 229)),
+            _line("NOM", 0.98, (90, 166, 145, 188)),
+            _line("EL AMRANI", 0.97, (90, 196, 260, 229)),
+            _line("NÉ LE", 0.99, (90, 282, 155, 304)),
+            _line("PRÉNOM", 0.98, (430, 166, 520, 188)),
+            _line("N° DE CARTE", 0.98, (430, 282, 558, 304)),
+            _line("23/10/2001", 0.99, (90, 312, 245, 340)),
+            _line("U1234567", 0.97, (430, 312, 570, 340)),
+        ]
+        result = extract_fields(lines, "CIN")
+        self.assertEqual(result.processing_status, "PROCESSED")
+        self.assertEqual(result.fields["nom"].value, "EL AMRANI")
+        self.assertEqual(result.fields["prenom"].value, "SALMA")
+        self.assertEqual(result.fields["date_naissance"].value, "2001-10-23")
+        self.assertEqual(result.fields["numero_cin"].value, "U1234567")
+        self.assertAlmostEqual(result.fields["nom"].confidence, 0.97, places=4)
+        self.assertEqual(result.fields["nom"].bbox, (90, 196, 260, 229))
+        self.assertEqual(result.fields["numero_cin"].bbox, (430, 312, 570, 340))
+
+    def test_cnie_separate_label_and_value_boxes_same_row(self) -> None:
+        lines = [
+            _line("Nom", 0.99, (90, 190, 145, 214)),
+            _line("EL FASSI", 0.98, (171, 186, 310, 219)),
+            _line("Prénom", 0.99, (430, 190, 520, 214)),
+            _line("AYA", 0.97, (581, 186, 660, 219)),
+            _line("Né le", 0.99, (90, 294, 150, 318)),
+            _line("17/01/2000", 0.98, (171, 290, 330, 323)),
+            _line("N° de carte", 0.99, (430, 294, 555, 318)),
+            _line("L9704527", 0.96, (581, 290, 720, 323)),
+        ]
+        result = extract_fields(lines, "CIN")
+        self.assertEqual(result.processing_status, "PROCESSED")
+        self.assertEqual(result.fields["nom"].value, "EL FASSI")
+        self.assertEqual(result.fields["prenom"].value, "AYA")
+        self.assertEqual(result.fields["date_naissance"].value, "2000-01-17")
+        self.assertEqual(result.fields["numero_cin"].value, "L9704527")
+        self.assertAlmostEqual(result.fields["prenom"].confidence, 0.97, places=4)
+        self.assertEqual(result.fields["date_naissance"].bbox, (171, 290, 330, 323))
+
+    def test_cnie_decoy_labels_ignored_and_missing_value_not_stolen(self) -> None:
+        lines = [
+            _line("Nom", 0.99, (90, 166, 145, 188)),
+            _line("Prénom", 0.99, (430, 166, 520, 188)),
+            _line("AYA", 0.99, (430, 196, 493, 229)),
+            _line("Lieu de naissance : RABAT (FICTIF)", 0.98, (90, 394, 360, 414)),
+            _line("Sexe : F", 0.98, (90, 424, 160, 444)),
+            _line("Date d'expiration : 17/07/2033", 0.98, (90, 456, 330, 476)),
+        ]
+        result = extract_fields(lines, "CIN")
+        self.assertEqual(result.fields["prenom"].value, "AYA")
+        for field_name in ("nom", "date_naissance", "numero_cin"):
+            self.assertEqual(result.fields[field_name].status, "MISSING")
+            self.assertIsNone(result.fields[field_name].value)
+            self.assertEqual(result.fields[field_name].confidence, 0.0)
+        self.assertNotIn("invalid value for field: date_naissance", result.warnings)
+        self.assertEqual(result.processing_status, "PARTIAL")
+
+        adjacent_labels = extract_fields(
+            [
+                _line("Nom", 0.99, (90, 166, 145, 188)),
+                _line("Prénom", 0.99, (430, 166, 520, 188)),
+            ],
+            "CIN",
+        )
+        self.assertEqual(adjacent_labels.fields["nom"].status, "MISSING")
+        self.assertEqual(adjacent_labels.fields["prenom"].status, "MISSING")
+
+    def test_cnie_label_aliases_and_one_letter_number(self) -> None:
+        result = extract_fields(
+            "Nom de famille : BENANI\n"
+            "Prénom(s) : INES\n"
+            "Né(e) le : 01/02/2003\n"
+            "N° de carte : u 1234567\n",
+            "CIN",
+        )
+        self.assertEqual(result.processing_status, "PROCESSED")
+        self.assertEqual(result.fields["nom"].value, "BENANI")
+        self.assertEqual(result.fields["prenom"].value, "INES")
+        self.assertEqual(result.fields["date_naissance"].value, "2003-02-01")
+        self.assertEqual(result.fields["numero_cin"].value, "U1234567")
+
     def test_confidence_threshold_and_plain_text_input(self) -> None:
         text = (
             "Nom : ZAHRAOUI\n"
