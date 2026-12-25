@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-RELEVE_NOTES-0008",
+  "document_type": "RELEVE_NOTES",
+  "split": "train",
+  "image_path": "extraction/images/SYN-RELEVE_NOTES-0008.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "HAKIMI",
+      "rendered_value": "HAKIMI",
+      "bbox": [
+        171,
+        222,
+        288,
+        246
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "AMINE",
+      "rendered_value": "AMINE",
+      "bbox": [
+        215,
+        288,
+        318,
+        312
+      ],
+      "page": 1
+    },
+    "etablissement": {
+      "value": "FACULTE DES SCIENCES DEMO",
+      "rendered_value": "FACULTE DES SCIENCES DEMO",
+      "bbox": [
+        307,
+        352,
+        758,
+        376
+      ],
+      "page": 1
+    },
+    "annee_universitaire": {
+      "value": "2026-2027",
+      "rendered_value": "2026-2027",
+      "bbox": [
+        374,
+        416,
+        508,
+        440
+      ],
+      "page": 1
+    },
+    "moyenne": {
+      "value": "14.32",
+      "rendered_value": "14.32 / 20",
+      "bbox": [
+        247,
+        477,
+        373,
+        502
+      ],
+      "page": 1
+    },
+    "date_emission": {
+      "value": "2025-12-07",
+      "rendered_value": "07/12/2025",
+      "bbox": [
+        335,
+        541,
+        475,
+        566
+      ],
+      "page": 1
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "note": "RVL-CDIP classes are generic and do not match the six administrative categories. Leave a class null unless a manual semantic mapping is explicitly justified. Never infer Moroccan categories automatically.",
+  "mappings": {
+    "advertisement": null,
+    "budget": null,
+    "email": null,
+    "file folder": null,
+    "form": null,
+    "handwritten": null,
+    "invoice": null,
+    "letter": null,
+    "memo": null,
+    "news article": null,
+    "presentation": null,
+    "questionnaire": null,
+    "resume": null,
+    "scientific publication": null,
+    "scientific report": null,
+    "specification": null
+  }
+}

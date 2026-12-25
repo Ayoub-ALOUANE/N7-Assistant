@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-ATTESTATION_REVENU-0001",
+  "document_type": "ATTESTATION_REVENU",
+  "split": "train",
+  "image_path": "extraction/images/SYN-ATTESTATION_REVENU-0001.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "BENANI",
+      "rendered_value": "BENANI",
+      "bbox": [
+        158,
+        211,
+        274,
+        237
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "LINA",
+      "rendered_value": "LINA",
+      "bbox": [
+        200,
+        273,
+        272,
+        299
+      ],
+      "page": 1
+    },
+    "revenu_annuel": {
+      "value": "84388.00",
+      "rendered_value": "84388.00 MAD",
+      "bbox": [
+        288,
+        333,
+        494,
+        359
+      ],
+      "page": 1
+    },
+    "organisme": {
+      "value": "DIRECTION DEMO DES IMPOTS",
+      "rendered_value": "DIRECTION DEMO DES IMPOTS",
+      "bbox": [
+        238,
+        395,
+        697,
+        421
+      ],
+      "page": 1
+    }
+  }
+}

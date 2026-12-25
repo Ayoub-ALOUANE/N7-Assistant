@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-DIPLOME-0009",
+  "document_type": "DIPLOME",
+  "split": "validation",
+  "image_path": "extraction/images/SYN-DIPLOME-0009.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "ALAMI",
+      "rendered_value": "ALAMI",
+      "bbox": [
+        166,
+        239,
+        256,
+        263
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "SARAH",
+      "rendered_value": "SARAH",
+      "bbox": [
+        215,
+        309,
+        316,
+        333
+      ],
+      "page": 1
+    },
+    "etablissement": {
+      "value": "UNIVERSITE FICTIVE DE RABAT",
+      "rendered_value": "UNIVERSITE FICTIVE DE RABAT",
+      "bbox": [
+        290,
+        379,
+        728,
+        403
+      ],
+      "page": 1
+    },
+    "intitule_diplome": {
+      "value": "LICENCE EN SCIENCES DES DONNEES",
+      "rendered_value": "LICENCE EN SCIENCES DES DONNEES",
+      "bbox": [
+        362,
+        449,
+        800,
+        470
+      ],
+      "page": 1
+    },
+    "date_obtention": {
+      "value": "2024-08-29",
+      "rendered_value": "29/08/2024",
+      "bbox": [
+        326,
+        523,
+        474,
+        547
+      ],
+      "page": 1
+    },
+    "mention": {
+      "value": "TRES BIEN",
+      "rendered_value": "TRES BIEN",
+      "bbox": [
+        207,
+        595,
+        360,
+        619
+      ],
+      "page": 1
+    },
+    "numero_diplome": {
+      "value": "DIP-2025-8671",
+      "rendered_value": "DIP-2025-8671",
+      "bbox": [
+        362,
+        669,
+        559,
+        693
+      ],
+      "page": 1
+    }
+  }
+}

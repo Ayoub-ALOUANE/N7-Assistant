@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-ATTESTATION_REVENU-0009",
+  "document_type": "ATTESTATION_REVENU",
+  "split": "validation",
+  "image_path": "extraction/images/SYN-ATTESTATION_REVENU-0009.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "IDRISSI",
+      "rendered_value": "IDRISSI",
+      "bbox": [
+        143,
+        218,
+        255,
+        244
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "AYA",
+      "rendered_value": "AYA",
+      "bbox": [
+        189,
+        279,
+        255,
+        305
+      ],
+      "page": 1
+    },
+    "revenu_annuel": {
+      "value": "65664.00",
+      "rendered_value": "65664.00 MAD",
+      "bbox": [
+        270,
+        338,
+        476,
+        364
+      ],
+      "page": 1
+    },
+    "organisme": {
+      "value": "SOCIETE FICTIVE ATLAS SARL",
+      "rendered_value": "SOCIETE FICTIVE ATLAS SARL",
+      "bbox": [
+        224,
+        397,
+        671,
+        423
+      ],
+      "page": 1
+    }
+  }
+}

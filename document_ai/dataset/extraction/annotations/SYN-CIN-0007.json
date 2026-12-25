@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-CIN-0007",
+  "document_type": "CIN",
+  "split": "train",
+  "image_path": "extraction/images/SYN-CIN-0007.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "IDRISSI",
+      "rendered_value": "IDRISSI",
+      "bbox": [
+        175,
+        226,
+        284,
+        248
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "MEHDI",
+      "rendered_value": "MEHDI",
+      "bbox": [
+        218,
+        281,
+        297,
+        303
+      ],
+      "page": 1
+    },
+    "date_naissance": {
+      "value": "1999-09-01",
+      "rendered_value": "01/09/1999",
+      "bbox": [
+        364,
+        337,
+        518,
+        363
+      ],
+      "page": 1
+    },
+    "numero_cin": {
+      "value": "UQ141728",
+      "rendered_value": "UQ141728",
+      "bbox": [
+        273,
+        393,
+        397,
+        420
+      ],
+      "page": 1
+    }
+  }
+}

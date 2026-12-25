@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-DIPLOME-0001",
+  "document_type": "DIPLOME",
+  "split": "train",
+  "image_path": "extraction/images/SYN-DIPLOME-0001.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "BENANI",
+      "rendered_value": "BENANI",
+      "bbox": [
+        153,
+        217,
+        262,
+        241
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "AYA",
+      "rendered_value": "AYA",
+      "bbox": [
+        190,
+        278,
+        252,
+        302
+      ],
+      "page": 1
+    },
+    "etablissement": {
+      "value": "ECOLE SUPERIEURE DE GENIE INFORMATIQUE",
+      "rendered_value": "ECOLE SUPERIEURE DE GENIE INFORMATIQUE",
+      "bbox": [
+        276,
+        337,
+        810,
+        359
+      ],
+      "page": 1
+    },
+    "intitule_diplome": {
+      "value": "DIPLOME D'INGENIEUR EN INFORMATIQUE",
+      "rendered_value": "DIPLOME D'INGENIEUR EN INFORMATIQUE",
+      "bbox": [
+        321,
+        396,
+        803,
+        418
+      ],
+      "page": 1
+    },
+    "date_obtention": {
+      "value": "2024-06-30",
+      "rendered_value": "30/06/2024",
+      "bbox": [
+        306,
+        457,
+        454,
+        481
+      ],
+      "page": 1
+    },
+    "numero_diplome": {
+      "value": "DIP-2024-6197",
+      "rendered_value": "DIP-2024-6197",
+      "bbox": [
+        349,
+        518,
+        546,
+        542
+      ],
+      "page": 1
+    }
+  }
+}

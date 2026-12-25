@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-JUSTIFICATIF_DOMICILE-0003",
+  "document_type": "JUSTIFICATIF_DOMICILE",
+  "split": "train",
+  "image_path": "extraction/images/SYN-JUSTIFICATIF_DOMICILE-0003.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "TAZI",
+      "rendered_value": "TAZI",
+      "bbox": [
+        163,
+        226,
+        227,
+        248
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "MOHAMED",
+      "rendered_value": "MOHAMED",
+      "bbox": [
+        202,
+        288,
+        311,
+        310
+      ],
+      "page": 1
+    },
+    "adresse": {
+      "value": "12 RUE DES JARDINS, RABAT (FICTIF)",
+      "rendered_value": "12 RUE DES JARDINS, RABAT (FICTIF)",
+      "bbox": [
+        202,
+        346,
+        716,
+        375
+      ],
+      "page": 1
+    },
+    "date_emission": {
+      "value": "2025-05-25",
+      "rendered_value": "25/05/2025",
+      "bbox": [
+        291,
+        409,
+        445,
+        435
+      ],
+      "page": 1
+    },
+    "organisme": {
+      "value": "DIRECTION DEMO DES IMPOTS",
+      "rendered_value": "DIRECTION DEMO DES IMPOTS",
+      "bbox": [
+        229,
+        472,
+        608,
+        494
+      ],
+      "page": 1
+    }
+  }
+}

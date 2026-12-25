@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-JUSTIFICATIF_DOMICILE-0006",
+  "document_type": "JUSTIFICATIF_DOMICILE",
+  "split": "train",
+  "image_path": "extraction/images/SYN-JUSTIFICATIF_DOMICILE-0006.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "ZAHRAOUI",
+      "rendered_value": "ZAHRAOUI",
+      "bbox": [
+        167,
+        220,
+        316,
+        244
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "YOUSSEF",
+      "rendered_value": "YOUSSEF",
+      "bbox": [
+        196,
+        280,
+        335,
+        304
+      ],
+      "page": 1
+    },
+    "adresse": {
+      "value": "12 RUE DES JARDINS, RABAT (FICTIF)",
+      "rendered_value": "12 RUE DES JARDINS, RABAT (FICTIF)",
+      "bbox": [
+        201,
+        338,
+        721,
+        368
+      ],
+      "page": 1
+    },
+    "date_emission": {
+      "value": "2026-12-05",
+      "rendered_value": "05/12/2026",
+      "bbox": [
+        308,
+        396,
+        456,
+        420
+      ],
+      "page": 1
+    },
+    "organisme": {
+      "value": "ETABLISSEMENT PUBLIC DEMO",
+      "rendered_value": "ETABLISSEMENT PUBLIC DEMO",
+      "bbox": [
+        237,
+        452,
+        677,
+        476
+      ],
+      "page": 1
+    }
+  }
+}

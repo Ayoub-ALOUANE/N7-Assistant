@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-ATTESTATION_REVENU-0008",
+  "document_type": "ATTESTATION_REVENU",
+  "split": "train",
+  "image_path": "extraction/images/SYN-ATTESTATION_REVENU-0008.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "EL AMRANI",
+      "rendered_value": "EL AMRANI",
+      "bbox": [
+        174,
+        236,
+        323,
+        257
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "OMAR",
+      "rendered_value": "OMAR",
+      "bbox": [
+        197,
+        295,
+        280,
+        316
+      ],
+      "page": 1
+    },
+    "revenu_annuel": {
+      "value": "24841.00",
+      "rendered_value": "24841.00 MAD",
+      "bbox": [
+        301,
+        356,
+        471,
+        377
+      ],
+      "page": 1
+    },
+    "date_emission": {
+      "value": "2025-11-11",
+      "rendered_value": "11/11/2025",
+      "bbox": [
+        312,
+        416,
+        434,
+        438
+      ],
+      "page": 1
+    },
+    "organisme": {
+      "value": "ETABLISSEMENT PUBLIC DEMO",
+      "rendered_value": "ETABLISSEMENT PUBLIC DEMO",
+      "bbox": [
+        235,
+        478,
+        633,
+        499
+      ],
+      "page": 1
+    }
+  }
+}

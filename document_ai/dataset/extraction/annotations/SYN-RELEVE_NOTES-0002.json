@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-RELEVE_NOTES-0002",
+  "document_type": "RELEVE_NOTES",
+  "split": "train",
+  "image_path": "extraction/images/SYN-RELEVE_NOTES-0002.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "EL AMRANI",
+      "rendered_value": "EL AMRANI",
+      "bbox": [
+        158,
+        213,
+        324,
+        239
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "MOHAMED",
+      "rendered_value": "MOHAMED",
+      "bbox": [
+        194,
+        286,
+        355,
+        312
+      ],
+      "page": 1
+    },
+    "etablissement": {
+      "value": "UNIVERSITE FICTIVE DE RABAT",
+      "rendered_value": "UNIVERSITE FICTIVE DE RABAT",
+      "bbox": [
+        282,
+        357,
+        746,
+        383
+      ],
+      "page": 1
+    },
+    "moyenne": {
+      "value": "13.40",
+      "rendered_value": "13.40 / 20",
+      "bbox": [
+        218,
+        428,
+        356,
+        454
+      ],
+      "page": 1
+    },
+    "date_emission": {
+      "value": "2025-03-21",
+      "rendered_value": "21/03/2025",
+      "bbox": [
+        305,
+        501,
+        461,
+        527
+      ],
+      "page": 1
+    }
+  }
+}

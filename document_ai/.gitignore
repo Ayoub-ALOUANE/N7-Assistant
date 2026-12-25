@@ -1,0 +1,26 @@
+# Local environment and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Local secrets and outputs
+.env
+!.env.example
+tmp/
+outputs/
+*.log
+
+# Locally generated datasets (large, never committed)
+dataset_cnie/
+dataset_real/
+
+# Trained weights are generated locally unless intentionally published
+models/*
+!models/.gitkeep
+*.pt
+*.pth
+*.onnx

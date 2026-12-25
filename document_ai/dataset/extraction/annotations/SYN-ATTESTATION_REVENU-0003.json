@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-ATTESTATION_REVENU-0003",
+  "document_type": "ATTESTATION_REVENU",
+  "split": "train",
+  "image_path": "extraction/images/SYN-ATTESTATION_REVENU-0003.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "BERRADA",
+      "rendered_value": "BERRADA",
+      "bbox": [
+        151,
+        221,
+        291,
+        245
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "LINA",
+      "rendered_value": "LINA",
+      "bbox": [
+        197,
+        281,
+        264,
+        305
+      ],
+      "page": 1
+    },
+    "revenu_annuel": {
+      "value": "79728.00",
+      "rendered_value": "79728.00 MAD",
+      "bbox": [
+        282,
+        341,
+        476,
+        365
+      ],
+      "page": 1
+    },
+    "date_emission": {
+      "value": "2026-05-25",
+      "rendered_value": "25/05/2026",
+      "bbox": [
+        295,
+        403,
+        443,
+        427
+      ],
+      "page": 1
+    }
+  }
+}

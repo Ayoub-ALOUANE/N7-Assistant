@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-ATTESTATION_REVENU-0004",
+  "document_type": "ATTESTATION_REVENU",
+  "split": "train",
+  "image_path": "extraction/images/SYN-ATTESTATION_REVENU-0004.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "BENJELLOUN",
+      "rendered_value": "BENJELLOUN",
+      "bbox": [
+        166,
+        236,
+        340,
+        259
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "INES",
+      "rendered_value": "INES",
+      "bbox": [
+        202,
+        302,
+        274,
+        325
+      ],
+      "page": 1
+    },
+    "revenu_annuel": {
+      "value": "90265.00",
+      "rendered_value": "90265.00 MAD",
+      "bbox": [
+        302,
+        368,
+        510,
+        392
+      ],
+      "page": 1
+    },
+    "date_emission": {
+      "value": "2025-06-01",
+      "rendered_value": "01/06/2025",
+      "bbox": [
+        299,
+        432,
+        473,
+        460
+      ],
+      "page": 1
+    },
+    "organisme": {
+      "value": "AGENCE FICTIVE AL BARAKA",
+      "rendered_value": "AGENCE FICTIVE AL BARAKA",
+      "bbox": [
+        247,
+        500,
+        659,
+        523
+      ],
+      "page": 1
+    }
+  }
+}

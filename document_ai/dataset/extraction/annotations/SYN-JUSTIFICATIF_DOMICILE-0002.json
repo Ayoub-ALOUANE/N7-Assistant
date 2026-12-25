@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "document_id": "SYN-JUSTIFICATIF_DOMICILE-0002",
+  "document_type": "JUSTIFICATIF_DOMICILE",
+  "split": "train",
+  "image_path": "extraction/images/SYN-JUSTIFICATIF_DOMICILE-0002.png",
+  "source": "synthetic",
+  "fields": {
+    "nom": {
+      "value": "HAKIMI",
+      "rendered_value": "HAKIMI",
+      "bbox": [
+        169,
+        218,
+        276,
+        244
+      ],
+      "page": 1
+    },
+    "prenom": {
+      "value": "SALMA",
+      "rendered_value": "SALMA",
+      "bbox": [
+        218,
+        281,
+        325,
+        307
+      ],
+      "page": 1
+    },
+    "adresse": {
+      "value": "27 BOULEVARD CENTRAL, MARRAKECH (FICTIF)",
+      "rendered_value": "27 BOULEVARD CENTRAL, MARRAKECH (FICTIF)",
+      "bbox": [
+        220,
+        341,
+        813,
+        368
+      ],
+      "page": 1
+    },
+    "date_emission": {
+      "value": "2025-01-15",
+      "rendered_value": "15/01/2025",
+      "bbox": [
+        311,
+        405,
+        467,
+        431
+      ],
+      "page": 1
+    },
+    "organisme": {
+      "value": "AGENCE FICTIVE AL BARAKA",
+      "rendered_value": "AGENCE FICTIVE AL BARAKA",
+      "bbox": [
+        248,
+        468,
+        678,
+        494
+      ],
+      "page": 1
+    }
+  }
+}
