@@ -1,5 +1,14 @@
+# Contexte de build du backend (racine du dépôt)
 **/node_modules
 **/__pycache__
+**/.pytest_cache
 **/.venv
-.git
+**/venv
 **/*.db
+**/.env
+**/.env.*
+.git
+.docker_backup
+frontend
+document_ai
+data/generated

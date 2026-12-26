@@ -1,0 +1,11 @@
+**/__pycache__
+.pytest_cache
+.venv
+venv
+.env
+models
+dataset
+dataset_cnie
+dataset_real
+outputs
+tmp

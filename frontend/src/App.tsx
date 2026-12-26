@@ -8,6 +8,8 @@ import DocumentViewer, { type LoadedDocument } from "./components/DocumentViewer
 import { useSpeech, type AvatarState } from "./hooks/useSpeech";
 import type { Procedure, Report } from "./types";
 
+const STATUS = { idle: "Disponible", listening: "Je vous écoute", thinking: "Un instant…", speaking: "Je vous réponds" };
+
 export default function App() {
   const [procedures, setProcedures] = useState<Procedure[]>([]);
   const [procedureId, setProcedureId] = useState("");
@@ -17,7 +19,7 @@ export default function App() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [error, setError] = useState("");
   const [avatar, setAvatar] = useState<AvatarState>("idle");
-  const speech = useSpeech(setAvatar);
+  const speech = useSpeech(setAvatar, (e) => fail(e));
 
   const fail = (cause: unknown) => {
     setError(cause instanceof Error ? cause.message : String(cause));
@@ -84,48 +86,38 @@ export default function App() {
   }
 
   return (
-    <main className="mx-auto max-w-7xl p-4">
-      <header className="mb-4 flex flex-wrap items-center gap-3">
-        <h1 className="mr-auto text-2xl font-bold">N7-Assistant</h1>
-        <select value={procedureId} onChange={(event) => start(event.target.value)}
-          className="rounded border px-2 py-1">
+    <main className="mx-auto max-w-6xl p-4">
+      <header className="mb-5 flex flex-wrap items-center gap-3">
+        <h1 className="mr-auto text-3xl font-extrabold">N7-Assistant</h1>
+        <select value={procedureId} onChange={(e) => start(e.target.value)} className="btn">
           <option value="" disabled>Choisir une démarche</option>
           {procedures.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
         </select>
-        <button onClick={speech.toggleMute} className="rounded border px-2 py-1">
-          {speech.muted ? "🔇 Son coupé" : "🔊 Son actif"}
-        </button>
+        <button onClick={speech.toggleMute} className="btn">{speech.muted ? "Activer le son" : "Couper le son"}</button>
       </header>
-
-      {error && <p role="alert" className="mb-3 rounded bg-red-100 p-2 text-red-800">{error}</p>}
-
-      <div className="grid gap-4 lg:grid-cols-3">
-        <section className="space-y-3 rounded-xl border p-4">
-          <Avatar state={avatar} />
-          {applicationId && (
-            <Chat messages={messages} onAsk={ask}
-              onListen={speech.canListen ? () => speech.listen(ask) : undefined} />
-          )}
+      {error && <p role="alert" className="mb-4 rounded-xl bg-red-100 p-3 text-red-900">{error}</p>}
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <section className="space-y-3 lg:sticky lg:top-4">
+          <div className="stage mx-auto max-w-md"><Avatar state={avatar} mouth={speech.mouth} cue={speech.cue} /></div>
+          <p aria-live="polite" className="text-center font-semibold">{STATUS[avatar]}</p>
+          {applicationId
+            ? <Chat messages={messages} onAsk={ask} listening={avatar === "listening"} onListen={() => speech.listen(ask)} />
+            : <p className="text-center">Choisissez une démarche pour commencer l’échange.</p>}
         </section>
-
-        <section className="space-y-3 rounded-xl border p-4">
-          <h2 className="font-bold">Documents</h2>
-          {applicationId && (
-            <input key={applicationId} type="file" multiple accept=".txt,.pdf,.png,.jpg,.jpeg"
-              onChange={(event) => {
-                if (event.target.files) upload(event.target.files);
-              }} />
-          )}
-          <DocumentViewer documents={documents} issues={report?.issues ?? []} />
-        </section>
-
-        <section className="space-y-3 rounded-xl border p-4">
-          <h2 className="font-bold">Dossier</h2>
-          {report && (
-            <Checklist report={report} applicationId={applicationId}
-              onApprove={(reviewer) => api.approve(applicationId, reviewer).then(setReport).catch(fail)} />
-          )}
-        </section>
+        <div className="space-y-5">
+          <section className="panel space-y-3">
+            <h2 className="text-xl font-extrabold">Vos documents</h2>
+            {applicationId && <input key={applicationId} type="file" multiple accept=".txt,.pdf,.png,.jpg,.jpeg"
+              className="w-full rounded-xl border-2 border-dashed border-teal-700 p-4"
+              onChange={(e) => e.target.files && upload(e.target.files)} />}
+            <DocumentViewer documents={documents} issues={report?.issues ?? []} />
+          </section>
+          <section className="panel space-y-3">
+            <h2 className="text-xl font-extrabold">Votre dossier</h2>
+            {report && <Checklist report={report} applicationId={applicationId}
+              onApprove={(reviewer) => api.approve(applicationId, reviewer).then(setReport).catch(fail)} />}
+          </section>
+        </div>
       </div>
     </main>
   );

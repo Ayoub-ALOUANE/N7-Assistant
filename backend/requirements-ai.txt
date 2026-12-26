@@ -1,7 +1,7 @@
 # Heavy AI dependencies. Install only when you work on the real models:
 #   pip install -r requirements-ai.txt
 sentence-transformers
-chromadb>=1.5,<1.6  # même version que l'image Docker (docker-compose.chroma.yml)
+chromadb>=1.5,<1.6  # même version que l'image Docker (compose/chroma.yml)
 openai-whisper
 # RAG (student 2): document loaders, Document format, text splitters
 langchain-core>=1.0,<2
@@ -10,5 +10,5 @@ langchain-text-splitters>=1.0,<2
 # RAG (student 2): embeddings and ChromaDB through LangChain
 langchain-huggingface>=1.0,<2
 langchain-chroma>=1.0,<2
-# RAG (student 2): LLM served by Ollama (docker-compose.rag.yml)
+# RAG (student 2): LLM served by Ollama (compose/ollama.yml)
 langchain-ollama>=1.0,<2

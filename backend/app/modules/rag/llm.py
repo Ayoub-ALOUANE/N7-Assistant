@@ -1,8 +1,8 @@
 """Client du LLM et prompt de l'assistant. Owner: student 2.
 
-Le LLM tourne en local dans Ollama (docker-compose.rag.yml), modèle Llama 3.2 3B par défaut.
+Le LLM tourne en local dans Ollama (compose/ollama.yml), modèle Llama 3.2 3B par défaut.
 Réglages :
-- OLLAMA_URL   (défaut http://localhost:11435, le port de docker-compose.rag.yml)
+- OLLAMA_URL   (défaut http://localhost:11435, le port de compose/ollama.yml)
 - OLLAMA_MODEL (défaut llama3.2:3b) : pour changer de modèle, le télécharger dans Ollama
   puis changer cette variable, rien d'autre.
 
@@ -15,7 +15,7 @@ Dépendances : requirements-ai.txt (langchain-ollama).
 import os
 from functools import lru_cache
 
-DEFAULT_URL = "http://localhost:11435"  # Ollama de docker-compose.rag.yml
+DEFAULT_URL = "http://localhost:11435"  # Ollama de compose/ollama.yml
 DEFAULT_MODEL = "llama3.2:3b"
 
 # Phrase exacte demandée au LLM quand la réponse n'est pas dans les données :

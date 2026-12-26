@@ -1,0 +1,24 @@
+# Service autonome (ResNet18 + PaddleOCR). Image lourde : activé par profil.
+services:
+  document-ai:
+    profiles: ["document-ai"]
+    build:
+      context: ../document_ai
+    ports:
+      - "127.0.0.1:${DOCUMENT_AI_HOST_PORT:-8002}:8001"  # 8001 est pris par ChromaDB
+    environment:
+      DOCUMENT_AI_HOST: 0.0.0.0
+      DOCUMENT_AI_PORT: "8001"
+      PADDLE_PDX_CACHE_HOME: /cache/paddlex
+    volumes:
+      - ../document_ai/app:/srv/app
+      - ../document_ai/scripts:/srv/scripts
+      - ../document_ai/tests:/srv/tests
+      - ../document_ai/dataset:/srv/dataset
+      - ../document_ai/models:/srv/models
+      - ../document_ai/reports:/srv/reports
+      - paddle-cache:/cache/paddlex
+    restart: unless-stopped
+
+volumes:
+  paddle-cache:

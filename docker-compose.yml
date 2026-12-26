@@ -1,57 +1,10 @@
-services:
-  backend:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
-    ports: ["8000:8000"]
-    environment:
-      # RAG (student 2): services below, reached by their name inside Docker.
-      CHROMA_HOST: chroma
-      CHROMA_PORT: "8000"
-      OLLAMA_URL: http://ollama:11434
-      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
-  frontend:
-    build: ./frontend
-    ports: ["5173:5173"]
-    environment:
-      API_URL: http://backend:8000
-    depends_on: [backend]
-
-  # ---------------------------------------------------------------- RAG (student 2)
-  # Same definitions as docker-compose.rag.yml (used alone to test the RAG): run one
-  # file or the other, not both. Details and commands: docs/rag.md.
-  chroma:
-    image: chromadb/chroma:1.5.9  # keep in step with chromadb in requirements-ai.txt
-    container_name: n7-chroma
-    ports:
-      - "127.0.0.1:8001:8000"
-    volumes:
-      - chroma-data:/data
-    environment:
-      ANONYMIZED_TELEMETRY: "FALSE"
-    restart: unless-stopped
-
-  ollama:
-    image: ollama/ollama:0.40.25  # CPU is enough
-    container_name: n7-ollama
-    ports:
-      - "127.0.0.1:11435:11434"  # 11434 is often taken by an Ollama installed outside Docker
-    volumes:
-      - ollama-data:/root/.ollama
-    environment:
-      OLLAMA_KEEP_ALIVE: "30m"
-    restart: unless-stopped
-
-  # Downloads the LLM once (about 2 GB), then stops.
-  ollama-pull:
-    image: ollama/ollama:0.40.25
-    container_name: n7-ollama-pull
-    depends_on: [ollama]
-    environment:
-      OLLAMA_HOST: ollama:11434
-    entrypoint: ["/bin/sh", "-c", "sleep 3 && ollama pull ${OLLAMA_MODEL:-llama3.2:3b}"]
-    restart: "no"
-
-volumes:
-  chroma-data:
-  ollama-data:
+# Point d'entrée unique. Un fichier par service dans compose/ (Docker Compose 2.20+).
+#   docker compose up --build                          application complète
+#   docker compose --profile document-ai up --build    + service document_ai
+# Documentation : docs/docker.md
+include:
+  - compose/backend.yml
+  - compose/frontend.yml
+  - compose/chroma.yml
+  - compose/ollama.yml
+  - compose/document-ai.yml

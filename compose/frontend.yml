@@ -1,0 +1,19 @@
+services:
+  frontend:
+    build:
+      context: ../frontend
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:5173"
+    environment:
+      API_URL: http://backend:8000
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      # Seules les sources sont montées : node_modules reste celui de l'image.
+      - ../frontend/src:/app/src
+      - ../frontend/public:/app/public
+      - ../frontend/index.html:/app/index.html
+      - ../frontend/vite.config.ts:/app/vite.config.ts
+      - ../frontend/tsconfig.json:/app/tsconfig.json
+    depends_on:
+      - backend
+    restart: unless-stopped

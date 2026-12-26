@@ -6,7 +6,17 @@ prepares a file that a human must approve.
 
 **Use fictive or anonymised documents only.**
 
-## Run it
+## Run with Docker (recommended)
+
+Needs only Docker with Compose 2.20+.
+
+```bash
+docker compose up --build
+```
+
+Open http://localhost:5173. Details: [docs/docker.md](docs/docker.md).
+
+## Run without Docker
 
 Needs Python 3.11+ and Node 20.19+.
 
@@ -29,7 +39,6 @@ npm run dev
 ```
 
 Open http://localhost:5173. API docs: http://localhost:8000/docs.
-With Docker instead: `docker compose up --build`.
 
 ## Demo scenario
 

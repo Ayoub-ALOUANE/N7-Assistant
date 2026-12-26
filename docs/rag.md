@@ -44,7 +44,7 @@ Question
 | `backend/scripts/evaluate_rag.py`, `experiment_rag.py` | évaluation et comparaison des modèles |
 | `data/evaluation/rag_questions.yaml` | examen de 45 questions |
 | `docs/evaluation.md` | résultats chiffrés |
-| `docker-compose.rag.yml` | ChromaDB + Ollama, pour tester le RAG seul |
+| `compose/ollama.yml` | ChromaDB + Ollama, pour tester le RAG seul |
 | `backend/tests/test_rag_*.py` | tests (sans Docker ni modèle) |
 
 ## 3. Installer et lancer (première fois)
@@ -53,8 +53,8 @@ Depuis la racine du dépôt :
 
 ```bash
 # 1. ChromaDB et Ollama. Le 1er lancement télécharge Llama 3.2 3B (environ 2 Go).
-docker compose -f docker-compose.rag.yml up -d
-docker compose -f docker-compose.rag.yml logs -f ollama-pull   # attendre "success", puis Ctrl+C
+docker compose up -d chroma ollama ollama-pull
+docker compose logs -f ollama-pull   # attendre "success", puis Ctrl+C
 
 # 2. Python (environnement du backend)
 cd backend
@@ -79,19 +79,13 @@ curl http://localhost:8001/api/v2/heartbeat   # ChromaDB
 curl http://localhost:11435/api/tags          # Ollama : doit lister llama3.2:3b
 ```
 
-### Docker Compose : deux fichiers
+### Docker Compose
 
-| Fichier | Contenu | Quand |
-|---|---|---|
-| `docker-compose.rag.yml` | ChromaDB + Ollama | tester le RAG seul (aujourd'hui) |
-| `docker-compose.yml` | backend + frontend + ChromaDB + Ollama | lancer tout le projet (à la fin) |
-
-Les deux fichiers définissent les mêmes services RAG et partagent les mêmes volumes
-(données ChromaDB, modèle téléchargé) : **lancer l'un ou l'autre, pas les deux**.
-Limite actuelle : l'image du backend (`backend/Dockerfile`) n'installe pas
-`requirements-ai.txt`. Dans `docker compose up`, le chat répond donc avec BM25 et sans
-LLM. Pour tout intégrer, l'image du backend devra installer les dépendances du RAG
-et importer le corpus au démarrage.
+`docker-compose.yml` inclut un fichier par service (`compose/chroma.yml`,
+`compose/ollama.yml`, etc.). Pour le RAG seul :
+`docker compose up -d chroma ollama ollama-pull`.
+L'image du backend installe `requirements-ai.txt` (sans Whisper) et importe le corpus
+au démarrage. Voir `docs/docker.md`.
 
 ## 4. Tester
 
@@ -249,9 +243,9 @@ Une nouvelle procédure demande un dossier `data/procedures/<id>/` avec `procedu
 
 | Symptôme | Cause et solution |
 |---|---|
-| `ChromaDB ne répond pas` | `docker compose -f docker-compose.rag.yml up -d` |
+| `ChromaDB ne répond pas` | `docker compose up -d chroma ollama ollama-pull` |
 | Avertissement « repli sur BM25 » | ChromaDB arrêté, ou corpus non importé : `python -m scripts.ingest_procedures` |
-| `model 'llama3.2:3b' not found` | téléchargement pas fini : `docker compose -f docker-compose.rag.yml logs -f ollama-pull` |
+| `model 'llama3.2:3b' not found` | téléchargement pas fini : `docker compose logs -f ollama-pull` |
 | Réponse construite sans LLM | Ollama arrêté ; forcer `RAG_LLM=ollama` pour voir l'erreur |
 | Port 11434 déjà utilisé | un Ollama est installé hors Docker ; celui du projet utilise 11435 |
 | Message « HF_TOKEN » | sans conséquence ; ajouter `HF_HUB_OFFLINE=1` une fois le modèle téléchargé |

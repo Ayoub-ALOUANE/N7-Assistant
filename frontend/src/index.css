@@ -1,1 +1,12 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap");
 @import "tailwindcss";
+
+body { background: #eef1f6; color: #17233f; font-family: "Source Sans 3", system-ui, sans-serif; }
+h1, h2 { font-family: "Bricolage Grotesque", system-ui, sans-serif; }
+button, select, input { font: inherit; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #e8a33d; outline-offset: 2px; }
+.btn { border-radius: 999px; padding: .6rem 1.2rem; background: #fff; color: #17233f; font-weight: 600; cursor: pointer; }
+.primary { background: #e8a33d; }
+.stage { overflow: hidden; border-radius: 999px 999px 24px 24px; background: #17233f
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' fill='none' stroke='%23ffffff' stroke-opacity='.09'%3E%3Cpath d='M14 14h28v28H14zM28 8l20 20-20 20L8 28z'/%3E%3C/svg%3E"); }
+.panel { background: #fff; border-radius: 20px; padding: 1.25rem; }

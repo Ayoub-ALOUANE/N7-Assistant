@@ -1,0 +1,13 @@
+services:
+  chroma:
+    image: chromadb/chroma:1.5.9  # même version mineure que chromadb dans requirements-ai.txt
+    ports:
+      - "127.0.0.1:${CHROMA_HOST_PORT:-8001}:8000"
+    environment:
+      ANONYMIZED_TELEMETRY: "FALSE"
+    volumes:
+      - chroma-data:/data
+    restart: unless-stopped
+
+volumes:
+  chroma-data:

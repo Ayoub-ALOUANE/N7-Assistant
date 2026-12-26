@@ -1,0 +1,38 @@
+# Les chemins sont relatifs à ce dossier (compose/).
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+      args:
+        INSTALL_AI: ${INSTALL_AI:-true}
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    environment:
+      CHROMA_HOST: chroma
+      CHROMA_PORT: "8000"
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
+      N7_DATA_DIR: /srv/data
+      N7_DB: /srv/var/n7.db
+      ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
+      ELEVENLABS_VOICE_ID: ${ELEVENLABS_VOICE_ID:-}
+      EDGE_VOICE: ${EDGE_VOICE:-}
+      WHISPER_MODEL: ${WHISPER_MODEL:-}
+      HF_HOME: /cache/huggingface
+      WATCHFILES_FORCE_POLLING: "true"  # rechargement fiable sous Windows et macOS
+    volumes:
+      - ../backend/app:/srv/app
+      - ../backend/scripts:/srv/scripts
+      - ../backend/tests:/srv/tests
+      - ../data:/srv/data
+      - n7-db:/srv/var
+      - hf-cache:/cache/huggingface
+    depends_on:
+      - chroma
+      - ollama
+    restart: unless-stopped
+
+volumes:
+  n7-db:
+  hf-cache:

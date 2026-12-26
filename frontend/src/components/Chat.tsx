@@ -1,43 +1,29 @@
 import { useState } from "react";
 
-export interface Message {
-  from: "user" | "assistant";
-  text: string;
-  source?: string;
-}
+export interface Message { from: "user" | "assistant"; text: string; source?: string }
+interface Props { messages: Message[]; onAsk: (q: string) => void; onListen: () => void; listening: boolean }
 
-interface Props {
-  messages: Message[];
-  onAsk: (question: string) => void;
-  onListen?: () => void;
-}
-
-export default function Chat({ messages, onAsk, onListen }: Props) {
+export default function Chat({ messages, onAsk, onListen, listening }: Props) {
   const [question, setQuestion] = useState("");
-
   return (
-    <div className="flex flex-col gap-3">
-      <div className="max-h-80 space-y-2 overflow-y-auto">
-        {messages.map((message, index) => (
-          <div key={index}
-            className={`rounded-lg p-2 text-sm ${message.from === "user" ? "bg-indigo-50" : "bg-slate-100"}`}>
-            <p>{message.text}</p>
-            {message.source && <p className="text-xs text-slate-500">Source : {message.source}</p>}
+    <div className="panel space-y-3">
+      <div className="flex max-h-72 flex-col-reverse gap-2 overflow-y-auto">
+        {[...messages].reverse().map((m, i) => (
+          <div key={messages.length - i} className={`rounded-2xl px-4 py-2 ${m.from === "user" ? "ml-10 bg-teal-700 text-white" : "mr-10 bg-slate-100"}`}>
+            <p>{m.text}</p>
+            {m.source && <p className="text-sm text-slate-600">Source : {m.source}</p>}
           </div>
         ))}
       </div>
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (question.trim()) onAsk(question.trim());
-          setQuestion("");
-        }}
-        className="flex gap-2"
-      >
-        <input value={question} onChange={(event) => setQuestion(event.target.value)}
-          placeholder="Posez votre question" className="min-w-0 flex-1 rounded border px-2 py-1" />
-        {onListen && <button type="button" onClick={onListen} aria-label="Parler">🎤</button>}
-        <button className="rounded bg-indigo-700 px-3 py-1 text-white">Envoyer</button>
+      <button type="button" onClick={onListen} className="btn primary w-full">{listening ? "Terminer et envoyer" : "Parler"}</button>
+      <form className="flex gap-2" onSubmit={(e) => {
+        e.preventDefault();
+        if (question.trim()) onAsk(question.trim());
+        setQuestion("");
+      }}>
+        <input value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Ou écrivez votre question"
+          className="min-w-0 flex-1 rounded-full border border-slate-300 px-4" />
+        <button className="btn bg-slate-200!">Envoyer</button>
       </form>
     </div>
   );

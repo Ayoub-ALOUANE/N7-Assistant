@@ -1,7 +1,7 @@
 """Remplir ChromaDB avec le corpus des procédures (étudiant 2).
 
 Pré-requis : ChromaDB démarré
-    docker compose -f docker-compose.rag.yml up -d      (depuis la racine du dépôt)
+    docker compose up -d chroma ollama ollama-pull      (depuis la racine du dépôt)
 
 Usage (depuis backend/) :
     python -m scripts.ingest_procedures                 # toutes les procédures
@@ -37,7 +37,7 @@ def main() -> None:
     try:
         client.heartbeat()
     except Exception as error:  # noqa: BLE001 - message clair plutôt qu'une longue trace
-        sys.exit(f"ChromaDB ne répond pas ({error}).\nDémarrez-le : docker compose -f docker-compose.rag.yml up -d")
+        sys.exit(f"ChromaDB ne répond pas ({error}).\nDémarrez-le : docker compose up -d chroma ollama ollama-pull")
 
     if args.reset and COLLECTION in [c.name for c in client.list_collections()]:
         client.delete_collection(COLLECTION)

@@ -1,6 +1,6 @@
 """Poser une question au RAG depuis le terminal (étudiant 2).
 
-Pré-requis : docker compose -f docker-compose.rag.yml up -d   (ChromaDB + Ollama)
+Pré-requis : docker compose up -d chroma ollama ollama-pull   (ChromaDB + Ollama)
 
 Exemples (depuis backend/) :
     python -m scripts.ask "Quelle est la date limite de dépôt ?"
