@@ -38,6 +38,10 @@ class ApplicationStore:
         rows = self._run("SELECT data FROM applications WHERE id = ?", (application_id,))
         return Application.model_validate_json(rows[0][0]) if rows else None
 
+    def list(self) -> list[Application]:
+        rows = self._run("SELECT data FROM applications ORDER BY id")
+        return [Application.model_validate_json(row[0]) for row in rows]
+
     def delete(self, application_id: str) -> None:
         self._run("DELETE FROM applications WHERE id = ?", (application_id,))
 

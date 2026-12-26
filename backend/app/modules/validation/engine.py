@@ -34,7 +34,7 @@ def validate(application: Application, procedure: dict, today: date) -> Validati
             ))
             continue
         for name in rule.get("required_fields", []):
-            if name not in document.fields:
+            if name not in document.fields or not document.fields[name].value.strip():
                 issues.append(Issue(
                     code="MISSING_FIELD", severity=Severity.ERROR, document_type=doc_type,
                     field=name, message=f"Champ « {name} » introuvable dans : {rule['label']}.",
@@ -55,7 +55,7 @@ def validate(application: Application, procedure: dict, today: date) -> Validati
                 message=f"Document non reconnu : {document.filename}.",
             ))
 
-    issues.extend(_check_consistency(application))
+    issues.extend(_check_consistency(application, procedure.get("consistency_fields", IDENTITY_FIELDS)))
     blocking = any(i.severity == Severity.ERROR for i in issues)
     if blocking:
         status = Status.INCOMPLETE
@@ -93,13 +93,13 @@ def _check_age(rule: dict, doc_type: DocumentType, raw: str, today: date) -> lis
     )]
 
 
-def _check_consistency(application: Application) -> list[Issue]:
+def _check_consistency(application: Application, fields: tuple[str, ...] | list[str]) -> list[Issue]:
     issues = []
-    for name in IDENTITY_FIELDS:
+    for name in fields:
         values = {
             normalize(d.fields[name].value): d.fields[name].value
             for d in application.documents
-            if name in d.fields
+            if name in d.fields and d.fields[name].value.strip()
         }
         if len(values) > 1:
             issues.append(Issue(
@@ -113,6 +113,9 @@ def _prefill(application: Application, procedure: dict) -> dict[str, str]:
     form = {name: "" for name in procedure["form_fields"]}
     for document in application.documents:
         for name, field in document.fields.items():
-            if name in form and not form[name]:
+            if name in form and not form[name] and field.value.strip():
                 form[name] = field.value
+    for name, value in application.form_overrides.items():
+        if name in form:
+            form[name] = value
     return form

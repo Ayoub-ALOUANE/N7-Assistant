@@ -1,12 +1,14 @@
+import { useState } from "react";
 import type { Report } from "../types";
 
 interface Props {
   report: Report;
   applicationId: string;
   onApprove: (reviewer: string) => void;
+  onSaveForm: (values: Record<string, string | null>) => void;
 }
 
-export default function Checklist({ report, applicationId, onApprove }: Props) {
+export default function Checklist({ report, applicationId, onApprove, onSaveForm }: Props) {
   const exportUrl = (format: string) =>
     `/api/applications/${applicationId}/export?format=${format}`;
 
@@ -20,6 +22,7 @@ export default function Checklist({ report, applicationId, onApprove }: Props) {
           </li>
         ))}
       </ul>
+      <FormEditor key={JSON.stringify(report.form)} values={report.form} onSave={onSaveForm} />
       <ul className="text-sm">
         {report.issues.map((issue, index) => (
           <li key={index} className={issue.severity === "error" ? "text-red-700" : "text-amber-700"}>
@@ -45,5 +48,29 @@ export default function Checklist({ report, applicationId, onApprove }: Props) {
         <a href={exportUrl("json")} target="_blank" rel="noreferrer">Exporter en JSON</a>
       </p>
     </div>
+  );
+}
+
+function FormEditor({ values, onSave }: {
+  values: Record<string, string>;
+  onSave: (values: Record<string, string | null>) => void;
+}) {
+  const [draft, setDraft] = useState(values);
+  return (
+    <form className="space-y-2" onSubmit={(event) => {
+      event.preventDefault();
+      const changes = Object.fromEntries(Object.entries(draft).filter(([key, value]) => value !== values[key]));
+      onSave(changes);
+    }}>
+      <h3 className="font-semibold">Formulaire prérempli</h3>
+      {Object.entries(draft).map(([name, value]) => (
+        <label key={name} className="grid gap-1 text-sm">
+          {name}
+          <input className="rounded border px-2 py-1" value={value}
+            placeholder="À compléter" onChange={(event) => setDraft({ ...draft, [name]: event.target.value })} />
+        </label>
+      ))}
+      <button className="rounded border px-3 py-1" type="submit">Enregistrer les corrections</button>
+    </form>
   );
 }

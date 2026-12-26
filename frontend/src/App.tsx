@@ -83,6 +83,32 @@ export default function App() {
     }
   }
 
+  async function saveForm(values: Record<string, string | null>) {
+    if (Object.keys(values).length === 0) return;
+    try {
+      setError("");
+      await api.updateForm(applicationId, values);
+      setReport(await api.report(applicationId));
+    } catch (cause) {
+      fail(cause);
+    }
+  }
+
+  async function removeDocument(documentId: string) {
+    try {
+      setError("");
+      await api.removeDocument(applicationId, documentId);
+      setDocuments((list) => {
+        const removed = list.find((item) => item.result.document_id === documentId);
+        if (removed) URL.revokeObjectURL(removed.url);
+        return list.filter((item) => item.result.document_id !== documentId);
+      });
+      setReport(await api.report(applicationId));
+    } catch (cause) {
+      fail(cause);
+    }
+  }
+
   return (
     <main className="mx-auto max-w-7xl p-4">
       <header className="mb-4 flex flex-wrap items-center gap-3">
@@ -116,13 +142,14 @@ export default function App() {
                 if (event.target.files) upload(event.target.files);
               }} />
           )}
-          <DocumentViewer documents={documents} issues={report?.issues ?? []} />
+          <DocumentViewer documents={documents} issues={report?.issues ?? []} onRemove={removeDocument} />
         </section>
 
         <section className="space-y-3 rounded-xl border p-4">
           <h2 className="font-bold">Dossier</h2>
           {report && (
             <Checklist report={report} applicationId={applicationId}
+              onSaveForm={saveForm}
               onApprove={(reviewer) => api.approve(applicationId, reviewer).then(setReport).catch(fail)} />
           )}
         </section>

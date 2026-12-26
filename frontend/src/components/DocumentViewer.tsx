@@ -10,22 +10,23 @@ export interface LoadedDocument {
 interface Props {
   documents: LoadedDocument[];
   issues: Issue[];
+  onRemove: (documentId: string) => void;
 }
 
-export default function DocumentViewer({ documents, issues }: Props) {
+export default function DocumentViewer({ documents, issues, onRemove }: Props) {
   if (documents.length === 0) {
     return <p className="text-slate-500">Aucun document importé.</p>;
   }
   return (
     <div className="space-y-4">
       {documents.map((document) => (
-        <Card key={document.result.document_id} {...document} issues={issues} />
+        <Card key={document.result.document_id} {...document} issues={issues} onRemove={onRemove} />
       ))}
     </div>
   );
 }
 
-function Card({ result, url, issues }: LoadedDocument & { issues: Issue[] }) {
+function Card({ result, url, issues, onRemove }: LoadedDocument & { issues: Issue[]; onRemove: (id: string) => void }) {
   const [selected, setSelected] = useState("");
   const problems = issues.filter((issue) => issue.document_type === result.document_type);
   const box = result.fields[selected]?.box;
@@ -36,6 +37,9 @@ function Card({ result, url, issues }: LoadedDocument & { issues: Issue[] }) {
         {result.document_type} · {Math.round(result.confidence * 100)} %
       </h3>
       <p className="text-sm text-slate-500">{result.filename}</p>
+      <button type="button" className="text-sm underline" onClick={() => onRemove(result.document_id)}>
+        Retirer ce document
+      </button>
       {/\.(png|jpe?g)$/i.test(result.filename) ? (
         <div className="relative my-2">
           <img src={url} alt={result.filename} className="w-full border" />

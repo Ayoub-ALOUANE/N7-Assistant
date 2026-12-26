@@ -96,11 +96,17 @@ class Application(BaseModel):
     id: str
     procedure_id: str
     documents: list[ExtractionResult] = []
+    form_overrides: dict[str, str] = Field(default_factory=dict)
     approved_by: str | None = None
 
 
 class CreateApplication(BaseModel):
     procedure_id: str
+
+
+class UpdateApplication(BaseModel):
+    # None removes a manual correction and restores the extracted value.
+    form_overrides: dict[str, str | None]
 
 
 class Approval(BaseModel):

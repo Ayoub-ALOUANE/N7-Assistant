@@ -13,6 +13,7 @@ from app.contracts import (
     CreateApplication,
     ExtractionResult,
     Status,
+    UpdateApplication,
     ValidationReport,
 )
 from app.modules.document_ai.service import analyze_document
@@ -61,6 +62,47 @@ def procedures() -> list[dict]:
 def create_application(body: CreateApplication) -> Application:
     _procedure(body.procedure_id)
     return store.create(body.procedure_id)
+
+
+@router.get("/applications")
+def list_applications() -> list[Application]:
+    return store.list()
+
+
+@router.get("/applications/{application_id}")
+def get_application(application_id: str) -> Application:
+    return _application(application_id)
+
+
+@router.patch("/applications/{application_id}")
+def update_application(application_id: str, body: UpdateApplication) -> Application:
+    with store.lock:
+        application = _application(application_id)
+        allowed = set(_procedure(application.procedure_id)["form_fields"])
+        if set(body.form_overrides) - allowed:
+            raise HTTPException(422, "Champ de formulaire inconnu")
+        previous = application.form_overrides.copy()
+        for name, value in body.form_overrides.items():
+            if value is None:
+                application.form_overrides.pop(name, None)
+            else:
+                application.form_overrides[name] = value.strip()
+        if previous != application.form_overrides:
+            application.approved_by = None
+            store.save(application)
+        return application
+
+
+@router.delete("/applications/{application_id}/documents/{document_id}", status_code=204)
+def delete_document(application_id: str, document_id: str) -> None:
+    with store.lock:
+        application = _application(application_id)
+        remaining = [d for d in application.documents if d.document_id != document_id]
+        if len(remaining) == len(application.documents):
+            raise HTTPException(404, "Document introuvable")
+        application.documents = remaining
+        application.approved_by = None
+        store.save(application)
 
 
 @router.post("/applications/{application_id}/documents", status_code=201)

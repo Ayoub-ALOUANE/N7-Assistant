@@ -6,6 +6,7 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
     const body = await response.json().catch(() => ({}));
     throw new Error(body.detail ?? `Erreur ${response.status}`);
   }
+  if (response.status === 204) return undefined as T;
   return response.json() as Promise<T>;
 }
 
@@ -28,6 +29,12 @@ export const api = {
     });
   },
   report: (id: string) => request<Report>(`/applications/${id}/report`),
+  updateForm: (id: string, form_overrides: Record<string, string | null>) =>
+    request<unknown>(`/applications/${id}`, {
+      ...json({ form_overrides }), method: "PATCH",
+    }),
+  removeDocument: (id: string, documentId: string) =>
+    request<void>(`/applications/${id}/documents/${documentId}`, { method: "DELETE" }),
   approve: (id: string, reviewer: string) =>
     request<Report>(`/applications/${id}/approve`, json({ reviewer })),
   chat: (procedure_id: string, application_id: string, question: string) =>
