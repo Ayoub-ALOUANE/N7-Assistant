@@ -1,14 +1,14 @@
 # N7-Assistant
 
-AI administrative assistant with an animated 2D avatar for university procedures (*bourse*, *inscription*, *stage*).  
-**Core promise:** check your file before you queue at the administration.
+AI administrative assistant with an animated 2D avatar for university procedures (*bourse*, *inscription*, *stage*).**Core promise:** check your file before you queue at the administration.
 
 > **Fictive or anonymised documents only.** Do not upload real personal documents.
 
 ## Screenshot
 
 <!-- Replace with an actual screenshot of the running UI -->
-![N7-Assistant UI](docs/screenshots/app.png)
+
+![N7-Assistant UI](docs/screenshots/app.jpg)
 
 *(Screenshot placeholder: add a capture of `http://localhost:5173` at `docs/screenshots/app.png`.)*
 
@@ -71,12 +71,12 @@ docker compose --profile document-ai up --build
 docker compose -f docker-compose.yml -f docker-compose.gpu.yml --profile document-ai up -d --build
 ```
 
-| Service | URL |
-|---|---|
-| Frontend | http://localhost:5173 |
-| Backend API (Swagger) | http://localhost:8000/docs |
-| ChromaDB | http://localhost:8001 |
-| Ollama | http://localhost:11435 |
+| Service                   | URL                        |
+| ------------------------- | -------------------------- |
+| Frontend                  | http://localhost:5173      |
+| Backend API (Swagger)     | http://localhost:8000/docs |
+| ChromaDB                  | http://localhost:8001      |
+| Ollama                    | http://localhost:11435     |
 | `document-ai` (profile) | http://localhost:8002/docs |
 
 More details in [docs/docker.md](docs/docker.md).
@@ -96,28 +96,28 @@ docker compose exec document-ai python -m app.classification.train \
 
 Copy `.env.example` to `.env` to customize ports, models, or features:
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `FRONTEND_PORT` | `5173` | Host port for Vite dev server |
-| `BACKEND_PORT` | `8000` | Host port for FastAPI backend |
-| `CHROMA_HOST_PORT` | `8001` | Host port for ChromaDB |
-| `OLLAMA_HOST_PORT` | `11435` | Host port for Ollama |
-| `DOCUMENT_AI_HOST_PORT` | `8002` | Host port for `document-ai` service |
-| `INSTALL_AI` | `true` | Install RAG/PyTorch CPU deps in `backend` image |
-| `OLLAMA_MODEL` | `llama3.2:3b` (Compose) / `llama3.2:1b` (`.env.example`) | Ollama chat & fallback extraction model |
-| `RAG_SEARCH` | `auto` | `auto`, `dense`, `hybrid`, or `bm25` |
-| `RAG_LLM` | `auto` | `auto`, `ollama`, or `off` |
-| `RAG_MIN_SIMILARITY` | `0.82` | Cosine similarity abstention threshold for dense search |
-| `RAG_EMBEDDING_MODEL` | `intfloat/multilingual-e5-small` | Hugging Face embedding model |
-| `DOCUMENT_AI_URL` | `http://document-ai:8001` (Compose) | URL of the `document-ai` microservice |
-| `DOCUMENT_AI_MODE` | `auto` | `auto` (fallback to local OCR), `remote`, or `local` |
-| `N7_PRELOAD` | `1` | Preload local models & warm Ollama at startup (`0` to disable) |
-| `WHISPER_MODEL` | `large-v3-turbo` (GPU) / `base` (CPU) | `faster-whisper` model size |
-| `WHISPER_DEVICE` | auto (`cuda` / `cpu`) | Force `cuda` or `cpu` for Whisper |
-| `WHISPER_COMPUTE_TYPE` | `float16` (GPU) / `int8` (CPU) | CTranslate2 compute type |
-| `EDGE_VOICE` | `fr-FR-VivienneMultilingualNeural` | Edge-TTS voice name |
-| `ELEVENLABS_API_KEY` | empty | Optional ElevenLabs API key (with word/char alignment) |
-| `ELEVENLABS_VOICE_ID` | `EXAVITQu4vr4xnSDxMaL` | Optional ElevenLabs voice ID |
+| Variable                  | Default                                                        | Purpose                                                          |
+| ------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `FRONTEND_PORT`         | `5173`                                                       | Host port for Vite dev server                                    |
+| `BACKEND_PORT`          | `8000`                                                       | Host port for FastAPI backend                                    |
+| `CHROMA_HOST_PORT`      | `8001`                                                       | Host port for ChromaDB                                           |
+| `OLLAMA_HOST_PORT`      | `11435`                                                      | Host port for Ollama                                             |
+| `DOCUMENT_AI_HOST_PORT` | `8002`                                                       | Host port for `document-ai` service                            |
+| `INSTALL_AI`            | `true`                                                       | Install RAG/PyTorch CPU deps in `backend` image                |
+| `OLLAMA_MODEL`          | `llama3.2:3b` (Compose) / `llama3.2:1b` (`.env.example`) | Ollama chat & fallback extraction model                          |
+| `RAG_SEARCH`            | `auto`                                                       | `auto`, `dense`, `hybrid`, or `bm25`                     |
+| `RAG_LLM`               | `auto`                                                       | `auto`, `ollama`, or `off`                                 |
+| `RAG_MIN_SIMILARITY`    | `0.82`                                                       | Cosine similarity abstention threshold for dense search          |
+| `RAG_EMBEDDING_MODEL`   | `intfloat/multilingual-e5-small`                             | Hugging Face embedding model                                     |
+| `DOCUMENT_AI_URL`       | `http://document-ai:8001` (Compose)                          | URL of the `document-ai` microservice                          |
+| `DOCUMENT_AI_MODE`      | `auto`                                                       | `auto` (fallback to local OCR), `remote`, or `local`       |
+| `N7_PRELOAD`            | `1`                                                          | Preload local models & warm Ollama at startup (`0` to disable) |
+| `WHISPER_MODEL`         | `large-v3-turbo` (GPU) / `base` (CPU)                      | `faster-whisper` model size                                    |
+| `WHISPER_DEVICE`        | auto (`cuda` / `cpu`)                                      | Force `cuda` or `cpu` for Whisper                            |
+| `WHISPER_COMPUTE_TYPE`  | `float16` (GPU) / `int8` (CPU)                             | CTranslate2 compute type                                         |
+| `EDGE_VOICE`            | `fr-FR-VivienneMultilingualNeural`                           | Edge-TTS voice name                                              |
+| `ELEVENLABS_API_KEY`    | empty                                                          | Optional ElevenLabs API key (with word/char alignment)           |
+| `ELEVENLABS_VOICE_ID`   | `EXAVITQu4vr4xnSDxMaL`                                       | Optional ElevenLabs voice ID                                     |
 
 ## Running Tests
 
