@@ -116,8 +116,6 @@ Copy `.env.example` to `.env` to customize ports, models, or features:
 | `WHISPER_DEVICE`        | auto (`cuda` / `cpu`)                                      | Force `cuda` or `cpu` for Whisper                            |
 | `WHISPER_COMPUTE_TYPE`  | `float16` (GPU) / `int8` (CPU)                             | CTranslate2 compute type                                         |
 | `EDGE_VOICE`            | `fr-FR-VivienneMultilingualNeural`                           | Edge-TTS voice name                                              |
-| `ELEVENLABS_API_KEY`    | empty                                                          | Optional ElevenLabs API key (with word/char alignment)           |
-| `ELEVENLABS_VOICE_ID`   | `EXAVITQu4vr4xnSDxMaL`                                       | Optional ElevenLabs voice ID                                     |
 
 ## Running Tests
 
