@@ -60,11 +60,22 @@ def _report(application: Application, today: date) -> ValidationReport:
     return validate(application, _procedure(application.procedure_id), today)
 
 
+def _modification_lock_message(report: ValidationReport) -> str | None:
+    if report.approved_by or report.status == Status.APPROVED:
+        return "Dossier validé : modification impossible"
+    # Only a manual validator block locks the dossier. Automatic blocks caused
+    # by inconsistent or expired documents stay editable so the student can fix them.
+    if report.blocked_reason:
+        return f"Dossier bloqué par le validateur : {report.blocked_reason}"
+    return None
+
+
 def _ensure_editable(application: Application, user: User, today: date) -> None:
     if user.role != "student":
         return
-    if _report(application, today).status in {Status.APPROVED, Status.BLOCKED}:
-        raise HTTPException(409, "Dossier validé ou bloqué : modification impossible")
+    message = _modification_lock_message(_report(application, today))
+    if message:
+        raise HTTPException(409, message)
 
 
 def _view(application: Application, today: date) -> ApplicationView:

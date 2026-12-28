@@ -36,8 +36,11 @@ Une valeur `null` retire la correction et rétablit la valeur extraite par OCR.
 Les corrections concernent le formulaire et conservent les résultats OCR originaux.
 Toute modification effective du formulaire ou des pièces annule la validation précédente.
 Un étudiant peut ajouter, remplacer (même type de pièce), retirer des documents et corriger
-le formulaire tant que son dossier n'est ni `APPROVED` ni `BLOCKED`. Une tentative de
-modification dans ces deux statuts renvoie `409`.
+le formulaire tant que son dossier n'est ni validé (`APPROVED`) ni bloqué manuellement par
+un validateur. Un blocage automatique dû à des données incohérentes ou à un document expiré
+reste modifiable afin que l'étudiant puisse compléter ou corriger son dossier ; l'interface
+affiche alors « Dossier bloqué : données incohérentes » ou « Dossier bloqué : document expiré ».
+Une tentative de modification d'un dossier validé ou bloqué manuellement renvoie `409`.
 
 Pour les trois procédures, une divergence sur le numéro CIN bloque la validation.
 Trois champs distincts ou plus en contradiction bloquent également la validation.

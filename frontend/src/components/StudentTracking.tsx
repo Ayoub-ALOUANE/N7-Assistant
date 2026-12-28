@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { api } from "../api";
+import { blockedDataMessage, modificationLockMessage } from "../reportStatus";
 import type { Procedure, Report } from "../types";
 import Checklist, { statusLabels } from "./Checklist";
 
@@ -52,7 +53,10 @@ export default function StudentTracking({ ids, procedures, onEdit, onDelete }: P
   }
 
   const current = reports.find((item) => item.application_id === selected);
-  const editable = current ? current.status !== "APPROVED" && current.status !== "BLOCKED" : false;
+  const lockMessage = current ? modificationLockMessage(current) : null;
+  const blockedNotice = current ? blockedDataMessage(current) : null;
+  const statusNotice = lockMessage ?? blockedNotice;
+  const editable = current !== undefined && lockMessage === null;
   const busy = current ? openingId === current.application_id || deletingId === current.application_id : false;
   return (
     <section className="space-y-4">
@@ -99,9 +103,9 @@ export default function StudentTracking({ ids, procedures, onEdit, onDelete }: P
               </button>
             </div>
           </div>
-          {!editable && (
+          {statusNotice && (
             <p className="rounded border border-amber-300 bg-amber-50 p-2 text-sm text-amber-900">
-              Ce dossier est {statusLabels[current.status].toLowerCase()} : il ne peut plus être modifié.
+              {statusNotice}
             </p>
           )}
           <Checklist report={current} applicationId={current.application_id} />

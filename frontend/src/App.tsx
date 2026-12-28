@@ -4,12 +4,13 @@ import { api, setAuthToken, setUnauthorizedHandler } from "./api";
 import { readSession, saveSession, type Session } from "./auth";
 import Avatar from "./components/Avatar";
 import Chat, { type Message } from "./components/Chat";
-import Checklist, { statusLabels } from "./components/Checklist";
+import Checklist from "./components/Checklist";
 import DocumentViewer, { type LoadedDocument } from "./components/DocumentViewer";
 import LoginPage from "./components/LoginPage";
 import StudentTracking from "./components/StudentTracking";
 import ValidatorWorkspace from "./components/ValidatorWorkspace";
 import { readHistory, saveHistory } from "./studentHistory";
+import { blockedDataMessage, modificationLockMessage } from "./reportStatus";
 import { useSpeech, type AvatarState } from "./hooks/useSpeech";
 import type { Procedure, Report, User } from "./types";
 
@@ -153,8 +154,9 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
       const [application, currentReport] = await Promise.all([
         api.application(id), api.report(id),
       ]);
-      if (currentReport.status === "APPROVED" || currentReport.status === "BLOCKED") {
-        setError("Ce dossier est validé ou bloqué : il ne peut plus être modifié.");
+      const lockMessage = modificationLockMessage(currentReport);
+      if (lockMessage) {
+        setError(lockMessage);
         return;
       }
       clearApplication();
@@ -189,10 +191,11 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
   }
 
   async function upload(files: FileList) {
-    try {
-      setError("");
-      setAvatar("thinking");
-      for (const file of Array.from(files)) {
+    setError("");
+    setAvatar("thinking");
+    const failures: string[] = [];
+    for (const file of Array.from(files)) {
+      try {
         const result = await api.upload(applicationId, file);
         const type = file.type || "text/plain";
         const url = URL.createObjectURL(new Blob([file], { type: `${type};charset=utf-8` }));
@@ -202,11 +205,22 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
           ),
           { result, url },
         ]);
+      } catch (cause) {
+        failures.push(`${file.name} : ${cause instanceof Error ? cause.message : String(cause)}`);
       }
+    }
+    try {
+      // Always refresh the report so the checklist reflects documents uploaded
+      // before a possible rejection.
       const next = await api.report(applicationId);
       setReport(next);
-      say(next.issues.length ? next.issues.map((i) => i.message).join(" ")
-        : "Votre dossier est complet, prêt pour validation.");
+      if (failures.length) {
+        setError(failures.join(" "));
+        setAvatar("idle");
+      } else {
+        say(next.issues.length ? next.issues.map((i) => i.message).join(" ")
+          : "Votre dossier est complet, prêt pour validation.");
+      }
     } catch (cause) {
       fail(cause);
     }
@@ -250,7 +264,10 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
     }
   }
 
-  const canModify = !report || (report.status !== "APPROVED" && report.status !== "BLOCKED");
+  const lockMessage = report ? modificationLockMessage(report) : null;
+  const blockedNotice = report ? blockedDataMessage(report) : null;
+  const statusNotice = lockMessage ?? blockedNotice;
+  const canModify = lockMessage === null;
   return (
     <main className="mx-auto max-w-7xl p-4">
       <header className="mb-4 flex flex-wrap items-center gap-3">
@@ -309,9 +326,9 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
               </p>
             </>
           )}
-          {report && !canModify && (
+          {statusNotice && (
             <p className="rounded border border-amber-300 bg-amber-50 p-2 text-sm text-amber-900">
-              Ce dossier est {statusLabels[report.status].toLowerCase()} : il ne peut plus être modifié.
+              {statusNotice}
             </p>
           )}
           <DocumentViewer
