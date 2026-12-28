@@ -31,6 +31,20 @@ npm run dev
 Open http://localhost:5173. API docs: http://localhost:8000/docs.
 With Docker instead: `docker compose up --build`.
 
+## Demo accounts
+
+Authentication is for demonstration only: accounts and passwords are hard-coded in
+`backend/app/auth.py` and tokens use a fixed default signing secret (override it with
+`N7_AUTH_SECRET` if needed). Do not reuse real credentials.
+
+| Space | Username | Password |
+|---|---|---|
+| Student space | `etudiant` | `demo1234` |
+| Validator space | `validateur` | `demo1234` |
+
+The backend checks the bearer token and role on each request: students only access their
+own dossiers, while validators can review, approve or block any dossier.
+
 ## Demo scenario
 
 1. Choose "Demande de bourse universitaire".

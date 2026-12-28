@@ -5,6 +5,7 @@ services:
       dockerfile: backend/Dockerfile
     ports: ["8000:8000"]
     environment:
+      N7_DOCUMENT_AI_URL: ${N7_DOCUMENT_AI_URL:-}
       # RAG (student 2): services below, reached by their name inside Docker.
       CHROMA_HOST: chroma
       CHROMA_PORT: "8000"

@@ -34,6 +34,7 @@ MAX_VALUE = 300  # longueur maximale d'une valeur libre recopiée dans le prompt
 FILE_STATE_WORDS = ("dossier", "manque", "manquant", "incomplet", "etat", "erreur", "document", "piece")
 STATUS_TEXT = {
     Status.INCOMPLETE: "INCOMPLET : au moins un problème bloquant",
+    Status.BLOCKED: "BLOQUÉ : une anomalie empêche la validation",
     Status.READY_FOR_REVIEW: "complet selon les contrôles automatiques, en attente de validation par un responsable",
     Status.APPROVED: "validé par un responsable",
 }

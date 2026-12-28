@@ -1,14 +1,84 @@
 import { useEffect, useState } from "react";
 
-import { api } from "./api";
+import { api, setAuthToken, setUnauthorizedHandler } from "./api";
+import { readSession, saveSession, type Session } from "./auth";
 import Avatar from "./components/Avatar";
 import Chat, { type Message } from "./components/Chat";
-import Checklist from "./components/Checklist";
+import Checklist, { statusLabels } from "./components/Checklist";
 import DocumentViewer, { type LoadedDocument } from "./components/DocumentViewer";
+import LoginPage from "./components/LoginPage";
+import StudentTracking from "./components/StudentTracking";
+import ValidatorWorkspace from "./components/ValidatorWorkspace";
+import { readHistory, saveHistory } from "./studentHistory";
 import { useSpeech, type AvatarState } from "./hooks/useSpeech";
-import type { Procedure, Report } from "./types";
+import type { Procedure, Report, User } from "./types";
 
 export default function App() {
+  const [session, setSession] = useState<Session | null>(() => {
+    const saved = readSession();
+    setAuthToken(saved?.token ?? null);
+    return saved;
+  });
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      saveSession(null);
+      setAuthToken(null);
+      setSession(null);
+      setNotice("Votre session a expiré ou n'est plus valide. Veuillez vous reconnecter.");
+    });
+    return () => setUnauthorizedHandler(null);
+  }, []);
+
+  useEffect(() => {
+    if (!session) return;
+    let active = true;
+    api.me().then((freshUser) => {
+      if (!active) return;
+      setSession((current) => {
+        if (!current) return current;
+        const next = { ...current, user: freshUser };
+        saveSession(next);
+        return next;
+      });
+    }).catch(() => {
+      // A 401 is handled by the global unauthorized handler; network errors keep the session.
+    });
+    return () => { active = false; };
+  }, []);
+
+  async function login(username: string, password: string) {
+    const result = await api.login(username, password);
+    const next: Session = { token: result.token, user: result.user };
+    setAuthToken(next.token);
+    saveSession(next);
+    setSession(next);
+    setNotice("");
+  }
+
+  async function logout() {
+    try {
+      await api.logout();
+    } catch {
+      // The local session is cleared even if the demo server is unreachable.
+    }
+    saveSession(null);
+    setAuthToken(null);
+    setSession(null);
+    setNotice("");
+  }
+
+  if (!session) return <LoginPage onLogin={login} notice={notice} />;
+  return <Workspace key={session.user.username} user={session.user} onLogout={logout} />;
+}
+
+function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
+  const isStudent = user.role === "student";
+  const [studentView, setStudentView] = useState<"prepare" | "tracking">(
+    () => readHistory().length ? "tracking" : "prepare",
+  );
+  const [history, setHistory] = useState<string[]>(readHistory);
   const [procedures, setProcedures] = useState<Procedure[]>([]);
   const [procedureId, setProcedureId] = useState("");
   const [applicationId, setApplicationId] = useState("");
@@ -16,6 +86,7 @@ export default function App() {
   const [report, setReport] = useState<Report>();
   const [messages, setMessages] = useState<Message[]>([]);
   const [error, setError] = useState("");
+  const [deletingId, setDeletingId] = useState("");
   const [avatar, setAvatar] = useState<AvatarState>("idle");
   const speech = useSpeech(setAvatar);
 
@@ -32,10 +103,22 @@ export default function App() {
     api.procedures().then(setProcedures).catch(fail);
   }, []);
 
+  useEffect(() => { saveHistory(history); }, [history]);
+
+  useEffect(() => {
+    let active = true;
+    if (isStudent && applicationId) {
+      api.report(applicationId).then((result) => { if (active) setReport(result); })
+        .catch((cause) => { if (active) fail(cause); });
+    }
+    return () => { active = false; };
+  }, [isStudent, applicationId]);
+
   async function start(id: string) {
     try {
       setError("");
       const application = await api.createApplication(id);
+      setHistory((ids) => ids.includes(application.id) ? ids : [...ids, application.id]);
       setProcedureId(id);
       setApplicationId(application.id);
       setDocuments([]);
@@ -44,6 +127,64 @@ export default function App() {
       say("Bonjour ! Veuillez importer vos documents.");
     } catch (cause) {
       fail(cause);
+    }
+  }
+
+  function clearApplication() {
+    documents.forEach((document) => {
+      if (document.url) URL.revokeObjectURL(document.url);
+    });
+    setApplicationId("");
+    setProcedureId("");
+    setDocuments([]);
+    setMessages([]);
+    setReport(undefined);
+  }
+
+  function newApplication() {
+    clearApplication();
+    setError("");
+    setStudentView("prepare");
+  }
+
+  async function editApplication(id: string) {
+    try {
+      setError("");
+      const [application, currentReport] = await Promise.all([
+        api.application(id), api.report(id),
+      ]);
+      if (currentReport.status === "APPROVED" || currentReport.status === "BLOCKED") {
+        setError("Ce dossier est validé ou bloqué : il ne peut plus être modifié.");
+        return;
+      }
+      clearApplication();
+      setProcedureId(application.procedure_id);
+      setApplicationId(application.id);
+      setDocuments(application.documents.map((result) => ({ result, url: null })));
+      setMessages([]);
+      setReport(currentReport);
+      setStudentView("prepare");
+    } catch (cause) {
+      fail(cause);
+    }
+  }
+
+  async function removeApplication(id: string): Promise<boolean> {
+    if (!window.confirm("Supprimer définitivement ce dossier ? Cette action est irréversible.")) {
+      return false;
+    }
+    setDeletingId(id);
+    setError("");
+    try {
+      await api.deleteApplication(id);
+      setHistory((ids) => ids.filter((item) => item !== id));
+      if (id === applicationId) clearApplication();
+      return true;
+    } catch (cause) {
+      fail(cause);
+      return false;
+    } finally {
+      setDeletingId("");
     }
   }
 
@@ -100,7 +241,7 @@ export default function App() {
       await api.removeDocument(applicationId, documentId);
       setDocuments((list) => {
         const removed = list.find((item) => item.result.document_id === documentId);
-        if (removed) URL.revokeObjectURL(removed.url);
+        if (removed?.url) URL.revokeObjectURL(removed.url);
         return list.filter((item) => item.result.document_id !== documentId);
       });
       setReport(await api.report(applicationId));
@@ -109,23 +250,44 @@ export default function App() {
     }
   }
 
+  const canModify = !report || (report.status !== "APPROVED" && report.status !== "BLOCKED");
   return (
     <main className="mx-auto max-w-7xl p-4">
       <header className="mb-4 flex flex-wrap items-center gap-3">
         <h1 className="mr-auto text-2xl font-bold">N7-Assistant</h1>
-        <select value={procedureId} onChange={(event) => start(event.target.value)}
-          className="rounded border px-2 py-1">
-          <option value="" disabled>Choisir une démarche</option>
-          {procedures.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
-        </select>
-        <button onClick={speech.toggleMute} className="rounded border px-2 py-1">
-          {speech.muted ? "🔇 Son coupé" : "🔊 Son actif"}
-        </button>
+        {isStudent && <>
+          <button className={`rounded border px-3 py-1 ${studentView === "tracking" ? "bg-indigo-100" : ""}`}
+            aria-pressed={studentView === "tracking"} onClick={() => setStudentView("tracking")}>Mes dossiers</button>
+          <button className="rounded border px-3 py-1" onClick={newApplication}>Nouveau dossier</button>
+          {studentView === "prepare" && <>
+            <select value={procedureId} onChange={(event) => start(event.target.value)}
+              className="rounded border px-2 py-1">
+              <option value="" disabled>Choisir une démarche</option>
+              {procedures.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+            </select>
+            <button onClick={speech.toggleMute} className="rounded border px-2 py-1">
+              {speech.muted ? "🔇 Son coupé" : "🔊 Son actif"}
+            </button>
+          </>}
+        </>}
+        <span className="rounded bg-indigo-100 px-3 py-1 text-sm">
+          {isStudent ? "Espace étudiant" : "Espace validateur"} · {user.display_name}
+        </span>
+        <button className="rounded border px-3 py-1" onClick={onLogout}>Se déconnecter</button>
       </header>
 
       {error && <p role="alert" className="mb-3 rounded bg-red-100 p-2 text-red-800">{error}</p>}
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      {!isStudent && <ValidatorWorkspace procedures={procedures} />}
+      {isStudent && studentView === "tracking" && (
+        <StudentTracking
+          ids={history}
+          procedures={procedures}
+          onEdit={editApplication}
+          onDelete={removeApplication}
+        />
+      )}
+      {isStudent && studentView === "prepare" && <div className="grid gap-4 lg:grid-cols-3">
         <section className="space-y-3 rounded-xl border p-4">
           <Avatar state={avatar} />
           {applicationId && (
@@ -136,24 +298,54 @@ export default function App() {
 
         <section className="space-y-3 rounded-xl border p-4">
           <h2 className="font-bold">Documents</h2>
-          {applicationId && (
-            <input key={applicationId} type="file" multiple accept=".txt,.pdf,.png,.jpg,.jpeg"
-              onChange={(event) => {
-                if (event.target.files) upload(event.target.files);
-              }} />
+          {applicationId && canModify && (
+            <>
+              <input key={applicationId} type="file" multiple accept=".txt,.pdf,.png,.jpg,.jpeg"
+                onChange={(event) => {
+                  if (event.target.files) upload(event.target.files);
+                }} />
+              <p className="text-sm text-slate-600">
+                Pour remplacer un document, importez un nouveau fichier du même type.
+              </p>
+            </>
           )}
-          <DocumentViewer documents={documents} issues={report?.issues ?? []} onRemove={removeDocument} />
+          {report && !canModify && (
+            <p className="rounded border border-amber-300 bg-amber-50 p-2 text-sm text-amber-900">
+              Ce dossier est {statusLabels[report.status].toLowerCase()} : il ne peut plus être modifié.
+            </p>
+          )}
+          <DocumentViewer
+            documents={documents}
+            issues={report?.issues ?? []}
+            onRemove={canModify ? removeDocument : undefined}
+          />
         </section>
 
         <section className="space-y-3 rounded-xl border p-4">
           <h2 className="font-bold">Dossier</h2>
           {report && (
-            <Checklist report={report} applicationId={applicationId}
-              onSaveForm={saveForm}
-              onApprove={(reviewer) => api.approve(applicationId, reviewer).then(setReport).catch(fail)} />
+            <>
+              <Checklist
+                report={report}
+                applicationId={applicationId}
+                onSaveForm={canModify ? saveForm : undefined}
+              />
+              <div className="flex flex-wrap gap-2">
+                <button className="rounded bg-indigo-700 px-3 py-1 text-white"
+                  onClick={() => setStudentView("tracking")}>Consulter le suivi de mes dossiers</button>
+                <button
+                  type="button"
+                  disabled={deletingId === applicationId}
+                  onClick={() => removeApplication(applicationId)}
+                  className="rounded border border-red-700 px-3 py-1 text-red-700 disabled:opacity-50"
+                >
+                  {deletingId === applicationId ? "Suppression…" : "Supprimer le dossier"}
+                </button>
+              </div>
+            </>
           )}
         </section>
-      </div>
+      </div>}
     </main>
   );
 }

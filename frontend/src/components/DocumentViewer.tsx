@@ -4,13 +4,13 @@ import type { ExtractionResult, Issue } from "../types";
 
 export interface LoadedDocument {
   result: ExtractionResult;
-  url: string; // local preview, the file never comes back from the server
+  url: string | null; // local preview, null for documents reloaded from the server
 }
 
 interface Props {
   documents: LoadedDocument[];
   issues: Issue[];
-  onRemove: (documentId: string) => void;
+  onRemove?: (documentId: string) => void;
 }
 
 export default function DocumentViewer({ documents, issues, onRemove }: Props) {
@@ -26,7 +26,7 @@ export default function DocumentViewer({ documents, issues, onRemove }: Props) {
   );
 }
 
-function Card({ result, url, issues, onRemove }: LoadedDocument & { issues: Issue[]; onRemove: (id: string) => void }) {
+function Card({ result, url, issues, onRemove }: LoadedDocument & { issues: Issue[]; onRemove?: (id: string) => void }) {
   const [selected, setSelected] = useState("");
   const problems = issues.filter((issue) => issue.document_type === result.document_type);
   const box = result.fields[selected]?.box;
@@ -37,26 +37,34 @@ function Card({ result, url, issues, onRemove }: LoadedDocument & { issues: Issu
         {result.document_type} · {Math.round(result.confidence * 100)} %
       </h3>
       <p className="text-sm text-slate-500">{result.filename}</p>
-      <button type="button" className="text-sm underline" onClick={() => onRemove(result.document_id)}>
-        Retirer ce document
-      </button>
-      {/\.(png|jpe?g)$/i.test(result.filename) ? (
-        <div className="relative my-2">
-          <img src={url} alt={result.filename} className="w-full border" />
-          {box && (
-            <div
-              className="pointer-events-none absolute rounded border-2 border-amber-500 bg-amber-300/30"
-              style={{
-                left: `${box[0] * 100}%`,
-                top: `${box[1] * 100}%`,
-                width: `${(box[2] - box[0]) * 100}%`,
-                height: `${(box[3] - box[1]) * 100}%`,
-              }}
-            />
-          )}
-        </div>
+      {onRemove && (
+        <button type="button" className="text-sm underline" onClick={() => onRemove(result.document_id)}>
+          Retirer ce document
+        </button>
+      )}
+      {url ? (
+        /\.(png|jpe?g)$/i.test(result.filename) ? (
+          <div className="relative my-2">
+            <img src={url} alt={result.filename} className="w-full border" />
+            {box && (
+              <div
+                className="pointer-events-none absolute rounded border-2 border-amber-500 bg-amber-300/30"
+                style={{
+                  left: `${box[0] * 100}%`,
+                  top: `${box[1] * 100}%`,
+                  width: `${(box[2] - box[0]) * 100}%`,
+                  height: `${(box[3] - box[1]) * 100}%`,
+                }}
+              />
+            )}
+          </div>
+        ) : (
+          <iframe src={url} title={result.filename} className="my-2 h-40 w-full border" />
+        )
       ) : (
-        <iframe src={url} title={result.filename} className="my-2 h-40 w-full border" />
+        <p className="my-2 text-sm text-slate-500">
+          Aperçu indisponible : le fichier original n'est pas conservé.
+        </p>
       )}
       <ul className="text-sm">
         {Object.entries(result.fields).map(([name, field]) => (

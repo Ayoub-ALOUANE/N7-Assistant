@@ -1,0 +1,5 @@
+CARTE NATIONALE D'IDENTITE (SPECIMEN FICTIF)
+Nom : EXEMPLE
+Prénom : Yassine
+Date de naissance : 2003-05-12
+Numéro CIN : ZZ000000

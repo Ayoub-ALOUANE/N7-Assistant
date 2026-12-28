@@ -2,6 +2,7 @@
 
 Change this file only through a pull request reviewed by the whole team.
 """
+from datetime import datetime
 from enum import Enum
 
 from pydantic import BaseModel, Field
@@ -51,6 +52,7 @@ class Issue(BaseModel):
 
 class Status(str, Enum):
     INCOMPLETE = "INCOMPLETE"
+    BLOCKED = "BLOCKED"
     READY_FOR_REVIEW = "READY_FOR_REVIEW"
     APPROVED = "APPROVED"
 
@@ -71,6 +73,10 @@ class ValidationReport(BaseModel):
     issues: list[Issue]
     form: dict[str, str]  # prefilled form, empty string = not found
     approved_by: str | None = None
+    blocked_by: str | None = None
+    blocked_reason: str | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
 
 
 class Citation(BaseModel):
@@ -95,9 +101,19 @@ class ChatResponse(BaseModel):
 class Application(BaseModel):
     id: str
     procedure_id: str
+    owner: str | None = None
     documents: list[ExtractionResult] = []
     form_overrides: dict[str, str] = Field(default_factory=dict)
     approved_by: str | None = None
+    blocked_by: str | None = None
+    blocked_reason: str | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+
+
+class ApplicationView(Application):
+    # Computed from current rules and document dates when serving the API.
+    status: Status
 
 
 class CreateApplication(BaseModel):
@@ -110,4 +126,9 @@ class UpdateApplication(BaseModel):
 
 
 class Approval(BaseModel):
-    reviewer: str = Field(min_length=2, max_length=80)
+    # The reviewer identity now comes from the authenticated session.
+    reviewer: str | None = Field(default=None, min_length=2, max_length=80)
+
+
+class BlockDecision(Approval):
+    reason: str = Field(min_length=3, max_length=500)
