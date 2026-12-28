@@ -10,9 +10,9 @@
       "value": "ZAHRAOUI",
       "rendered_value": "ZAHRAOUI",
       "bbox": [
-        171,
+        183,
         216,
-        320,
+        335,
         240
       ],
       "page": 1
@@ -21,9 +21,9 @@
       "value": "LINA",
       "rendered_value": "LINA",
       "bbox": [
-        204,
+        225,
         284,
-        271,
+        293,
         308
       ],
       "page": 1
@@ -32,9 +32,9 @@
       "value": "ENSET RABAT",
       "rendered_value": "ENSET RABAT",
       "bbox": [
-        288,
+        326,
         352,
-        488,
+        525,
         376
       ],
       "page": 1
@@ -43,10 +43,10 @@
       "value": "DIPLOME D'INGENIEUR EN INFORMATIQUE",
       "rendered_value": "DIPLOME D'INGENIEUR EN INFORMATIQUE",
       "bbox": [
-        339,
+        395,
         420,
         802,
-        441
+        440
       ],
       "page": 1
     },
@@ -54,10 +54,10 @@
       "value": "2024-05-03",
       "rendered_value": "03/05/2024",
       "bbox": [
-        309,
+        358,
         492,
-        457,
-        516
+        524,
+        519
       ],
       "page": 1
     },
@@ -65,9 +65,9 @@
       "value": "TRES BIEN",
       "rendered_value": "TRES BIEN",
       "bbox": [
-        212,
+        235,
         562,
-        365,
+        387,
         586
       ],
       "page": 1
@@ -76,9 +76,9 @@
       "value": "DIP-2025-3992",
       "rendered_value": "DIP-2025-3992",
       "bbox": [
-        345,
+        398,
         630,
-        542,
+        613,
         654
       ],
       "page": 1

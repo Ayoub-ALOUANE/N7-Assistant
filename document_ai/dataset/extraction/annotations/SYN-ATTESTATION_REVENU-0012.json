@@ -10,10 +10,10 @@
       "value": "BERRADA",
       "rendered_value": "BERRADA",
       "bbox": [
-        160,
-        236,
-        288,
-        257
+        172,
+        235,
+        314,
+        258
       ],
       "page": 1
     },
@@ -21,10 +21,10 @@
       "value": "AYA",
       "rendered_value": "AYA",
       "bbox": [
-        192,
-        297,
-        253,
-        318
+        212,
+        296,
+        273,
+        319
       ],
       "page": 1
     },
@@ -32,10 +32,10 @@
       "value": "93086.00",
       "rendered_value": "93086.00 MAD",
       "bbox": [
-        283,
-        358,
-        453,
-        379
+        325,
+        357,
+        531,
+        380
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "2026-01-05",
       "rendered_value": "05/01/2026",
       "bbox": [
-        296,
+        339,
         416,
-        418,
-        438
+        497,
+        441
       ],
       "page": 1
     },
@@ -54,10 +54,10 @@
       "value": "DIRECTION DEMO DES IMPOTS",
       "rendered_value": "DIRECTION DEMO DES IMPOTS",
       "bbox": [
-        232,
-        476,
-        619,
-        497
+        261,
+        475,
+        707,
+        498
       ],
       "page": 1
     }

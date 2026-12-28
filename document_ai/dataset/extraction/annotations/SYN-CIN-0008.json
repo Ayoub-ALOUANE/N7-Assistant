@@ -10,9 +10,9 @@
       "value": "IDRISSI",
       "rendered_value": "IDRISSI",
       "bbox": [
-        159,
+        170,
         230,
-        265,
+        275,
         254
       ],
       "page": 1
@@ -21,9 +21,9 @@
       "value": "AMINE",
       "rendered_value": "AMINE",
       "bbox": [
-        194,
+        213,
         286,
-        288,
+        307,
         310
       ],
       "page": 1
@@ -32,10 +32,10 @@
       "value": "2000-07-29",
       "rendered_value": "29/07/2000",
       "bbox": [
-        318,
+        357,
         344,
-        466,
-        368
+        523,
+        371
       ],
       "page": 1
     },
@@ -43,9 +43,9 @@
       "value": "AE180456",
       "rendered_value": "AE180456",
       "bbox": [
-        241,
+        268,
         398,
-        380,
+        417,
         422
       ],
       "page": 1

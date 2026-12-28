@@ -40,10 +40,10 @@ def validate(application: Application, procedure: dict, today: date) -> Validati
                     field=name, message=f"Champ « {name} » introuvable dans : {rule['label']}.",
                 ))
         for name, field in document.fields.items():
-            if field.confidence < CONFIDENCE_THRESHOLD:
+            if field.needs_verification or field.confidence < CONFIDENCE_THRESHOLD:
                 issues.append(Issue(
                     code="LOW_CONFIDENCE", severity=Severity.WARNING, document_type=doc_type,
-                    field=name, message=f"Merci de confirmer le champ « {name} ».",
+                    field=name, message=f"Champ « {name} » à vérifier.",
                 ))
         if "max_age_days" in rule and "date_emission" in document.fields:
             issues.extend(_check_age(rule, doc_type, document.fields["date_emission"].value, today))
@@ -52,10 +52,26 @@ def validate(application: Application, procedure: dict, today: date) -> Validati
         if document.document_type == DocumentType.UNKNOWN:
             issues.append(Issue(
                 code="UNKNOWN_DOCUMENT", severity=Severity.WARNING,
-                message=f"Document non reconnu : {document.filename}.",
+                message=f"Document non reconnu ({document.filename}) : vérifiez qu'il s'agit bien d'une pièce demandée.",
+            ))
+        for warning in document.warnings:
+            issues.append(Issue(
+                code="BLURRY_OR_UNREADABLE",
+                severity=Severity.WARNING,
+                document_type=document.document_type,
+                message=f"{document.filename} : {warning}",
             ))
 
     issues.extend(_check_consistency(application))
+    seen: set[tuple[str, DocumentType | None, str | None, str]] = set()
+    unique_issues: list[Issue] = []
+    for issue in issues:
+        key = (issue.code, issue.document_type, issue.field, issue.message)
+        if key not in seen:
+            seen.add(key)
+            unique_issues.append(issue)
+    issues = unique_issues
+
     blocking = any(i.severity == Severity.ERROR for i in issues)
     if blocking:
         status = Status.INCOMPLETE

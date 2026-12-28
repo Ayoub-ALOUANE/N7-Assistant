@@ -611,6 +611,261 @@ def extract_fields(
         ):
             best_candidates[match.rule.name] = candidate
 
+_CIN_NUMBER_FALLBACK = re.compile(r"\b([A-Za-z]{1,2})\s?-?\s?(\d{5,8})\b")
+_CIN_DATE_FALLBACK = re.compile(
+    r"\b(\d{1,2})\s*[/.\-]\s*(\d{1,2})\s*[/.\-]\s*(\d{4})\b|\b(\d{4})-(\d{2})-(\d{2})\b"
+)
+_CIN_NAME_LINE = re.compile(r"^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ' -]{1,35}$")
+_CIN_STOPWORDS = (
+    "royaume", "maroc", "carte", "nationale", "identite",
+    "valable", "jusqu", "adresse", "sexe", "ne le", "nee le", "naissance",
+    "specimen", "fictif", "document", "usage", "pedagogique", "cachet", "page",
+)
+_CIN_STOP_TOKENS = {"cin", "cnie", "can", "n", "no"}
+
+
+def _normalize_text_ascii(text: str) -> str:
+    decomposed = unicodedata.normalize("NFKD", text)
+    return "".join(c for c in decomposed if not unicodedata.combining(c)).lower()
+
+
+def _fill_unlabeled_cin_candidates(
+    lines: list[_InputLine],
+    best_candidates: dict[str, Any],
+) -> None:
+    if "numero_cin" not in best_candidates:
+        for line in lines:
+            m = _CIN_NUMBER_FALLBACK.search(line.text)
+            if m:
+                best_candidates["numero_cin"] = _Candidate(
+                    value=f"{m.group(1).upper()}{m.group(2)}",
+                    confidence=round(min(0.95, float(line.score) * 0.9), 4),
+                    page=line.page,
+                    bbox=line.bbox,
+                    ocr_score=float(line.score),
+                    label_quality=0.9,
+                    line_index=line.index,
+                )
+                break
+
+    if "date_naissance" not in best_candidates:
+        max_year = date.today().year - 10
+        best_iso: str | None = None
+        best_line: _InputLine | None = None
+        for line in lines:
+            for m in _CIN_DATE_FALLBACK.finditer(line.text):
+                try:
+                    if m.group(1):
+                        d, mo, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
+                    else:
+                        y, mo, d = int(m.group(4)), int(m.group(5)), int(m.group(6))
+                    parsed = date(y, mo, d)
+                except ValueError:
+                    continue
+                if 1920 <= parsed.year <= max_year:
+                    iso = parsed.isoformat()
+                    if best_iso is None or iso < best_iso:
+                        best_iso = iso
+                        best_line = line
+        if best_iso and best_line is not None:
+            best_candidates["date_naissance"] = _Candidate(
+                value=best_iso,
+                confidence=round(min(0.95, float(best_line.score) * 0.9), 4),
+                page=best_line.page,
+                bbox=best_line.bbox,
+                ocr_score=float(best_line.score),
+                label_quality=0.9,
+                line_index=best_line.index,
+            )
+
+    if "prenom" not in best_candidates or "nom" not in best_candidates:
+        has_boxes = any(l.bbox is not None for l in lines)
+        ordered = sorted(
+            lines,
+            key=lambda item: (((item.bbox[1] + item.bbox[3]) / 2, item.bbox[0]) if item.bbox else (999999.0, float(item.index))),
+        ) if has_boxes else list(lines)
+
+        end_idx = len(ordered)
+        for i, line in enumerate(ordered):
+            norm = _normalize_text_ascii(line.text)
+            if "ne le" in norm or "nee le" in norm or "ne(e) le" in norm or _CIN_DATE_FALLBACK.search(line.text):
+                end_idx = i
+                break
+
+        start_idx = -1
+        for i, line in enumerate(ordered[:end_idx]):
+            norm = _normalize_text_ascii(line.text)
+            if "carte nationale" in norm or "identite" in norm:
+                start_idx = i
+                break
+        if start_idx == -1:
+            for i, line in enumerate(ordered[:end_idx]):
+                if "royaume du maroc" in _normalize_text_ascii(line.text):
+                    start_idx = i
+                    break
+
+        candidates: list[_InputLine] = []
+        for line in ordered[start_idx + 1 : end_idx]:
+            text = line.text.strip()
+            if not _CIN_NAME_LINE.match(text):
+                continue
+            norm = _normalize_text_ascii(text)
+            if any(w in norm for w in _CIN_STOPWORDS):
+                continue
+            if set(norm.split()) & _CIN_STOP_TOKENS:
+                continue
+            if norm.startswith("a ") and len(norm.split()) <= 3:
+                continue
+            candidates.append(line)
+
+        if len(candidates) >= 2:
+            c0, c1 = candidates[0], candidates[1]
+            same_row = (
+                c0.bbox is not None
+                and c1.bbox is not None
+                and abs(((c0.bbox[1] + c0.bbox[3]) / 2) - ((c1.bbox[1] + c1.bbox[3]) / 2)) < 8
+            )
+            unclear = (not has_boxes) or same_row or len(candidates) > 2
+            if "prenom" not in best_candidates:
+                best_candidates["prenom"] = _Candidate(
+                    value=c0.text.strip(),
+                    confidence=0.55 if unclear else round(min(0.9, float(c0.score) * 0.85), 4),
+                    page=c0.page,
+                    bbox=c0.bbox,
+                    ocr_score=float(c0.score),
+                    label_quality=0.55 if unclear else 0.85,
+                    line_index=c0.index,
+                )
+            if "nom" not in best_candidates:
+                best_candidates["nom"] = _Candidate(
+                    value=c1.text.strip(),
+                    confidence=0.55 if unclear else round(min(0.9, float(c1.score) * 0.85), 4),
+                    page=c1.page,
+                    bbox=c1.bbox,
+                    ocr_score=float(c1.score),
+                    label_quality=0.55 if unclear else 0.85,
+                    line_index=c1.index,
+                )
+
+
+    _CERT_NAME_FALLBACK = re.compile(
+        r"(?:certifie\s+que|atteste\s+que)\s+"
+        r"(?:l['’]?[ée]tudiant(?:e)?\s+|l['’]?[ée]l[èe]ve\s+)?"
+        r"(?:(?:m\.|mme\.?|mlle\.?|monsieur|madame|mademoiselle)\s+)?"
+        r"([A-Za-zÀ-ÖØ-öø-ÿ'-]+(?:\s+[A-Za-zÀ-ÖØ-öø-ÿ'-]+){1,3}?)"
+        r"(?=\s*(?:,|\bne\b|\bnee\b|\best\b|\binscrit|\btitulaire|\bportant|\bmatricule|$))",
+        re.IGNORECASE,
+    )
+    _CERT_LINE_STUDENT_FB = re.compile(
+        r"^(?:l['’]?[ée]tudiant(?:e)?\s+|l['’]?[ée]l[èe]ve\s+)?"
+        r"(?:m\.|mme\.?|mlle\.?|monsieur|madame|mademoiselle)\s+"
+        r"([A-Za-zÀ-ÖØ-öø-ÿ'-]+(?:\s+[A-Za-zÀ-ÖØ-öø-ÿ'-]+){1,3})"
+        r"(?=\s*(?:,|\bne\b|\bnee\b|\best\b|\binscrit|\btitulaire|\bportant|\bmatricule|$))",
+        re.IGNORECASE,
+    )
+    _CERT_SCHOOL_ROLE_FB = re.compile(
+        r"(?:directeur|directrice|doyen|doyenne|pr[ée]sident|pr[ée]sidente|chef)\s+"
+        r"(?:de\s+(?:l['’]\s*|la\s+|le\s+)?|du\s+|des\s+)"
+        r"([A-Za-zÀ-ÖØ-öø-ÿ0-9'’.\- ]{3,80}?)"
+        r"(?=\s*(?:,|certifie|atteste|$))",
+        re.IGNORECASE,
+    )
+    _SCHOOL_KW = (
+        "ecole", "universite", "institut", "faculte", "enset", "ensa", "emi",
+        "inpt", "fst", "encg", "est", "iut", "lycee", "academie",
+    )
+    _CERT_SENTENCE_WORDS = ("soussign", "certifie", "atteste", "directeur", "directrice", "monsieur", "madame")
+    _CERT_STOP = {
+        "etudiant", "etudiante", "eleve", "monsieur", "madame", "mademoiselle",
+        "inscrit", "inscrite", "regulierement", "annee", "scolaire", "universitaire",
+        "est", "ne", "nee",
+    }
+
+    def _clean_school_fb(raw: str) -> str | None:
+        text = raw.strip(" ,.;:-")
+        norm = _normalize_text_ascii(text)
+        if not (4 <= len(text) <= 80) or len(text.split()) > 10:
+            return None
+        if any(w in norm for w in _CERT_SENTENCE_WORDS):
+            return None
+        if any(s in norm for s in ("certificat de scolarite", "attestation de scolarite")):
+            return None
+        if any(kw in norm for kw in _SCHOOL_KW):
+            return text
+        return None
+
+    def _fill_unlabeled_certificate_candidates(
+        lines: list[_InputLine],
+        best_candidates: dict[str, Any],
+    ) -> None:
+        if "etablissement" not in best_candidates:
+            for line in lines:
+                school = _clean_school_fb(line.text)
+                if not school:
+                    m = _CERT_SCHOOL_ROLE_FB.search(line.text)
+                    if m:
+                        school = _clean_school_fb(m.group(1))
+                if school:
+                    best_candidates["etablissement"] = _Candidate(
+                        value=school,
+                        confidence=round(min(0.9, float(line.score) * 0.85), 4),
+                        page=line.page,
+                        bbox=line.bbox,
+                        ocr_score=float(line.score),
+                        label_quality=0.85,
+                        line_index=line.index,
+                    )
+                    break
+
+        if "prenom" not in best_candidates or "nom" not in best_candidates:
+            seen_certifie = False
+            for line in lines:
+                text = line.text.strip()
+                norm = _normalize_text_ascii(text)
+                is_signer_line = any(w in norm for w in ("soussign", "directeur", "directrice", "doyen", "president"))
+                m = _CERT_NAME_FALLBACK.search(text)
+                if not m and seen_certifie and not is_signer_line:
+                    m = _CERT_LINE_STUDENT_FB.match(text)
+                if "certifie que" in norm or "atteste que" in norm:
+                    seen_certifie = True
+                if not m:
+                    continue
+                tokens = m.group(1).strip().split()
+                clean = [t for t in tokens if _normalize_text_ascii(t) not in _CERT_STOP]
+                if len(clean) >= 2:
+                    upper_tokens = [t for t in clean if len(t) >= 2 and t.isupper()]
+                    non_upper = [t for t in clean if not (len(t) >= 2 and t.isupper())]
+                    if upper_tokens and non_upper:
+                        prenom_val, nom_val, unclear = " ".join(non_upper), " ".join(upper_tokens), False
+                    else:
+                        prenom_val, nom_val, unclear = clean[0], " ".join(clean[1:]), True
+                    if "prenom" not in best_candidates:
+                        best_candidates["prenom"] = _Candidate(
+                            value=prenom_val,
+                            confidence=0.55 if unclear else round(min(0.88, float(line.score) * 0.85), 4),
+                            page=line.page,
+                            bbox=line.bbox,
+                            ocr_score=float(line.score),
+                            label_quality=0.55 if unclear else 0.85,
+                            line_index=line.index,
+                        )
+                    if "nom" not in best_candidates:
+                        best_candidates["nom"] = _Candidate(
+                            value=nom_val,
+                            confidence=0.55 if unclear else round(min(0.88, float(line.score) * 0.85), 4),
+                            page=line.page,
+                            bbox=line.bbox,
+                            ocr_score=float(line.score),
+                            label_quality=0.55 if unclear else 0.85,
+                            line_index=line.index,
+                        )
+                    break
+
+    if normalized_type == "CIN":
+        _fill_unlabeled_cin_candidates(lines, best_candidates)
+    elif normalized_type == "CERTIFICAT_SCOLARITE":
+        _fill_unlabeled_certificate_candidates(lines, best_candidates)
+
     fields: dict[str, ExtractedField] = {}
     for rule in rules:
         candidate = best_candidates.get(rule.name)

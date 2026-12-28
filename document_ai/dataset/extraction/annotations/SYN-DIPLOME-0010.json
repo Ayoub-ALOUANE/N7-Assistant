@@ -10,10 +10,10 @@
       "value": "IDRISSI",
       "rendered_value": "IDRISSI",
       "bbox": [
-        170,
-        216,
-        272,
-        237
+        183,
+        219,
+        299,
+        242
       ],
       "page": 1
     },
@@ -21,10 +21,10 @@
       "value": "YOUSSEF",
       "rendered_value": "YOUSSEF",
       "bbox": [
-        215,
-        287,
-        317,
-        308
+        236,
+        290,
+        352,
+        313
       ],
       "page": 1
     },
@@ -32,10 +32,10 @@
       "value": "LICENCE EN GENIE INFORMATIQUE",
       "rendered_value": "LICENCE EN GENIE INFORMATIQUE",
       "bbox": [
-        355,
-        358,
-        765,
-        384
+        411,
+        360,
+        821,
+        385
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "2026-06-21",
       "rendered_value": "21/06/2026",
       "bbox": [
-        317,
-        428,
-        461,
-        453
+        367,
+        432,
+        531,
+        457
       ],
       "page": 1
     },
@@ -54,10 +54,10 @@
       "value": "PASSABLE",
       "rendered_value": "PASSABLE",
       "bbox": [
-        204,
-        496,
-        320,
-        517
+        230,
+        499,
+        362,
+        522
       ],
       "page": 1
     },
@@ -65,10 +65,10 @@
       "value": "DIP-2025-4713",
       "rendered_value": "DIP-2025-4713",
       "bbox": [
-        364,
-        563,
-        550,
-        584
+        415,
+        566,
+        627,
+        589
       ],
       "page": 1
     }

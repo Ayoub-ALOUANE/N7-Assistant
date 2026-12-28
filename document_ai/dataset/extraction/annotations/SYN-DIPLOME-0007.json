@@ -10,9 +10,9 @@
       "value": "BENANI",
       "rendered_value": "BENANI",
       "bbox": [
-        181,
+        193,
         232,
-        297,
+        311,
         258
       ],
       "page": 1
@@ -21,9 +21,9 @@
       "value": "YOUSSEF",
       "rendered_value": "YOUSSEF",
       "bbox": [
-        214,
+        234,
         294,
-        361,
+        377,
         320
       ],
       "page": 1
@@ -32,9 +32,9 @@
       "value": "UNIVERSITE FICTIVE DE RABAT",
       "rendered_value": "UNIVERSITE FICTIVE DE RABAT",
       "bbox": [
-        287,
+        325,
         356,
-        751,
+        797,
         382
       ],
       "page": 1
@@ -43,10 +43,10 @@
       "value": "DIPLOME D'INGENIEUR EN INFORMATIQUE",
       "rendered_value": "DIPLOME D'INGENIEUR EN INFORMATIQUE",
       "bbox": [
-        350,
-        417,
-        792,
-        437
+        406,
+        416,
+        787,
+        435
       ],
       "page": 1
     },
@@ -54,10 +54,10 @@
       "value": "2024-12-28",
       "rendered_value": "28/12/2024",
       "bbox": [
-        315,
+        364,
         476,
-        471,
-        502
+        540,
+        505
       ],
       "page": 1
     },
@@ -65,9 +65,9 @@
       "value": "TRES BIEN",
       "rendered_value": "TRES BIEN",
       "bbox": [
-        214,
+        237,
         538,
-        376,
+        400,
         564
       ],
       "page": 1
@@ -76,9 +76,9 @@
       "value": "DIP-2026-3760",
       "rendered_value": "DIP-2026-3760",
       "bbox": [
-        358,
+        411,
         600,
-        568,
+        639,
         626
       ],
       "page": 1

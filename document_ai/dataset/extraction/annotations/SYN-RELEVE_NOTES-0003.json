@@ -10,10 +10,10 @@
       "value": "ZAHRAOUI",
       "rendered_value": "ZAHRAOUI",
       "bbox": [
-        166,
-        209,
-        304,
-        232
+        179,
+        210,
+        322,
+        233
       ],
       "page": 1
     },
@@ -21,10 +21,10 @@
       "value": "SARAH",
       "rendered_value": "SARAH",
       "bbox": [
-        213,
-        280,
-        306,
-        303
+        234,
+        281,
+        329,
+        304
       ],
       "page": 1
     },
@@ -32,10 +32,10 @@
       "value": "UNIVERSITE FICTIVE DE RABAT",
       "rendered_value": "UNIVERSITE FICTIVE DE RABAT",
       "bbox": [
-        303,
-        353,
-        704,
-        376
+        340,
+        354,
+        746,
+        377
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "16.02",
       "rendered_value": "16.02 / 20",
       "bbox": [
-        224,
-        426,
-        340,
-        449
+        249,
+        427,
+        388,
+        452
       ],
       "page": 1
     },
@@ -54,10 +54,10 @@
       "value": "2025-02-12",
       "rendered_value": "12/02/2025",
       "bbox": [
-        316,
-        499,
-        446,
-        522
+        358,
+        500,
+        516,
+        525
       ],
       "page": 1
     }

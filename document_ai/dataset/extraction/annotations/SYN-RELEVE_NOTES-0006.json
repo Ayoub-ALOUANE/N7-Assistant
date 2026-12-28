@@ -10,10 +10,10 @@
       "value": "BENJELLOUN",
       "rendered_value": "BENJELLOUN",
       "bbox": [
-        153,
-        229,
-        326,
-        252
+        164,
+        230,
+        331,
+        258
       ],
       "page": 1
     },
@@ -21,10 +21,10 @@
       "value": "FATIMA",
       "rendered_value": "FATIMA",
       "bbox": [
-        190,
-        285,
-        290,
-        308
+        208,
+        286,
+        309,
+        309
       ],
       "page": 1
     },
@@ -32,10 +32,10 @@
       "value": "INSTITUT SUPERIEUR FICTIF DE CASABLANCA",
       "rendered_value": "INSTITUT SUPERIEUR FICTIF DE CASABLANCA",
       "bbox": [
-        267,
+        297,
         339,
-        817,
-        360
+        793,
+        359
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "2025-2026",
       "rendered_value": "2025-2026",
       "bbox": [
-        322,
-        393,
-        447,
-        416
+        367,
+        394,
+        516,
+        417
       ],
       "page": 1
     },
@@ -54,10 +54,10 @@
       "value": "11.08",
       "rendered_value": "11.08 / 20",
       "bbox": [
-        203,
-        447,
-        319,
-        470
+        224,
+        448,
+        363,
+        473
       ],
       "page": 1
     },
@@ -65,10 +65,10 @@
       "value": "2026-07-02",
       "rendered_value": "02/07/2026",
       "bbox": [
-        282,
-        503,
-        412,
-        526
+        315,
+        504,
+        473,
+        529
       ],
       "page": 1
     }

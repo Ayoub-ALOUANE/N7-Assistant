@@ -14,12 +14,29 @@ MIN_CONFIDENCE = 0.5
 
 KEYWORDS: dict[DocumentType, list[str]] = {
     DocumentType.CIN: ["carte nationale", "identite"],
-    DocumentType.CERTIFICAT_SCOLARITE: ["certificat de scolarite", "inscrit"],
-    DocumentType.ATTESTATION_REVENUS: ["attestation de revenu", "revenu annuel"],
-    DocumentType.RELEVE_NOTES: ["releve de notes", "moyenne"],
-    DocumentType.DIPLOME: ["diplome"],
+    DocumentType.CERTIFICAT_SCOLARITE: ["certificat de scolarite", "attestation de scolarite", "attestation d'inscription", "inscrit"],
+    DocumentType.ATTESTATION_REVENUS: ["attestation de revenu", "attestation de salaire", "revenu annuel"],
+    DocumentType.RELEVE_NOTES: ["releve de notes", "bulletin de notes", "moyenne"],
+    DocumentType.DIPLOME: ["diplome", "attestation de reussite"],
     DocumentType.CONVENTION_STAGE: ["convention de stage"],
 }
+
+TITLE_KEYWORDS: list[tuple[DocumentType, tuple[str, ...]]] = [
+    (DocumentType.CIN, ("carte nationale d'identite", "carte nationale didentite", "carte nationale", "royaume du maroc")),
+    (DocumentType.CERTIFICAT_SCOLARITE, ("certificat de scolarite", "attestation de scolarite", "attestation d'inscription", "attestation dinscription")),
+    (DocumentType.ATTESTATION_REVENUS, ("attestation de revenu", "attestation de salaire")),
+    (DocumentType.RELEVE_NOTES, ("releve de notes", "bulletin de notes")),
+    (DocumentType.DIPLOME, ("diplome", "attestation de reussite")),
+    (DocumentType.CONVENTION_STAGE, ("convention de stage",)),
+]
+
+
+def classify_title_keywords(text: str) -> DocumentType | None:
+    haystack = normalize(text)
+    for doc_type, phrases in TITLE_KEYWORDS:
+        if any(phrase in haystack for phrase in phrases):
+            return doc_type
+    return None
 
 
 def classify_keywords(text: str) -> tuple[DocumentType, float]:
@@ -63,10 +80,10 @@ def _model():
 def classify(text: str) -> tuple[DocumentType, float]:
     if not text.strip():
         return DocumentType.UNKNOWN, 0.0
+    if matched := classify_title_keywords(text):
+        return matched, 0.95
     model = _model()
     probabilities = model.predict_proba([normalize(text)])[0]
     best = probabilities.argmax()
     confidence = round(float(probabilities[best]), 2)
-    if confidence < MIN_CONFIDENCE:
-        return DocumentType.UNKNOWN, confidence
     return DocumentType(model.classes_[best]), confidence

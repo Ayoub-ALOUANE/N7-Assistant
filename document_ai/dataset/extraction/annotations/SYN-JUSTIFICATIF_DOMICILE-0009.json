@@ -10,9 +10,9 @@
       "value": "BENANI",
       "rendered_value": "BENANI",
       "bbox": [
-        174,
+        186,
         232,
-        283,
+        296,
         256
       ],
       "page": 1
@@ -21,9 +21,9 @@
       "value": "AMINE",
       "rendered_value": "AMINE",
       "bbox": [
-        207,
+        229,
         293,
-        301,
+        323,
         317
       ],
       "page": 1
@@ -32,10 +32,10 @@
       "value": "45 AVENUE DU PARC, CASABLANCA (FICTIF)",
       "rendered_value": "45 AVENUE DU PARC, CASABLANCA (FICTIF)",
       "bbox": [
-        202,
-        354,
-        815,
-        384
+        222,
+        353,
+        799,
+        380
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "2025-05-05",
       "rendered_value": "05/05/2025",
       "bbox": [
-        298,
+        341,
         415,
-        446,
-        439
+        507,
+        442
       ],
       "page": 1
     },
@@ -54,9 +54,9 @@
       "value": "AGENCE FICTIVE AL BARAKA",
       "rendered_value": "AGENCE FICTIVE AL BARAKA",
       "bbox": [
-        235,
+        265,
         478,
-        641,
+        668,
         502
       ],
       "page": 1

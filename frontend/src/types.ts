@@ -9,8 +9,9 @@ export interface ExtractionResult {
   filename: string;
   document_type: string;
   confidence: number;
-  fields: Record<string, { value: string; confidence: number; box: number[] | null }>;
+  fields: Record<string, { value: string; confidence: number; box: number[] | null; needs_verification?: boolean }>;
   warnings: string[];
+  ocr_text?: string;
 }
 
 export interface Issue {

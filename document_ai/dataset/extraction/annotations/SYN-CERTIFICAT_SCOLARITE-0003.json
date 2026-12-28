@@ -10,9 +10,9 @@
       "value": "CHRAIBI",
       "rendered_value": "CHRAIBI",
       "bbox": [
-        167,
+        180,
         219,
-        285,
+        298,
         243
       ],
       "page": 1
@@ -21,9 +21,9 @@
       "value": "OMAR",
       "rendered_value": "OMAR",
       "bbox": [
-        213,
+        234,
         288,
-        301,
+        322,
         312
       ],
       "page": 1
@@ -32,10 +32,10 @@
       "value": "INSTITUT SUPERIEUR FICTIF DE CASABLANCA",
       "rendered_value": "INSTITUT SUPERIEUR FICTIF DE CASABLANCA",
       "bbox": [
-        298,
-        359,
-        821,
-        380
+        335,
+        360,
+        815,
+        379
       ],
       "page": 1
     },
@@ -43,9 +43,9 @@
       "value": "2026-2027",
       "rendered_value": "2026-2027",
       "bbox": [
-        366,
+        420,
         432,
-        507,
+        578,
         456
       ],
       "page": 1
@@ -54,10 +54,10 @@
       "value": "2026-10-02",
       "rendered_value": "02/10/2026",
       "bbox": [
-        321,
+        363,
         505,
-        469,
-        529
+        529,
+        532
       ],
       "page": 1
     }

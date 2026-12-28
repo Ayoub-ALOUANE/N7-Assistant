@@ -21,6 +21,7 @@ import math
 import os
 import re
 from collections import Counter
+from difflib import get_close_matches
 
 from app.config import DATA_DIR
 from app.contracts import Citation
@@ -88,6 +89,9 @@ def search(procedure_id: str, question: str, limit: int = 2) -> list[Citation]:
             raise LookupError(f"Procédure '{procedure_id}' absente de ChromaDB : lancez scripts.ingest_procedures")
         _warn_once(f"Procédure '{procedure_id}' absente de ChromaDB : repli sur BM25.")
         return bm25_search(procedure_id, question, limit)
+    if not citations and mode == "auto":
+        # Short or misspelled queries can miss the dense similarity threshold; try fuzzy BM25.
+        return bm25_search(procedure_id, question, limit)
     return citations
 
 
@@ -148,15 +152,20 @@ def hybrid_search(procedure_id: str, question: str, limit: int = 2) -> list[Cita
 
 
 def bm25_search(procedure_id: str, question: str, limit: int = 2) -> list[Citation]:
-    """Recherche par mots communs (BM25) sur les sections de procedure.md."""
+    """Recherche par mots communs (BM25) sur les sections de procedure.md, tolérante aux fautes."""
     sections = _sections(procedure_id)
     documents = [Counter(_tokens(f"{title} {title} {body}")) for title, body in sections]
+    vocab = sorted({term for d in documents for term in d})
     average = sum(sum(d.values()) for d in documents) / max(len(documents), 1)
     scores = [0.0] * len(documents)
-    for term in set(_tokens(question)):
+    for raw_term in set(_tokens(question)):
+        term = raw_term
+        if not any(term in d for d in documents):
+            close = get_close_matches(term, vocab, n=1, cutoff=0.78)
+            if not close:
+                continue
+            term = close[0]
         found = sum(term in d for d in documents)
-        if not found:
-            continue
         idf = math.log(1 + (len(documents) - found + 0.5) / (found + 0.5))
         for i, document in enumerate(documents):
             frequency = document[term]

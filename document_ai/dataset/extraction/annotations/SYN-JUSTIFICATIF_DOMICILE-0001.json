@@ -10,10 +10,10 @@
       "value": "BENJELLOUN",
       "rendered_value": "BENJELLOUN",
       "bbox": [
-        171,
-        224,
-        367,
-        248
+        184,
+        223,
+        408,
+        255
       ],
       "page": 1
     },
@@ -21,10 +21,10 @@
       "value": "AYA",
       "rendered_value": "AYA",
       "bbox": [
-        224,
-        282,
-        294,
-        306
+        244,
+        281,
+        313,
+        307
       ],
       "page": 1
     },
@@ -32,10 +32,10 @@
       "value": "12 RUE DES JARDINS, RABAT (FICTIF)",
       "rendered_value": "12 RUE DES JARDINS, RABAT (FICTIF)",
       "bbox": [
-        221,
-        340,
-        759,
-        370
+        241,
+        338,
+        813,
+        369
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "2025-05-17",
       "rendered_value": "17/05/2025",
       "bbox": [
-        325,
+        367,
         397,
-        465,
-        422
+        543,
+        426
       ],
       "page": 1
     },
@@ -54,10 +54,10 @@
       "value": "AGENCE FICTIVE AL BARAKA",
       "rendered_value": "AGENCE FICTIVE AL BARAKA",
       "bbox": [
-        261,
-        456,
-        694,
-        480
+        288,
+        455,
+        769,
+        481
       ],
       "page": 1
     }

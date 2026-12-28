@@ -10,9 +10,9 @@
       "value": "EL AMRANI",
       "rendered_value": "EL AMRANI",
       "bbox": [
-        178,
+        189,
         235,
-        334,
+        346,
         259
       ],
       "page": 1
@@ -21,9 +21,9 @@
       "value": "LINA",
       "rendered_value": "LINA",
       "bbox": [
-        202,
+        220,
         291,
-        269,
+        288,
         315
       ],
       "page": 1
@@ -32,9 +32,9 @@
       "value": "93863.00",
       "rendered_value": "93863.00 MAD",
       "bbox": [
-        279,
+        310,
         351,
-        473,
+        523,
         375
       ],
       "page": 1
@@ -43,10 +43,10 @@
       "value": "2025-10-09",
       "rendered_value": "09/10/2025",
       "bbox": [
-        299,
+        332,
         411,
-        447,
-        435
+        498,
+        438
       ],
       "page": 1
     },
@@ -54,9 +54,9 @@
       "value": "ETABLISSEMENT PUBLIC DEMO",
       "rendered_value": "ETABLISSEMENT PUBLIC DEMO",
       "bbox": [
-        241,
+        264,
         471,
-        681,
+        704,
         495
       ],
       "page": 1

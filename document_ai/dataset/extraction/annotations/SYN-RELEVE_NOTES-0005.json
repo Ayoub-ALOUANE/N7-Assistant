@@ -10,10 +10,10 @@
       "value": "ALAMI",
       "rendered_value": "ALAMI",
       "bbox": [
-        163,
-        213,
-        252,
-        236
+        174,
+        215,
+        268,
+        241
       ],
       "page": 1
     },
@@ -21,10 +21,10 @@
       "value": "YOUSSEF",
       "rendered_value": "YOUSSEF",
       "bbox": [
-        208,
-        279,
-        331,
-        302
+        226,
+        281,
+        356,
+        307
       ],
       "page": 1
     },
@@ -32,10 +32,10 @@
       "value": "UNIVERSITE FICTIVE DE RABAT",
       "rendered_value": "UNIVERSITE FICTIVE DE RABAT",
       "bbox": [
-        273,
-        341,
-        736,
-        364
+        303,
+        343,
+        793,
+        369
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "2025-2026",
       "rendered_value": "2025-2026",
       "bbox": [
-        331,
-        405,
-        488,
-        429
+        376,
+        407,
+        542,
+        433
       ],
       "page": 1
     },
@@ -54,10 +54,10 @@
       "value": "12.07",
       "rendered_value": "12.07 / 20",
       "bbox": [
-        215,
-        467,
-        389,
-        495
+        236,
+        471,
+        420,
+        500
       ],
       "page": 1
     },
@@ -65,10 +65,10 @@
       "value": "2026-10-23",
       "rendered_value": "23/10/2026",
       "bbox": [
-        300,
-        533,
-        474,
-        561
+        333,
+        537,
+        517,
+        566
       ],
       "page": 1
     }

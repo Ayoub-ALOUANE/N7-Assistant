@@ -10,10 +10,10 @@
       "value": "ALAMI",
       "rendered_value": "ALAMI",
       "bbox": [
-        152,
-        233,
-        242,
-        254
+        162,
+        232,
+        259,
+        255
       ],
       "page": 1
     },
@@ -21,10 +21,10 @@
       "value": "YOUSSEF",
       "rendered_value": "YOUSSEF",
       "bbox": [
-        181,
-        297,
-        300,
-        318
+        198,
+        296,
+        336,
+        319
       ],
       "page": 1
     },
@@ -32,10 +32,10 @@
       "value": "12 RUE DES JARDINS, RABAT (FICTIF)",
       "rendered_value": "12 RUE DES JARDINS, RABAT (FICTIF)",
       "bbox": [
-        190,
-        358,
-        655,
-        385
+        208,
+        357,
+        741,
+        386
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "2025-01-02",
       "rendered_value": "02/01/2025",
       "bbox": [
-        288,
+        321,
         418,
-        410,
-        440
+        479,
+        443
       ],
       "page": 1
     }

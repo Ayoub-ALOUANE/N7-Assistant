@@ -10,9 +10,9 @@
       "value": "BENANI",
       "rendered_value": "BENANI",
       "bbox": [
-        158,
+        169,
         211,
-        274,
+        287,
         237
       ],
       "page": 1
@@ -21,9 +21,9 @@
       "value": "LINA",
       "rendered_value": "LINA",
       "bbox": [
-        200,
+        218,
         273,
-        272,
+        291,
         299
       ],
       "page": 1
@@ -32,9 +32,9 @@
       "value": "84388.00",
       "rendered_value": "84388.00 MAD",
       "bbox": [
-        288,
+        319,
         333,
-        494,
+        546,
         359
       ],
       "page": 1
@@ -43,9 +43,9 @@
       "value": "DIRECTION DEMO DES IMPOTS",
       "rendered_value": "DIRECTION DEMO DES IMPOTS",
       "bbox": [
-        238,
+        261,
         395,
-        697,
+        728,
         421
       ],
       "page": 1

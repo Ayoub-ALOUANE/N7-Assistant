@@ -61,8 +61,9 @@ export default function App() {
           ...list.filter(
             (d) => result.document_type === "UNKNOWN" || d.result.document_type !== result.document_type,
           ),
-          { result, url },
+          { result, url, file },
         ]);
+        setReport(await api.report(applicationId));
       }
       const next = await api.report(applicationId);
       setReport(next);
@@ -73,13 +74,62 @@ export default function App() {
     }
   }
 
+  async function reclassify(doc: LoadedDocument, chosenType: string) {
+    try {
+      setError("");
+      setAvatar("thinking");
+      const result = await api.upload(applicationId, doc.file, chosenType);
+      setDocuments((list) =>
+        list.map((d) =>
+          d.result.document_id === doc.result.document_id ? { ...d, result } : d,
+        ),
+      );
+      const next = await api.report(applicationId);
+      setReport(next);
+      setAvatar("idle");
+    } catch (cause) {
+      fail(cause);
+    }
+  }
+
+  async function saveFields(documentId: string, fields: Record<string, string>) {
+    try {
+      setError("");
+      const updated = await api.updateDocumentFields(applicationId, documentId, fields);
+      setDocuments((list) =>
+        list.map((d) =>
+          d.result.document_id === documentId ? { ...d, result: updated.document } : d,
+        ),
+      );
+      setReport(updated.report);
+    } catch (cause) {
+      fail(cause);
+    }
+  }
+
   async function ask(question: string) {
     try {
       setError("");
       setAvatar("thinking");
-      setMessages((list) => [...list, { from: "user", text: question }]);
-      const reply = await api.chat(procedureId, applicationId, question);
-      say(reply.answer, reply.citations.map((c) => `${c.source} § ${c.section}`).join(", "));
+      setMessages((list) => [
+        ...list,
+        { from: "user", text: question },
+        { from: "assistant", text: "…" },
+      ]);
+      const reply = await api.chatStream(procedureId, applicationId, question, (partial) => {
+        setMessages((list) => {
+          const updated = [...list];
+          updated[updated.length - 1] = { from: "assistant", text: partial };
+          return updated;
+        });
+      });
+      const source = reply.citations.map((c) => `${c.source} § ${c.section}`).join(", ");
+      setMessages((list) => {
+        const updated = [...list];
+        updated[updated.length - 1] = { from: "assistant", text: reply.answer, source };
+        return updated;
+      });
+      void speech.speak(reply.answer);
     } catch (cause) {
       fail(cause);
     }
@@ -110,7 +160,7 @@ export default function App() {
             {applicationId && <input key={applicationId} type="file" multiple accept=".txt,.pdf,.png,.jpg,.jpeg"
               className="w-full rounded-xl border-2 border-dashed border-teal-700 p-4"
               onChange={(e) => e.target.files && upload(e.target.files)} />}
-            <DocumentViewer documents={documents} issues={report?.issues ?? []} />
+            <DocumentViewer documents={documents} issues={report?.issues ?? []} onChangeType={reclassify} onSaveFields={saveFields} />
           </section>
           <section className="panel space-y-3">
             <h2 className="text-xl font-extrabold">Votre dossier</h2>

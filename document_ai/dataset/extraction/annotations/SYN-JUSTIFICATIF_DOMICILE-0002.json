@@ -10,9 +10,9 @@
       "value": "HAKIMI",
       "rendered_value": "HAKIMI",
       "bbox": [
-        169,
+        182,
         218,
-        276,
+        294,
         244
       ],
       "page": 1
@@ -21,9 +21,9 @@
       "value": "SALMA",
       "rendered_value": "SALMA",
       "bbox": [
-        218,
+        239,
         281,
-        325,
+        347,
         307
       ],
       "page": 1
@@ -32,10 +32,10 @@
       "value": "27 BOULEVARD CENTRAL, MARRAKECH (FICTIF)",
       "rendered_value": "27 BOULEVARD CENTRAL, MARRAKECH (FICTIF)",
       "bbox": [
-        220,
+        240,
         341,
-        813,
-        368
+        818,
+        366
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "2025-01-15",
       "rendered_value": "15/01/2025",
       "bbox": [
-        311,
+        353,
         405,
-        467,
-        431
+        529,
+        434
       ],
       "page": 1
     },
@@ -54,9 +54,9 @@
       "value": "AGENCE FICTIVE AL BARAKA",
       "rendered_value": "AGENCE FICTIVE AL BARAKA",
       "bbox": [
-        248,
+        277,
         468,
-        678,
+        713,
         494
       ],
       "page": 1

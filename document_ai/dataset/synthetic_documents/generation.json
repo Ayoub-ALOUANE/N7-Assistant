@@ -37,5 +37,6 @@
     "RELEVE_NOTES",
     "ATTESTATION_REVENU",
     "JUSTIFICATIF_DOMICILE"
-  ]
+  ],
+  "template": "classic"
 }

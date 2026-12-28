@@ -10,10 +10,10 @@
       "value": "BENANI",
       "rendered_value": "BENANI",
       "bbox": [
-        162,
-        227,
-        268,
-        250
+        174,
+        229,
+        286,
+        255
       ],
       "page": 1
     },
@@ -21,10 +21,10 @@
       "value": "SALMA",
       "rendered_value": "SALMA",
       "bbox": [
-        198,
-        290,
-        287,
-        313
+        219,
+        292,
+        313,
+        318
       ],
       "page": 1
     },
@@ -32,10 +32,10 @@
       "value": "UNIVERSITE FICTIVE DE RABAT",
       "rendered_value": "UNIVERSITE FICTIVE DE RABAT",
       "bbox": [
-        264,
-        353,
-        727,
-        376
+        302,
+        355,
+        792,
+        381
       ],
       "page": 1
     },
@@ -43,9 +43,9 @@
       "value": "DIPLOME D'INGENIEUR EN INFORMATIQUE",
       "rendered_value": "DIPLOME D'INGENIEUR EN INFORMATIQUE",
       "bbox": [
-        336,
-        413,
-        795,
+        392,
+        416,
+        816,
         438
       ],
       "page": 1
@@ -54,10 +54,10 @@
       "value": "2024-02-06",
       "rendered_value": "06/02/2024",
       "bbox": [
-        300,
-        477,
-        474,
-        505
+        349,
+        481,
+        533,
+        510
       ],
       "page": 1
     },
@@ -65,10 +65,10 @@
       "value": "PASSABLE",
       "rendered_value": "PASSABLE",
       "bbox": [
-        196,
-        546,
-        336,
-        569
+        220,
+        548,
+        368,
+        574
       ],
       "page": 1
     },
@@ -76,10 +76,10 @@
       "value": "DIP-2026-1961",
       "rendered_value": "DIP-2026-1961",
       "bbox": [
-        335,
-        609,
-        560,
-        632
+        388,
+        611,
+        626,
+        637
       ],
       "page": 1
     }

@@ -10,10 +10,10 @@
       "value": "HAKIMI",
       "rendered_value": "HAKIMI",
       "bbox": [
-        171,
-        222,
-        288,
-        246
+        184,
+        221,
+        313,
+        247
       ],
       "page": 1
     },
@@ -21,10 +21,10 @@
       "value": "AMINE",
       "rendered_value": "AMINE",
       "bbox": [
-        215,
-        288,
-        318,
-        312
+        235,
+        287,
+        353,
+        313
       ],
       "page": 1
     },
@@ -32,10 +32,10 @@
       "value": "FACULTE DES SCIENCES DEMO",
       "rendered_value": "FACULTE DES SCIENCES DEMO",
       "bbox": [
-        307,
-        352,
-        758,
-        376
+        344,
+        351,
+        797,
+        374
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "2026-2027",
       "rendered_value": "2026-2027",
       "bbox": [
-        374,
-        416,
-        508,
-        440
+        428,
+        415,
+        594,
+        441
       ],
       "page": 1
     },
@@ -54,10 +54,10 @@
       "value": "14.32",
       "rendered_value": "14.32 / 20",
       "bbox": [
-        247,
+        272,
         477,
-        373,
-        502
+        430,
+        506
       ],
       "page": 1
     },
@@ -65,10 +65,10 @@
       "value": "2025-12-07",
       "rendered_value": "07/12/2025",
       "bbox": [
-        335,
+        377,
         541,
-        475,
-        566
+        553,
+        570
       ],
       "page": 1
     }

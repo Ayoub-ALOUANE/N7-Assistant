@@ -10,9 +10,9 @@
       "value": "EL FASSI",
       "rendered_value": "EL FASSI",
       "bbox": [
-        177,
+        190,
         227,
-        306,
+        316,
         251
       ],
       "page": 1
@@ -21,9 +21,9 @@
       "value": "MEHDI",
       "rendered_value": "MEHDI",
       "bbox": [
-        229,
+        250,
         293,
-        323,
+        347,
         317
       ],
       "page": 1
@@ -32,10 +32,10 @@
       "value": "27 BOULEVARD CENTRAL, MARRAKECH (FICTIF)",
       "rendered_value": "27 BOULEVARD CENTRAL, MARRAKECH (FICTIF)",
       "bbox": [
-        224,
+        244,
         358,
-        791,
-        384
+        800,
+        383
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "2025-05-21",
       "rendered_value": "21/05/2025",
       "bbox": [
-        327,
+        369,
         423,
-        475,
-        447
+        535,
+        450
       ],
       "page": 1
     },
@@ -54,9 +54,9 @@
       "value": "AGENCE FICTIVE AL BARAKA",
       "rendered_value": "AGENCE FICTIVE AL BARAKA",
       "bbox": [
-        252,
+        281,
         487,
-        658,
+        684,
         511
       ],
       "page": 1

@@ -10,10 +10,10 @@
       "value": "BENJELLOUN",
       "rendered_value": "BENJELLOUN",
       "bbox": [
-        161,
-        213,
-        334,
-        236
+        174,
+        214,
+        341,
+        242
       ],
       "page": 1
     },
@@ -21,10 +21,10 @@
       "value": "AYA",
       "rendered_value": "AYA",
       "bbox": [
-        207,
-        272,
-        264,
-        295
+        229,
+        273,
+        285,
+        296
       ],
       "page": 1
     },
@@ -32,10 +32,10 @@
       "value": "ECOLE SUPERIEURE DE GENIE INFORMATIQUE",
       "rendered_value": "ECOLE SUPERIEURE DE GENIE INFORMATIQUE",
       "bbox": [
-        298,
+        335,
         332,
-        814,
-        353
+        805,
+        354
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "MASTER EN BIG DATA ET CLOUD COMPUTING",
       "rendered_value": "MASTER EN BIG DATA ET CLOUD COMPUTING",
       "bbox": [
-        346,
+        402,
         393,
-        798,
-        412
+        816,
+        410
       ],
       "page": 1
     },
@@ -54,10 +54,10 @@
       "value": "2024-02-19",
       "rendered_value": "19/02/2024",
       "bbox": [
-        323,
-        455,
-        453,
-        478
+        373,
+        456,
+        531,
+        481
       ],
       "page": 1
     },
@@ -65,10 +65,10 @@
       "value": "BIEN",
       "rendered_value": "BIEN",
       "bbox": [
-        216,
-        514,
-        280,
-        537
+        242,
+        515,
+        307,
+        538
       ],
       "page": 1
     },
@@ -76,10 +76,10 @@
       "value": "DIP-2025-2979",
       "rendered_value": "DIP-2025-2979",
       "bbox": [
-        371,
-        575,
-        548,
-        598
+        422,
+        576,
+        624,
+        599
       ],
       "page": 1
     }

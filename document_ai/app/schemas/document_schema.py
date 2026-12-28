@@ -72,6 +72,7 @@ class OcrResponse(BaseModel):
 class ExtractResponse(BaseModel):
     document_id: str = Field(pattern=r"^DOC-[0-9a-f]{12}$")
     document_type: DocumentType
+    ocr_text: str = ""
     fields: dict[str, FieldResult]
     processing_status: ProcessingStatus
     warnings: list[str] = Field(default_factory=list)

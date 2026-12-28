@@ -18,6 +18,7 @@ Sans LLM (RAG_LLM=off, Ollama arrêté, CI), la réponse est construite sans lui
 """
 import logging
 import re
+import time
 
 from app.contracts import Application, ChatResponse, Citation, Severity, Status, ValidationReport
 from app.modules.rag import llm
@@ -26,18 +27,43 @@ from app.procedures import get_procedure
 from app.text import normalize
 
 log = logging.getLogger(__name__)
+timing_log = logging.getLogger("n7.timing")
 
 PASSAGES = 3  # passages de la procédure donnés au LLM
 HISTORY_EXCHANGES = 10  # dernières questions de l'étudiant, avec leurs réponses, données au LLM
 MAX_VALUE = 300  # longueur maximale d'une valeur libre recopiée dans le prompt
 
 FILE_STATE_WORDS = ("dossier", "manque", "manquant", "incomplet", "etat", "erreur", "document", "piece")
+GREETING_WORDS = {"bonjour", "bonsoir", "salut", "coucou", "hello", "hi", "salam"}
+THANKS_WORDS = {"merci", "remercie", "parfait", "super", "nickel", "top", "ok", "daccord"}
 STATUS_TEXT = {
     Status.INCOMPLETE: "INCOMPLET : au moins un problème bloquant",
     Status.READY_FOR_REVIEW: "complet selon les contrôles automatiques, en attente de validation par un responsable",
     Status.APPROVED: "validé par un responsable",
 }
 _warned: set[str] = set()
+
+
+def _smalltalk_reply(question: str) -> str | None:
+    tokens = set(re.findall(r"[a-z]+", normalize(question)))
+    if not tokens or len(tokens) > 4:
+        return None
+    if tokens & THANKS_WORDS:
+        return "Avec plaisir ! N'hésitez pas si vous avez d'autres questions sur votre dossier."
+    if tokens & GREETING_WORDS:
+        return "Bonjour ! Posez-moi vos questions sur la démarche ou importez vos documents."
+    return None
+
+
+def _clean_llm_output(text: str) -> str:
+    cleaned_lines = []
+    for line in text.splitlines():
+        upper = line.strip().upper()
+        if upper.startswith(("CONSIGNE", "PASSAGES DE LA PROC", "QUESTION", "RÈGLES", "REGLES")):
+            break
+        cleaned_lines.append(line)
+    out = "\n".join(cleaned_lines).strip()
+    return out or llm.NOT_FOUND
 
 
 def answer(
@@ -50,24 +76,15 @@ def answer(
     history: list[dict] | None = None,
     **extra,
 ) -> ChatResponse:
-    """Répond à une question sur une procédure.
+    """Répond à une question sur une procédure."""
+    if reply := _smalltalk_reply(question):
+        return ChatResponse(answer=reply, citations=[])
 
-    procedure_id : "bourse", "inscription", "stage"…
-    question     : la question de l'étudiant.
-    report       : le rapport de validation du dossier, s'il y en a un.
-    application  : le dossier lui-même, pour montrer au LLM les données lues sur chaque
-                   document (noms, dates…).
-    documents    : liste des documents que l'étudiant dit avoir, par exemple
-                   ["CIN", "relevé de notes"] : les pièces manquantes sont calculées ici.
-    history      : messages précédents, du plus ancien au plus récent,
-                   [{"role": "user" | "assistant", "content": "..."}]. Les 10 dernières
-                   questions et leurs réponses sont données au LLM.
-    **extra      : toute autre information libre donnée par l'étudiant (age=27,
-                   ville="Rabat"…). Transmise au LLM comme information non vérifiée.
-    """
     procedure = get_procedure(procedure_id)
     declared = check_declared_documents(procedure, documents) if documents is not None else None
+    r0 = time.perf_counter()
     passages = _passages(procedure_id, question, report)
+    rag_ms = (time.perf_counter() - r0) * 1000
 
     # Rien à dire : pas de passage et pas de dossier. On s'abstient sans appeler le LLM.
     if not passages and report is None and declared is None and application is None:
@@ -76,11 +93,15 @@ def answer(
     mode = llm.llm_mode()
     # Question sur l'état du dossier : réponse exacte calculée par le code, sans LLM.
     if _about_file(question) and (report is not None or declared is not None):
+        timing_log.info("rag=%.1fms llm=0.0ms (deterministic)", rag_ms)
         return _answer_without_llm(procedure_id, question, passages, report, declared)
     if mode != "off":
         context = build_context(question, passages, report, application, declared, history, extra)
         try:
-            text = llm.generate(procedure["title"], context)
+            l0 = time.perf_counter()
+            text = _clean_llm_output(llm.generate(procedure["title"], context))
+            llm_ms = (time.perf_counter() - l0) * 1000
+            timing_log.info("rag=%.1fms llm=%.1fms", rag_ms, llm_ms)
             return ChatResponse(answer=text, citations=_cited(text, passages))
         except Exception as error:  # noqa: BLE001 - Ollama arrêté, modèle absent, délai dépassé…
             if mode == "ollama":
@@ -89,6 +110,138 @@ def answer(
                 _warned.add(str(type(error)))
                 log.warning("LLM indisponible (%s) : réponse construite sans LLM.", error)
     return _answer_without_llm(procedure_id, question, passages, report, declared)
+
+
+def stream_answer(
+    procedure_id: str,
+    question: str,
+    report: ValidationReport | None = None,
+    *,
+    application: Application | None = None,
+    documents: list[str] | None = None,
+    history: list[dict] | None = None,
+    **extra,
+):
+    """Générateur d'événements JSON-line: {'type':'token','text':...} puis {'type':'done','answer':...,'citations':...}."""
+    import json
+
+    if reply := _smalltalk_reply(question):
+        resp = ChatResponse(answer=reply, citations=[])
+        yield json.dumps({"type": "done", **resp.model_dump()}, ensure_ascii=False) + "\n"
+        return
+
+    procedure = get_procedure(procedure_id)
+    declared = check_declared_documents(procedure, documents) if documents is not None else None
+    r0 = time.perf_counter()
+    passages = _passages(procedure_id, question, report)
+    rag_ms = (time.perf_counter() - r0) * 1000
+
+    if not passages and report is None and declared is None and application is None:
+        resp = ChatResponse(answer=llm.NOT_FOUND, citations=[])
+        yield json.dumps({"type": "done", **resp.model_dump()}, ensure_ascii=False) + "\n"
+        return
+
+    mode = llm.llm_mode()
+    if _about_file(question) and (report is not None or declared is not None):
+        timing_log.info("rag=%.1fms llm=0.0ms (deterministic)", rag_ms)
+        resp = _answer_without_llm(procedure_id, question, passages, report, declared)
+        yield json.dumps({"type": "done", **resp.model_dump()}, ensure_ascii=False) + "\n"
+        return
+
+    if mode != "off":
+        context = build_context(question, passages, report, application, declared, history, extra)
+        try:
+            l0 = time.perf_counter()
+            chunks: list[str] = []
+            for token in llm.stream_generate(procedure["title"], context):
+                chunks.append(token)
+                yield json.dumps({"type": "token", "text": token}, ensure_ascii=False) + "\n"
+            text = _clean_llm_output("".join(chunks))
+            llm_ms = (time.perf_counter() - l0) * 1000
+            timing_log.info("rag=%.1fms llm=%.1fms (stream)", rag_ms, llm_ms)
+            resp = ChatResponse(answer=text, citations=_cited(text, passages))
+            yield json.dumps({"type": "done", **resp.model_dump()}, ensure_ascii=False) + "\n"
+            return
+        except Exception as error:  # noqa: BLE001
+            if mode == "ollama":
+                raise
+            if str(type(error)) not in _warned:
+                _warned.add(str(type(error)))
+                log.warning("LLM indisponible (%s) : réponse construite sans LLM.", error)
+
+    resp = _answer_without_llm(procedure_id, question, passages, report, declared)
+    yield json.dumps({"type": "done", **resp.model_dump()}, ensure_ascii=False) + "\n"
+    if mode != "off":
+        context = build_context(question, passages, report, application, declared, history, extra)
+        try:
+            l0 = time.perf_counter()
+            text = llm.generate(procedure["title"], context)
+            llm_ms = (time.perf_counter() - l0) * 1000
+            timing_log.info("rag=%.1fms llm=%.1fms", rag_ms, llm_ms)
+            return ChatResponse(answer=text, citations=_cited(text, passages))
+        except Exception as error:  # noqa: BLE001 - Ollama arrêté, modèle absent, délai dépassé…
+            if mode == "ollama":
+                raise
+            if str(type(error)) not in _warned:
+                _warned.add(str(type(error)))
+                log.warning("LLM indisponible (%s) : réponse construite sans LLM.", error)
+    return _answer_without_llm(procedure_id, question, passages, report, declared)
+
+
+def stream_answer(
+    procedure_id: str,
+    question: str,
+    report: ValidationReport | None = None,
+    *,
+    application: Application | None = None,
+    documents: list[str] | None = None,
+    history: list[dict] | None = None,
+    **extra,
+):
+    """Générateur d'événements JSON-line: {'type':'token','text':...} puis {'type':'done','answer':...,'citations':...}."""
+    import json
+
+    procedure = get_procedure(procedure_id)
+    declared = check_declared_documents(procedure, documents) if documents is not None else None
+    r0 = time.perf_counter()
+    passages = _passages(procedure_id, question, report)
+    rag_ms = (time.perf_counter() - r0) * 1000
+
+    if not passages and report is None and declared is None and application is None:
+        resp = ChatResponse(answer=llm.NOT_FOUND, citations=[])
+        yield json.dumps({"type": "done", **resp.model_dump()}, ensure_ascii=False) + "\n"
+        return
+
+    mode = llm.llm_mode()
+    if _about_file(question) and (report is not None or declared is not None):
+        timing_log.info("rag=%.1fms llm=0.0ms (deterministic)", rag_ms)
+        resp = _answer_without_llm(procedure_id, question, passages, report, declared)
+        yield json.dumps({"type": "done", **resp.model_dump()}, ensure_ascii=False) + "\n"
+        return
+
+    if mode != "off":
+        context = build_context(question, passages, report, application, declared, history, extra)
+        try:
+            l0 = time.perf_counter()
+            chunks: list[str] = []
+            for token in llm.stream_generate(procedure["title"], context):
+                chunks.append(token)
+                yield json.dumps({"type": "token", "text": token}, ensure_ascii=False) + "\n"
+            text = "".join(chunks).strip()
+            llm_ms = (time.perf_counter() - l0) * 1000
+            timing_log.info("rag=%.1fms llm=%.1fms (stream)", rag_ms, llm_ms)
+            resp = ChatResponse(answer=text, citations=_cited(text, passages))
+            yield json.dumps({"type": "done", **resp.model_dump()}, ensure_ascii=False) + "\n"
+            return
+        except Exception as error:  # noqa: BLE001
+            if mode == "ollama":
+                raise
+            if str(type(error)) not in _warned:
+                _warned.add(str(type(error)))
+                log.warning("LLM indisponible (%s) : réponse construite sans LLM.", error)
+
+    resp = _answer_without_llm(procedure_id, question, passages, report, declared)
+    yield json.dumps({"type": "done", **resp.model_dump()}, ensure_ascii=False) + "\n"
 
 
 # ------------------------------------------------------------------ contrôles en Python

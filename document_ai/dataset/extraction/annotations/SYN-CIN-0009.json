@@ -10,9 +10,9 @@
       "value": "IDRISSI",
       "rendered_value": "IDRISSI",
       "bbox": [
-        157,
+        169,
         239,
-        263,
+        274,
         263
       ],
       "page": 1
@@ -21,9 +21,9 @@
       "value": "YOUSSEF",
       "rendered_value": "YOUSSEF",
       "bbox": [
-        199,
+        219,
         302,
-        338,
+        354,
         326
       ],
       "page": 1
@@ -32,10 +32,10 @@
       "value": "2000-05-15",
       "rendered_value": "15/05/2000",
       "bbox": [
-        329,
+        380,
         367,
-        477,
-        391
+        546,
+        394
       ],
       "page": 1
     },
@@ -43,9 +43,9 @@
       "value": "SL370166",
       "rendered_value": "SL370166",
       "bbox": [
-        257,
+        287,
         432,
-        392,
+        433,
         456
       ],
       "page": 1

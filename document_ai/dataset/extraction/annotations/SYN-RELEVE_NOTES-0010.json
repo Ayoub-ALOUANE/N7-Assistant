@@ -10,9 +10,9 @@
       "value": "BENANI",
       "rendered_value": "BENANI",
       "bbox": [
-        173,
+        184,
         218,
-        282,
+        294,
         242
       ],
       "page": 1
@@ -21,9 +21,9 @@
       "value": "MOHAMED",
       "rendered_value": "MOHAMED",
       "bbox": [
-        202,
+        220,
         279,
-        352,
+        374,
         303
       ],
       "page": 1
@@ -32,9 +32,9 @@
       "value": "INSTITUT SUPERIEUR FICTIF DE CASABLANCA",
       "rendered_value": "INSTITUT SUPERIEUR FICTIF DE CASABLANCA",
       "bbox": [
-        280,
-        340,
-        803,
+        310,
+        341,
+        806,
         361
       ],
       "page": 1
@@ -43,9 +43,9 @@
       "value": "2025-2026",
       "rendered_value": "2025-2026",
       "bbox": [
-        328,
+        373,
         407,
-        469,
+        531,
         431
       ],
       "page": 1
@@ -54,10 +54,10 @@
       "value": "17.55",
       "rendered_value": "17.55 / 20",
       "bbox": [
-        219,
+        240,
         470,
-        351,
-        494
+        388,
+        497
       ],
       "page": 1
     },
@@ -65,10 +65,10 @@
       "value": "2025-03-27",
       "rendered_value": "27/03/2025",
       "bbox": [
-        298,
+        331,
         535,
-        446,
-        559
+        497,
+        562
       ],
       "page": 1
     }

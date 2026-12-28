@@ -10,10 +10,10 @@
       "value": "TAZI",
       "rendered_value": "TAZI",
       "bbox": [
-        177,
-        210,
-        241,
-        231
+        190,
+        209,
+        258,
+        232
       ],
       "page": 1
     },
@@ -21,10 +21,10 @@
       "value": "LINA",
       "rendered_value": "LINA",
       "bbox": [
-        215,
-        264,
-        282,
-        285
+        236,
+        263,
+        310,
+        286
       ],
       "page": 1
     },
@@ -32,10 +32,10 @@
       "value": "UNIVERSITE FICTIVE DE RABAT",
       "rendered_value": "UNIVERSITE FICTIVE DE RABAT",
       "bbox": [
-        295,
-        322,
-        697,
-        343
+        332,
+        321,
+        785,
+        344
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "2025-2026",
       "rendered_value": "2025-2026",
       "bbox": [
-        370,
-        376,
-        487,
-        397
+        424,
+        375,
+        573,
+        398
       ],
       "page": 1
     },
@@ -54,10 +54,10 @@
       "value": "2025-12-17",
       "rendered_value": "17/12/2025",
       "bbox": [
-        325,
+        367,
         433,
-        447,
-        455
+        525,
+        458
       ],
       "page": 1
     }

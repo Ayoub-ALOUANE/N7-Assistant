@@ -10,9 +10,9 @@
       "value": "EL AMRANI",
       "rendered_value": "EL AMRANI",
       "bbox": [
-        176,
+        189,
         224,
-        342,
+        359,
         250
       ],
       "page": 1
@@ -21,9 +21,9 @@
       "value": "OMAR",
       "rendered_value": "OMAR",
       "bbox": [
-        223,
+        244,
         278,
-        317,
+        340,
         304
       ],
       "page": 1
@@ -32,9 +32,9 @@
       "value": "ENSET RABAT",
       "rendered_value": "ENSET RABAT",
       "bbox": [
-        306,
+        343,
         334,
-        518,
+        557,
         360
       ],
       "page": 1
@@ -43,9 +43,9 @@
       "value": "2026-2027",
       "rendered_value": "2026-2027",
       "bbox": [
-        372,
+        426,
         392,
-        522,
+        593,
         418
       ],
       "page": 1
@@ -54,10 +54,10 @@
       "value": "2025-12-18",
       "rendered_value": "18/12/2025",
       "bbox": [
-        327,
+        369,
         450,
-        483,
-        476
+        545,
+        479
       ],
       "page": 1
     }

@@ -41,84 +41,132 @@ export function useSpeech(setState: (s: AvatarState) => void, onError: (e: unkno
     const mine = turn.current;
     const ctx = audioContext();
     setState("thinking");
-    try {
-      const r = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: text.slice(0, 1500) }) });
+
+    const spoken = text.slice(0, 1500).replace(/\[\d+\]/g, "");
+    const sentences = (spoken.match(/[^.!?]+[.!?]*/g) ?? [spoken])
+      .map((s) => s.trim())
+      .filter((s) => /[\p{L}\p{N}]/u.test(s));
+    if (sentences.length === 0) {
+      setState("idle");
+      return;
+    }
+
+    const fetchTts = async (chunk: string) => {
+      const r = await fetch("/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: chunk }),
+      });
       if (!r.ok) throw new Error("La voix est indisponible. Le texte reste affiché.");
       const { audio, alignment } = await r.json();
+      if (!audio) return { buffer: null, alignment: null, chunk };
       const bytes = Uint8Array.from(atob(audio), (c) => c.charCodeAt(0));
       const buffer = await ctx.decodeAudioData(bytes.buffer);
-      if (mine !== turn.current) return;
-      const source = ctx.createBufferSource();
-      const analyser = ctx.createAnalyser();
-      const wave = new Uint8Array(analyser.fftSize);
-      source.buffer = buffer;
-      source.connect(analyser);
-      analyser.connect(ctx.destination);
-      const began = ctx.currentTime;
-      let frame = 0;
-      const tick = () => {
-        const t = ctx.currentTime - began;
-        analyser.getByteTimeDomainData(wave);
-        const loud = wave.some((v) => Math.abs(v - 128) > 3);
-        let i = Math.floor((t / buffer.duration) * text.length);
-        if (alignment) i = alignment.starts.filter((s: number) => s <= t).length - 1;
-        let end = 0;
-        cue.current = (text.match(/[^.!?]+[.!?]*/g) ?? [text]).find((s) => (end += s.length) > i) ?? "";
-        mouth.current = loud ? shape((alignment ? alignment.chars[i] : text[i]) ?? " ") : "rest";
-        frame = requestAnimationFrame(tick);
-      };
-      stopper.current = () => { cancelAnimationFrame(frame); source.onended = null; source.stop(); stopper.current = () => {}; };
-      source.onended = stop;
-      source.start();
-      setState("speaking");
-      tick();
+      return { buffer, alignment, chunk };
+    };
+
+    try {
+      let nextPromise: ReturnType<typeof fetchTts> | null = fetchTts(sentences[0]);
+      for (let idx = 0; idx < sentences.length; idx++) {
+        if (mine !== turn.current || !nextPromise) return;
+        const { buffer, alignment, chunk } = await nextPromise;
+        nextPromise = idx + 1 < sentences.length ? fetchTts(sentences[idx + 1]) : null;
+        if (mine !== turn.current) return;
+        if (!buffer) continue;
+
+        await new Promise<void>((resolve) => {
+          const source = ctx.createBufferSource();
+          const analyser = ctx.createAnalyser();
+          const wave = new Uint8Array(analyser.fftSize);
+          source.buffer = buffer;
+          source.connect(analyser);
+          analyser.connect(ctx.destination);
+          const began = ctx.currentTime;
+          let frame = 0;
+          const tick = () => {
+            const t = ctx.currentTime - began;
+            analyser.getByteTimeDomainData(wave);
+            const loud = wave.some((v) => Math.abs(v - 128) > 3);
+            let i = Math.floor((t / buffer.duration) * chunk.length);
+            if (alignment) i = alignment.starts.filter((s: number) => s <= t).length - 1;
+            cue.current = chunk;
+            mouth.current = loud ? shape((alignment ? alignment.chars[i] : chunk[i]) ?? " ") : "rest";
+            frame = requestAnimationFrame(tick);
+          };
+          stopper.current = () => {
+            cancelAnimationFrame(frame);
+            source.onended = null;
+            source.stop();
+            stopper.current = () => {};
+            resolve();
+          };
+          source.onended = () => {
+            cancelAnimationFrame(frame);
+            stopper.current = () => {};
+            resolve();
+          };
+          source.start();
+          setState("speaking");
+          tick();
+        });
+      }
+      if (mine === turn.current) {
+        mouth.current = "rest";
+        setState("idle");
+      }
     } catch (error) {
       if (mine === turn.current) { setState("idle"); onError(error); }
     }
   }
 
-  // Click once to talk; stops after 1.5 s of silence or on a second click.
+  // Click to talk, click again to send. Also sends after 2 s of silence.
   async function listen(onText: (t: string) => void) {
     if (recorder.current) return recorder.current.stop();
     stop();
     const ctx = audioContext();
+    let stream: MediaStream;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-      const rec = new MediaRecorder(stream);
-      const chunks: Blob[] = [];
-      const analyser = ctx.createAnalyser();
-      ctx.createMediaStreamSource(stream).connect(analyser);
-      const wave = new Uint8Array(analyser.fftSize);
-      const began = Date.now();
-      let heard = 0;
-      const timer = setInterval(() => {
-        analyser.getByteTimeDomainData(wave);
-        const now = Date.now();
-        if (wave.some((v) => Math.abs(v - 128) > 8)) heard = now;
-        if ((heard && now - heard > 1500) || (!heard && now - began > 7000) || now - began > 30000) rec.stop();
-      }, 100);
-      rec.ondataavailable = (e) => chunks.push(e.data);
-      rec.onstop = async () => {
-        clearInterval(timer);
-        stream.getTracks().forEach((t) => t.stop());
-        recorder.current = null;
-        setState("thinking");
-        try {
-          const data = new FormData();
-          data.append("file", new Blob(chunks, { type: rec.mimeType }), "question");
-          const r = await fetch("/api/stt", { method: "POST", body: data });
-          const body = await r.json();
-          if (!r.ok || !body.text) throw new Error(body.detail ?? "Je n’ai rien entendu. Réessayez près du micro.");
-          onText(body.text);
-        } catch (error) { setState("idle"); onError(error); }
-      };
-      recorder.current = rec;
-      rec.start();
-      setState("listening");
-    } catch {
-      onError(new Error("Micro inaccessible. Autorisez-le dans le navigateur."));
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (error) {
+      return onError(new Error(`Micro inaccessible (${(error as Error).name}). Autorisez-le, puis rechargez la page.`));
     }
+    const rec = new MediaRecorder(stream);
+    const chunks: Blob[] = [];
+    const analyser = ctx.createAnalyser();
+    const input = ctx.createMediaStreamSource(stream);
+    input.connect(analyser);
+    const wave = new Uint8Array(analyser.fftSize);
+    const began = Date.now();
+    let heard = 0, floor = 128;
+    const timer = setInterval(() => {
+      analyser.getByteTimeDomainData(wave);
+      const level = wave.reduce((max, v) => Math.max(max, Math.abs(v - 128)), 0);
+      floor = Math.min(floor, level);
+      const now = Date.now();
+      if (level > floor + 3) heard = now;
+      if ((heard && now - heard > 2000 && now - began > 3000) || now - began > 30000) rec.stop();
+    }, 100);
+    rec.ondataavailable = (e) => chunks.push(e.data);
+    rec.onstop = async () => {
+      clearInterval(timer);
+      input.disconnect();
+      stream.getTracks().forEach((t) => t.stop());
+      recorder.current = null;
+      setState("thinking");
+      try {
+        const data = new FormData();
+        data.append("file", new Blob(chunks, { type: rec.mimeType }), "question");
+        const r = await fetch("/api/stt", { method: "POST", body: data });
+        const body = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(body.detail ?? `Transcription en échec (erreur ${r.status}).`);
+        if (!body.text) throw new Error("Aucune parole détectée. Vérifiez le micro choisi dans le navigateur.");
+        setState("idle");
+        onText(body.text);
+      } catch (error) { setState("idle"); onError(error); }
+    };
+    recorder.current = rec;
+    rec.start();
+    setState("listening");
   }
 
   return { speak, listen, cue, mouth, muted, toggleMute: () => { stop(); setMuted(!muted); } };

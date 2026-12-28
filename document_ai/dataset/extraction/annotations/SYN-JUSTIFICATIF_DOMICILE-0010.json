@@ -10,9 +10,9 @@
       "value": "EL AMRANI",
       "rendered_value": "EL AMRANI",
       "bbox": [
-        172,
+        185,
         217,
-        338,
+        355,
         243
       ],
       "page": 1
@@ -21,9 +21,9 @@
       "value": "YOUSSEF",
       "rendered_value": "YOUSSEF",
       "bbox": [
-        216,
+        236,
         283,
-        363,
+        379,
         309
       ],
       "page": 1
@@ -32,10 +32,10 @@
       "value": "27 BOULEVARD CENTRAL, MARRAKECH (FICTIF)",
       "rendered_value": "27 BOULEVARD CENTRAL, MARRAKECH (FICTIF)",
       "bbox": [
-        221,
+        241,
         346,
-        814,
-        373
+        797,
+        371
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "2026-03-07",
       "rendered_value": "07/03/2026",
       "bbox": [
-        329,
+        371,
         411,
-        485,
-        437
+        547,
+        440
       ],
       "page": 1
     },
@@ -54,9 +54,9 @@
       "value": "AGENCE FICTIVE AL BARAKA",
       "rendered_value": "AGENCE FICTIVE AL BARAKA",
       "bbox": [
-        254,
+        283,
         479,
-        684,
+        719,
         505
       ],
       "page": 1

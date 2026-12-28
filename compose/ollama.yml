@@ -4,7 +4,8 @@ services:
     ports:
       - "127.0.0.1:${OLLAMA_HOST_PORT:-11435}:11434"
     environment:
-      OLLAMA_KEEP_ALIVE: "30m"
+      OLLAMA_KEEP_ALIVE: "-1"
+      OLLAMA_CONTEXT_LENGTH: "2048"
     volumes:
       - ollama-data:/root/.ollama
     restart: unless-stopped
@@ -17,7 +18,7 @@ services:
     environment:
       OLLAMA_HOST: ollama:11434
       OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
-    entrypoint: ["/bin/sh", "-c", "until ollama list >/dev/null 2>&1; do sleep 2; done; ollama pull \"$$OLLAMA_MODEL\""]
+    entrypoint: ["/bin/sh", "-c", "until ollama list >/dev/null 2>&1; do sleep 2; done; ollama pull \"$$OLLAMA_MODEL\"; ollama run \"$$OLLAMA_MODEL\" \"ok\" >/dev/null 2>&1 || true"]
     restart: "no"
 
 volumes:

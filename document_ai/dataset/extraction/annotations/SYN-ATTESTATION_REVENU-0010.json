@@ -10,10 +10,10 @@
       "value": "BENJELLOUN",
       "rendered_value": "BENJELLOUN",
       "bbox": [
-        167,
-        225,
-        338,
-        246
+        180,
+        224,
+        374,
+        252
       ],
       "page": 1
     },
@@ -21,10 +21,10 @@
       "value": "SARAH",
       "rendered_value": "SARAH",
       "bbox": [
-        220,
-        289,
-        312,
-        310
+        241,
+        288,
+        344,
+        311
       ],
       "page": 1
     },
@@ -32,10 +32,10 @@
       "value": "35911.00",
       "rendered_value": "35911.00 MAD",
       "bbox": [
-        309,
-        349,
-        479,
-        370
+        348,
+        348,
+        554,
+        371
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "2026-09-21",
       "rendered_value": "21/09/2026",
       "bbox": [
-        327,
+        369,
         412,
-        449,
-        434
+        527,
+        437
       ],
       "page": 1
     },
@@ -54,10 +54,10 @@
       "value": "ETABLISSEMENT PUBLIC DEMO",
       "rendered_value": "ETABLISSEMENT PUBLIC DEMO",
       "bbox": [
-        257,
-        477,
-        655,
-        498
+        285,
+        476,
+        741,
+        499
       ],
       "page": 1
     }

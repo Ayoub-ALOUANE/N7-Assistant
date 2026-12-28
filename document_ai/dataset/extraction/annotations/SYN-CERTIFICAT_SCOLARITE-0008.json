@@ -10,9 +10,9 @@
       "value": "HAKIMI",
       "rendered_value": "HAKIMI",
       "bbox": [
-        162,
+        175,
         225,
-        263,
+        277,
         249
       ],
       "page": 1
@@ -21,9 +21,9 @@
       "value": "MEHDI",
       "rendered_value": "MEHDI",
       "bbox": [
-        212,
+        233,
         293,
-        306,
+        330,
         317
       ],
       "page": 1
@@ -32,9 +32,9 @@
       "value": "UNIVERSITE FICTIVE DE RABAT",
       "rendered_value": "UNIVERSITE FICTIVE DE RABAT",
       "bbox": [
-        300,
+        337,
         357,
-        738,
+        775,
         381
       ],
       "page": 1
@@ -43,9 +43,9 @@
       "value": "2026-2027",
       "rendered_value": "2026-2027",
       "bbox": [
-        365,
+        419,
         421,
-        506,
+        577,
         445
       ],
       "page": 1
@@ -54,10 +54,10 @@
       "value": "2025-07-21",
       "rendered_value": "21/07/2025",
       "bbox": [
-        327,
+        369,
         487,
-        475,
-        511
+        535,
+        514
       ],
       "page": 1
     }

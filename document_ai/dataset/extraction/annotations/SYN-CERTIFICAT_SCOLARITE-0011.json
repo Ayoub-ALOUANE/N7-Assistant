@@ -10,10 +10,10 @@
       "value": "BENJELLOUN",
       "rendered_value": "BENJELLOUN",
       "bbox": [
-        166,
-        226,
-        339,
-        249
+        178,
+        227,
+        345,
+        255
       ],
       "page": 1
     },
@@ -21,10 +21,10 @@
       "value": "SARAH",
       "rendered_value": "SARAH",
       "bbox": [
-        198,
-        298,
-        291,
-        321
+        219,
+        299,
+        314,
+        322
       ],
       "page": 1
     },
@@ -32,10 +32,10 @@
       "value": "ECOLE SUPERIEURE DE GENIE INFORMATIQUE",
       "rendered_value": "ECOLE SUPERIEURE DE GENIE INFORMATIQUE",
       "bbox": [
-        273,
-        367,
-        807,
-        389
+        311,
+        368,
+        817,
+        391
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "2026-2027",
       "rendered_value": "2026-2027",
       "bbox": [
-        341,
-        440,
-        466,
-        463
+        398,
+        441,
+        547,
+        464
       ],
       "page": 1
     },
@@ -54,10 +54,10 @@
       "value": "2026-03-11",
       "rendered_value": "11/03/2026",
       "bbox": [
-        289,
-        512,
-        419,
-        535
+        332,
+        513,
+        490,
+        538
       ],
       "page": 1
     }

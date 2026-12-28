@@ -10,9 +10,9 @@
       "value": "TAZI",
       "rendered_value": "TAZI",
       "bbox": [
-        172,
+        184,
         234,
-        240,
+        258,
         260
       ],
       "page": 1
@@ -21,9 +21,9 @@
       "value": "INES",
       "rendered_value": "INES",
       "bbox": [
-        218,
+        239,
         304,
-        292,
+        312,
         330
       ],
       "page": 1
@@ -32,10 +32,10 @@
       "value": "FACULTE DES SCIENCES DEMO",
       "rendered_value": "FACULTE DES SCIENCES DEMO",
       "bbox": [
-        307,
+        344,
         372,
-        778,
-        398
+        794,
+        397
       ],
       "page": 1
     },
@@ -43,9 +43,9 @@
       "value": "LICENCE EN GENIE INFORMATIQUE",
       "rendered_value": "LICENCE EN GENIE INFORMATIQUE",
       "bbox": [
-        369,
+        425,
         443,
-        807,
+        806,
         466
       ],
       "page": 1
@@ -54,10 +54,10 @@
       "value": "2026-06-18",
       "rendered_value": "18/06/2026",
       "bbox": [
-        331,
+        381,
         516,
-        487,
-        542
+        557,
+        545
       ],
       "page": 1
     },
@@ -65,9 +65,9 @@
       "value": "TRES BIEN",
       "rendered_value": "TRES BIEN",
       "bbox": [
-        218,
+        243,
         586,
-        380,
+        406,
         612
       ],
       "page": 1
@@ -76,9 +76,9 @@
       "value": "DIP-2026-4440",
       "rendered_value": "DIP-2026-4440",
       "bbox": [
-        383,
+        434,
         656,
-        593,
+        662,
         682
       ],
       "page": 1

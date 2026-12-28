@@ -10,10 +10,10 @@
       "value": "BENJELLOUN",
       "rendered_value": "BENJELLOUN",
       "bbox": [
-        166,
-        236,
-        340,
-        259
+        178,
+        238,
+        362,
+        264
       ],
       "page": 1
     },
@@ -21,10 +21,10 @@
       "value": "INES",
       "rendered_value": "INES",
       "bbox": [
-        202,
-        302,
-        274,
-        325
+        223,
+        304,
+        299,
+        330
       ],
       "page": 1
     },
@@ -32,10 +32,10 @@
       "value": "90265.00",
       "rendered_value": "90265.00 MAD",
       "bbox": [
-        302,
-        368,
-        510,
-        392
+        344,
+        370,
+        564,
+        396
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "2025-06-01",
       "rendered_value": "01/06/2025",
       "bbox": [
-        299,
-        432,
-        473,
-        460
+        342,
+        436,
+        526,
+        465
       ],
       "page": 1
     },
@@ -54,10 +54,10 @@
       "value": "AGENCE FICTIVE AL BARAKA",
       "rendered_value": "AGENCE FICTIVE AL BARAKA",
       "bbox": [
-        247,
-        500,
-        659,
-        523
+        276,
+        502,
+        712,
+        528
       ],
       "page": 1
     }

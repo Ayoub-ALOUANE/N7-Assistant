@@ -10,10 +10,10 @@
       "value": "BENJELLOUN",
       "rendered_value": "BENJELLOUN",
       "bbox": [
-        177,
+        189,
         228,
-        359,
-        251
+        400,
+        258
       ],
       "page": 1
     },
@@ -21,10 +21,10 @@
       "value": "AMINE",
       "rendered_value": "AMINE",
       "bbox": [
-        212,
+        232,
         285,
-        307,
-        308
+        342,
+        309
       ],
       "page": 1
     },
@@ -32,10 +32,10 @@
       "value": "37044.00",
       "rendered_value": "37044.00 MAD",
       "bbox": [
-        306,
+        348,
         340,
-        487,
-        363
+        567,
+        364
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "AGENCE FICTIVE AL BARAKA",
       "rendered_value": "AGENCE FICTIVE AL BARAKA",
       "bbox": [
-        249,
+        277,
         395,
-        649,
-        418
+        721,
+        419
       ],
       "page": 1
     }

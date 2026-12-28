@@ -10,9 +10,9 @@
       "value": "IDRISSI",
       "rendered_value": "IDRISSI",
       "bbox": [
-        155,
+        166,
         231,
-        261,
+        271,
         255
       ],
       "page": 1
@@ -21,9 +21,9 @@
       "value": "AMINE",
       "rendered_value": "AMINE",
       "bbox": [
-        191,
+        210,
         300,
-        285,
+        304,
         324
       ],
       "page": 1
@@ -32,9 +32,9 @@
       "value": "ENSET RABAT",
       "rendered_value": "ENSET RABAT",
       "bbox": [
-        255,
+        285,
         367,
-        455,
+        484,
         391
       ],
       "page": 1
@@ -43,10 +43,10 @@
       "value": "LICENCE EN GENIE INFORMATIQUE",
       "rendered_value": "LICENCE EN GENIE INFORMATIQUE",
       "bbox": [
-        320,
+        360,
         436,
-        812,
-        461
+        810,
+        462
       ],
       "page": 1
     },
@@ -54,10 +54,10 @@
       "value": "2026-01-28",
       "rendered_value": "28/01/2026",
       "bbox": [
-        291,
+        328,
         505,
-        439,
-        529
+        494,
+        532
       ],
       "page": 1
     },
@@ -65,9 +65,9 @@
       "value": "PASSABLE",
       "rendered_value": "PASSABLE",
       "bbox": [
-        183,
+        202,
         574,
-        336,
+        350,
         598
       ],
       "page": 1
@@ -76,9 +76,9 @@
       "value": "DIP-2024-0943",
       "rendered_value": "DIP-2024-0943",
       "bbox": [
-        326,
+        366,
         641,
-        523,
+        581,
         665
       ],
       "page": 1

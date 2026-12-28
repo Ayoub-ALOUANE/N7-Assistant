@@ -10,9 +10,9 @@
       "value": "IDRISSI",
       "rendered_value": "IDRISSI",
       "bbox": [
-        143,
+        154,
         218,
-        255,
+        267,
         244
       ],
       "page": 1
@@ -21,9 +21,9 @@
       "value": "AYA",
       "rendered_value": "AYA",
       "bbox": [
-        189,
+        208,
         279,
-        255,
+        272,
         305
       ],
       "page": 1
@@ -32,9 +32,9 @@
       "value": "65664.00",
       "rendered_value": "65664.00 MAD",
       "bbox": [
-        270,
+        301,
         338,
-        476,
+        528,
         364
       ],
       "page": 1
@@ -43,9 +43,9 @@
       "value": "SOCIETE FICTIVE ATLAS SARL",
       "rendered_value": "SOCIETE FICTIVE ATLAS SARL",
       "bbox": [
-        224,
+        247,
         397,
-        671,
+        698,
         423
       ],
       "page": 1

@@ -10,9 +10,9 @@
       "value": "HAKIMI",
       "rendered_value": "HAKIMI",
       "bbox": [
-        168,
+        181,
         238,
-        269,
+        283,
         262
       ],
       "page": 1
@@ -21,9 +21,9 @@
       "value": "YASSINE",
       "rendered_value": "YASSINE",
       "bbox": [
-        207,
+        227,
         309,
-        334,
+        351,
         333
       ],
       "page": 1
@@ -32,9 +32,9 @@
       "value": "71327.00",
       "rendered_value": "71327.00 MAD",
       "bbox": [
-        308,
+        347,
         376,
-        502,
+        560,
         400
       ],
       "page": 1
@@ -43,10 +43,10 @@
       "value": "2025-10-18",
       "rendered_value": "18/10/2025",
       "bbox": [
-        318,
+        360,
         445,
-        466,
-        469
+        526,
+        472
       ],
       "page": 1
     },
@@ -54,9 +54,9 @@
       "value": "SOCIETE FICTIVE ATLAS SARL",
       "rendered_value": "SOCIETE FICTIVE ATLAS SARL",
       "bbox": [
-        256,
+        284,
         514,
-        680,
+        703,
         538
       ],
       "page": 1

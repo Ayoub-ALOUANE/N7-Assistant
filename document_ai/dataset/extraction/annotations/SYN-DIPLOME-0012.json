@@ -10,10 +10,10 @@
       "value": "ALAMI",
       "rendered_value": "ALAMI",
       "bbox": [
-        158,
-        234,
-        261,
-        258
+        169,
+        233,
+        281,
+        259
       ],
       "page": 1
     },
@@ -21,10 +21,10 @@
       "value": "AYA",
       "rendered_value": "AYA",
       "bbox": [
-        190,
-        295,
-        260,
-        319
+        210,
+        294,
+        279,
+        320
       ],
       "page": 1
     },
@@ -32,9 +32,9 @@
       "value": "UNIVERSITE FICTIVE DE RABAT",
       "rendered_value": "UNIVERSITE FICTIVE DE RABAT",
       "bbox": [
-        279,
-        358,
-        741,
+        317,
+        357,
+        817,
         382
       ],
       "page": 1
@@ -43,10 +43,10 @@
       "value": "DIP-2026-1512",
       "rendered_value": "DIP-2026-1512",
       "bbox": [
-        348,
-        421,
-        541,
-        445
+        401,
+        420,
+        633,
+        446
       ],
       "page": 1
     }

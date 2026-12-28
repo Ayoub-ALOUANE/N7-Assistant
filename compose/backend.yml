@@ -19,6 +19,8 @@ services:
       ELEVENLABS_VOICE_ID: ${ELEVENLABS_VOICE_ID:-}
       EDGE_VOICE: ${EDGE_VOICE:-}
       WHISPER_MODEL: ${WHISPER_MODEL:-}
+      DOCUMENT_AI_URL: ${DOCUMENT_AI_URL:-http://document-ai:8001}
+      DOCUMENT_AI_MODE: ${DOCUMENT_AI_MODE:-auto}
       HF_HOME: /cache/huggingface
       WATCHFILES_FORCE_POLLING: "true"  # rechargement fiable sous Windows et macOS
     volumes:

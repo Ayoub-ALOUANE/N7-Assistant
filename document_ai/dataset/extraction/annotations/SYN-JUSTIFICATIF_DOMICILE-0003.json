@@ -10,10 +10,10 @@
       "value": "TAZI",
       "rendered_value": "TAZI",
       "bbox": [
-        163,
-        226,
-        227,
-        248
+        175,
+        229,
+        247,
+        253
       ],
       "page": 1
     },
@@ -21,10 +21,10 @@
       "value": "MOHAMED",
       "rendered_value": "MOHAMED",
       "bbox": [
-        202,
-        288,
-        311,
-        310
+        223,
+        291,
+        346,
+        315
       ],
       "page": 1
     },
@@ -32,10 +32,10 @@
       "value": "12 RUE DES JARDINS, RABAT (FICTIF)",
       "rendered_value": "12 RUE DES JARDINS, RABAT (FICTIF)",
       "bbox": [
-        202,
-        346,
-        716,
-        375
+        222,
+        350,
+        804,
+        379
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "2025-05-25",
       "rendered_value": "25/05/2025",
       "bbox": [
-        291,
-        409,
-        445,
-        435
+        334,
+        413,
+        508,
+        440
       ],
       "page": 1
     },
@@ -54,10 +54,10 @@
       "value": "DIRECTION DEMO DES IMPOTS",
       "rendered_value": "DIRECTION DEMO DES IMPOTS",
       "bbox": [
-        229,
-        472,
-        608,
-        494
+        258,
+        475,
+        687,
+        499
       ],
       "page": 1
     }

@@ -10,9 +10,9 @@
       "value": "ZAHRAOUI",
       "rendered_value": "ZAHRAOUI",
       "bbox": [
-        167,
+        179,
         220,
-        316,
+        331,
         244
       ],
       "page": 1
@@ -21,9 +21,9 @@
       "value": "YOUSSEF",
       "rendered_value": "YOUSSEF",
       "bbox": [
-        196,
+        216,
         280,
-        335,
+        351,
         304
       ],
       "page": 1
@@ -32,9 +32,9 @@
       "value": "12 RUE DES JARDINS, RABAT (FICTIF)",
       "rendered_value": "12 RUE DES JARDINS, RABAT (FICTIF)",
       "bbox": [
-        201,
-        338,
-        721,
+        221,
+        337,
+        746,
         368
       ],
       "page": 1
@@ -43,10 +43,10 @@
       "value": "2026-12-05",
       "rendered_value": "05/12/2026",
       "bbox": [
-        308,
+        351,
         396,
-        456,
-        420
+        517,
+        423
       ],
       "page": 1
     },
@@ -54,9 +54,9 @@
       "value": "ETABLISSEMENT PUBLIC DEMO",
       "rendered_value": "ETABLISSEMENT PUBLIC DEMO",
       "bbox": [
-        237,
+        266,
         452,
-        677,
+        706,
         476
       ],
       "page": 1

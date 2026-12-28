@@ -10,10 +10,10 @@
       "value": "IDRISSI",
       "rendered_value": "IDRISSI",
       "bbox": [
-        166,
+        179,
         212,
-        268,
-        235
+        297,
+        236
       ],
       "page": 1
     },
@@ -21,10 +21,10 @@
       "value": "AMINE",
       "rendered_value": "AMINE",
       "bbox": [
-        207,
+        227,
         283,
-        302,
-        306
+        337,
+        307
       ],
       "page": 1
     },
@@ -32,10 +32,10 @@
       "value": "27 BOULEVARD CENTRAL, MARRAKECH (FICTIF)",
       "rendered_value": "27 BOULEVARD CENTRAL, MARRAKECH (FICTIF)",
       "bbox": [
-        226,
-        353,
-        807,
-        380
+        246,
+        352,
+        802,
+        375
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "2026-10-26",
       "rendered_value": "26/10/2026",
       "bbox": [
-        316,
-        426,
-        448,
-        450
+        358,
+        427,
+        524,
+        454
       ],
       "page": 1
     },
@@ -54,10 +54,10 @@
       "value": "DIRECTION DEMO DES IMPOTS",
       "rendered_value": "DIRECTION DEMO DES IMPOTS",
       "bbox": [
-        255,
+        283,
         498,
-        668,
-        521
+        762,
+        522
       ],
       "page": 1
     }

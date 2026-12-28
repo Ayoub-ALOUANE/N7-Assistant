@@ -10,10 +10,10 @@
       "value": "IDRISSI",
       "rendered_value": "IDRISSI",
       "bbox": [
-        176,
-        220,
-        273,
-        243
+        189,
+        221,
+        289,
+        244
       ],
       "page": 1
     },
@@ -21,10 +21,10 @@
       "value": "MOHAMED",
       "rendered_value": "MOHAMED",
       "bbox": [
-        217,
-        289,
-        357,
-        312
+        238,
+        290,
+        380,
+        313
       ],
       "page": 1
     },
@@ -32,10 +32,10 @@
       "value": "80582.00",
       "rendered_value": "80582.00 MAD",
       "bbox": [
-        317,
         356,
-        491,
-        379
+        357,
+        555,
+        380
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "2025-06-20",
       "rendered_value": "20/06/2025",
       "bbox": [
-        322,
-        425,
-        452,
-        448
+        364,
+        426,
+        522,
+        451
       ],
       "page": 1
     },
@@ -54,10 +54,10 @@
       "value": "ETABLISSEMENT PUBLIC DEMO",
       "rendered_value": "ETABLISSEMENT PUBLIC DEMO",
       "bbox": [
-        255,
-        494,
-        657,
-        517
+        283,
+        495,
+        687,
+        518
       ],
       "page": 1
     }

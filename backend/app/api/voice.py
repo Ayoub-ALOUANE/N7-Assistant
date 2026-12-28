@@ -1,4 +1,4 @@
-import base64, io, os
+import base64, io, logging, os, re, time
 from functools import lru_cache
 
 import httpx
@@ -6,6 +6,8 @@ from fastapi import APIRouter, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/api")
+log = logging.getLogger(__name__)
+timing_log = logging.getLogger("n7.timing")
 
 
 class Speak(BaseModel):
@@ -14,6 +16,10 @@ class Speak(BaseModel):
 
 @router.post("/tts")
 async def tts(body: Speak):
+    t0 = time.perf_counter()
+    clean_text = " ".join(re.sub(r"\[\d+\]", "", body.text).split())
+    if not re.search(r"[^\W_]", clean_text, re.UNICODE):
+        return {"audio": "", "alignment": None}
     key = os.getenv("ELEVENLABS_API_KEY")
     if key:
         voice = os.getenv("ELEVENLABS_VOICE_ID") or "EXAVITQu4vr4xnSDxMaL"
@@ -21,34 +27,81 @@ async def tts(body: Speak):
             r = await client.post(
                 f"https://api.elevenlabs.io/v1/text-to-speech/{voice}/with-timestamps",
                 headers={"xi-api-key": key},
-                json={"text": body.text, "model_id": "eleven_multilingual_v2"})
+                json={"text": clean_text, "model_id": "eleven_multilingual_v2"})
         if r.is_success:
             data = r.json()
             a = data.get("alignment")
+            timing_log.info("tts=elevenlabs %.1fms chars=%d", (time.perf_counter() - t0) * 1000, len(clean_text))
             return {"audio": data["audio_base64"], "alignment": a and {
                 "chars": a["characters"], "starts": a["character_start_times_seconds"]}}
     try:  # free neural voice
         import edge_tts
-        talk = edge_tts.Communicate(body.text, os.getenv("EDGE_VOICE") or "fr-FR-VivienneMultilingualNeural")
+        talk = edge_tts.Communicate(clean_text, os.getenv("EDGE_VOICE") or "fr-FR-VivienneMultilingualNeural")
         audio = b"".join([c["data"] async for c in talk.stream() if c["type"] == "audio"])
     except Exception as error:
+        log.exception("TTS edge-tts failed")
         raise HTTPException(503, f"Voix indisponible : {error}")
+    timing_log.info("tts=edge_tts %.1fms chars=%d", (time.perf_counter() - t0) * 1000, len(clean_text))
     return {"audio": base64.b64encode(audio).decode(), "alignment": None}
 
 
 @lru_cache
 def whisper():
+    import ctranslate2
     from faster_whisper import WhisperModel
-    return WhisperModel(os.getenv("WHISPER_MODEL") or "small", device="cpu", compute_type="int8")
+
+    has_cuda = False
+    try:
+        has_cuda = ctranslate2.get_cuda_device_count() > 0
+    except Exception:
+        has_cuda = False
+
+    device = os.getenv("WHISPER_DEVICE") or ("cuda" if has_cuda else "cpu")
+    compute = os.getenv("WHISPER_COMPUTE_TYPE") or ("float16" if device == "cuda" else "int8")
+    model_id = os.getenv("WHISPER_MODEL") or ("large-v3-turbo" if device == "cuda" else "base")
+    try:
+        timing_log.info("whisper_load model=%s device=%s compute=%s", model_id, device, compute)
+        return WhisperModel(model_id, device=device, compute_type=compute)
+    except Exception as error:
+        if device != "cpu":
+            timing_log.warning("Whisper GPU indisponible (%s) : repli sur CPU (base/int8).", error)
+            return WhisperModel(os.getenv("WHISPER_CPU_MODEL") or "base", device="cpu", compute_type="int8")
+        raise
+
+
+def _decode_audio(raw: bytes, rate: int = 16000):
+    import av
+    import numpy as np
+
+    # PyAV >= 14 removed the `metadata_errors` kwarg that faster-whisper passes to `av.open`.
+    resampler = av.audio.resampler.AudioResampler(format="s16", layout="mono", rate=rate)
+    chunks = []
+    with av.open(io.BytesIO(raw), mode="r") as container:
+        for frame in container.decode(audio=0):
+            for resampled in resampler.resample(frame):
+                chunks.append(resampled.to_ndarray().reshape(-1))
+        for resampled in resampler.resample(None):
+            chunks.append(resampled.to_ndarray().reshape(-1))
+    if not chunks:
+        return np.zeros(0, dtype=np.float32)
+    return np.concatenate(chunks).astype(np.float32) / 32768.0
 
 
 @router.post("/stt")
 def stt(file: UploadFile):
+    t0 = time.perf_counter()
     audio = file.file.read(10_000_001)
     if len(audio) > 10_000_000:
         raise HTTPException(413, "Enregistrement trop long")
+    if not audio:
+        return {"text": ""}
     try:
-        parts, _ = whisper().transcribe(io.BytesIO(audio), language="fr", vad_filter=True)
-        return {"text": " ".join(p.text.strip() for p in parts)}
+        samples = _decode_audio(audio)
+        if not samples.size:
+            return {"text": ""}
+        parts, _ = whisper().transcribe(samples, language="fr", vad_filter=True, beam_size=1)
+        text = " ".join(p.text.strip() for p in parts)
+        timing_log.info("stt=%.1fms audio_s=%.2f", (time.perf_counter() - t0) * 1000, len(samples) / 16000)
+        return {"text": text}
     except Exception as error:
         raise HTTPException(503, f"Transcription impossible : {error}")

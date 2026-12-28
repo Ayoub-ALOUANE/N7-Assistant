@@ -13,7 +13,7 @@ from pypdf import PdfReader
 
 MAX_PAGES = 3
 MAX_PIXELS = 25_000_000
-MAX_SIDE = 2000
+MAX_SIDE = 1280
 _ocr_lock = Lock()
 
 

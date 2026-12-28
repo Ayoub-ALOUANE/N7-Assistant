@@ -10,10 +10,10 @@
       "value": "CHRAIBI",
       "rendered_value": "CHRAIBI",
       "bbox": [
-        151,
-        216,
-        279,
-        240
+        162,
+        215,
+        306,
+        241
       ],
       "page": 1
     },
@@ -21,10 +21,10 @@
       "value": "AMINE",
       "rendered_value": "AMINE",
       "bbox": [
-        188,
-        273,
-        291,
-        297
+        205,
+        272,
+        323,
+        298
       ],
       "page": 1
     },
@@ -32,10 +32,10 @@
       "value": "FACULTE DES SCIENCES DEMO",
       "rendered_value": "FACULTE DES SCIENCES DEMO",
       "bbox": [
-        250,
-        334,
-        701,
-        358
+        280,
+        333,
+        806,
+        359
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "2025-2026",
       "rendered_value": "2025-2026",
       "bbox": [
-        319,
-        395,
-        453,
-        419
+        364,
+        394,
+        530,
+        420
       ],
       "page": 1
     }

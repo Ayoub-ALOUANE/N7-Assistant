@@ -10,9 +10,9 @@
       "value": "BERRADA",
       "rendered_value": "BERRADA",
       "bbox": [
-        156,
+        167,
         224,
-        307,
+        318,
         250
       ],
       "page": 1
@@ -21,9 +21,9 @@
       "value": "SALMA",
       "rendered_value": "SALMA",
       "bbox": [
-        181,
+        199,
         291,
-        288,
+        307,
         317
       ],
       "page": 1
@@ -32,9 +32,9 @@
       "value": "53189.00",
       "rendered_value": "53189.00 MAD",
       "bbox": [
-        265,
+        296,
         354,
-        471,
+        523,
         380
       ],
       "page": 1
@@ -43,10 +43,10 @@
       "value": "2025-08-26",
       "rendered_value": "26/08/2025",
       "bbox": [
-        278,
+        311,
         417,
-        434,
-        443
+        487,
+        446
       ],
       "page": 1
     }

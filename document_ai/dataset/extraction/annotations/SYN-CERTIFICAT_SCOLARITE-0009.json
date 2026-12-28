@@ -10,10 +10,10 @@
       "value": "HAKIMI",
       "rendered_value": "HAKIMI",
       "bbox": [
-        160,
-        218,
-        253,
-        241
+        172,
+        219,
+        269,
+        242
       ],
       "page": 1
     },
@@ -21,10 +21,10 @@
       "value": "LINA",
       "rendered_value": "LINA",
       "bbox": [
-        194,
-        289,
-        256,
-        312
+        215,
+        290,
+        278,
+        313
       ],
       "page": 1
     },
@@ -32,10 +32,10 @@
       "value": "ECOLE SUPERIEURE DE GENIE INFORMATIQUE",
       "rendered_value": "ECOLE SUPERIEURE DE GENIE INFORMATIQUE",
       "bbox": [
-        271,
-        357,
-        805,
-        379
+        309,
+        358,
+        815,
+        381
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "2026-08-09",
       "rendered_value": "09/08/2026",
       "bbox": [
-        292,
-        429,
-        422,
-        452
+        335,
+        430,
+        493,
+        455
       ],
       "page": 1
     }

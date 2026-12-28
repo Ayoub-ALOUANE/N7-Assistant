@@ -23,7 +23,7 @@ KIND_PATTERNS: dict[str, str] = {
     "text": r"\S.{1,}",
     "name": r"[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ' -]{1,}",
     "date": r"(?:\d{1,2}\s*[/.\-]\s*\d{1,2}\s*[/.\-]\s*\d{4}|\d{4}-\d{2}-\d{2})",
-    "cin": r"[A-Za-z]{1,3}\s?\d{5,8}",
+    "cin": r"[A-Za-z]{1,2}\s?-?\s?\d{5,8}",
     "diploma_number": r"[A-Za-z]{2,5}[-\s]?\d{4}[-\s]?\d{3,6}",
     "academic_year": r"\d{4}\s*[-/]\s*\d{4}",
     "average": r"\d{1,2}(?:[.,]\d{1,2})?\s*(?:/\s*20)?",

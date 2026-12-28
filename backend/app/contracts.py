@@ -23,6 +23,7 @@ class ExtractedField(BaseModel):
     page: int = 1
     # [left, top, right, bottom] as fractions of the page, when read by OCR
     box: list[float] | None = None
+    needs_verification: bool = False
 
 
 class ExtractionResult(BaseModel):
@@ -34,6 +35,7 @@ class ExtractionResult(BaseModel):
     confidence: float = Field(ge=0, le=1)
     fields: dict[str, ExtractedField] = {}
     warnings: list[str] = []
+    ocr_text: str = ""
 
 
 class Severity(str, Enum):
@@ -105,3 +107,12 @@ class CreateApplication(BaseModel):
 
 class Approval(BaseModel):
     reviewer: str = Field(min_length=2, max_length=80)
+
+
+class UpdateDocumentFields(BaseModel):
+    fields: dict[str, str]
+
+
+class DocumentFieldsUpdateResponse(BaseModel):
+    document: ExtractionResult
+    report: ValidationReport

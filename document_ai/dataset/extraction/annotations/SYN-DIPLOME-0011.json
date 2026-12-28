@@ -10,10 +10,10 @@
       "value": "HAKIMI",
       "rendered_value": "HAKIMI",
       "bbox": [
-        168,
-        230,
-        285,
-        254
+        179,
+        229,
+        308,
+        255
       ],
       "page": 1
     },
@@ -21,10 +21,10 @@
       "value": "MEHDI",
       "rendered_value": "MEHDI",
       "bbox": [
-        203,
-        293,
-        306,
-        317
+        221,
+        292,
+        340,
+        318
       ],
       "page": 1
     },
@@ -32,10 +32,10 @@
       "value": "INSTITUT SUPERIEUR FICTIF DE CASABLANCA",
       "rendered_value": "INSTITUT SUPERIEUR FICTIF DE CASABLANCA",
       "bbox": [
-        276,
-        353,
-        809,
-        373
+        306,
+        351,
+        799,
+        369
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "MASTER EN BIG DATA ET CLOUD COMPUTING",
       "rendered_value": "MASTER EN BIG DATA ET CLOUD COMPUTING",
       "bbox": [
-        333,
-        415,
-        798,
-        433
+        373,
+        414,
+        799,
+        430
       ],
       "page": 1
     },
@@ -54,10 +54,10 @@
       "value": "2024-04-12",
       "rendered_value": "12/04/2024",
       "bbox": [
-        305,
+        342,
         477,
-        445,
-        502
+        518,
+        506
       ],
       "page": 1
     },
@@ -65,10 +65,10 @@
       "value": "PASSABLE",
       "rendered_value": "PASSABLE",
       "bbox": [
-        210,
-        543,
-        365,
-        567
+        229,
+        542,
+        403,
+        568
       ],
       "page": 1
     },
@@ -76,10 +76,10 @@
       "value": "DIP-2024-3857",
       "rendered_value": "DIP-2024-3857",
       "bbox": [
-        337,
-        604,
-        530,
-        628
+        377,
+        603,
+        609,
+        629
       ],
       "page": 1
     }

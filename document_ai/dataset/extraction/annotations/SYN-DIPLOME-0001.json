@@ -10,9 +10,9 @@
       "value": "BENANI",
       "rendered_value": "BENANI",
       "bbox": [
-        153,
+        165,
         217,
-        262,
+        275,
         241
       ],
       "page": 1
@@ -21,9 +21,9 @@
       "value": "AYA",
       "rendered_value": "AYA",
       "bbox": [
-        190,
+        212,
         278,
-        252,
+        271,
         302
       ],
       "page": 1
@@ -32,10 +32,10 @@
       "value": "ECOLE SUPERIEURE DE GENIE INFORMATIQUE",
       "rendered_value": "ECOLE SUPERIEURE DE GENIE INFORMATIQUE",
       "bbox": [
-        276,
-        337,
-        810,
-        359
+        314,
+        338,
+        820,
+        361
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "DIPLOME D'INGENIEUR EN INFORMATIQUE",
       "rendered_value": "DIPLOME D'INGENIEUR EN INFORMATIQUE",
       "bbox": [
-        321,
-        396,
-        803,
-        418
+        377,
+        397,
+        826,
+        419
       ],
       "page": 1
     },
@@ -54,10 +54,10 @@
       "value": "2024-06-30",
       "rendered_value": "30/06/2024",
       "bbox": [
-        306,
+        355,
         457,
-        454,
-        481
+        521,
+        484
       ],
       "page": 1
     },
@@ -65,9 +65,9 @@
       "value": "DIP-2024-6197",
       "rendered_value": "DIP-2024-6197",
       "bbox": [
-        349,
+        402,
         518,
-        546,
+        617,
         542
       ],
       "page": 1

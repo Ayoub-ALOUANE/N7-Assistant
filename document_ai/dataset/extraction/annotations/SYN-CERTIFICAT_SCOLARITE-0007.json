@@ -10,10 +10,10 @@
       "value": "EL FASSI",
       "rendered_value": "EL FASSI",
       "bbox": [
-        165,
-        238,
-        296,
-        262
+        177,
+        237,
+        330,
+        263
       ],
       "page": 1
     },
@@ -21,10 +21,10 @@
       "value": "AYA",
       "rendered_value": "AYA",
       "bbox": [
-        209,
-        308,
-        279,
-        332
+        229,
+        307,
+        298,
+        333
       ],
       "page": 1
     },
@@ -32,10 +32,10 @@
       "value": "INSTITUT SUPERIEUR FICTIF DE CASABLANCA",
       "rendered_value": "INSTITUT SUPERIEUR FICTIF DE CASABLANCA",
       "bbox": [
-        281,
-        379,
-        814,
-        399
+        319,
+        377,
+        812,
+        395
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "2025-2026",
       "rendered_value": "2025-2026",
       "bbox": [
-        354,
-        454,
-        488,
-        478
+        411,
+        453,
+        577,
+        479
       ],
       "page": 1
     }

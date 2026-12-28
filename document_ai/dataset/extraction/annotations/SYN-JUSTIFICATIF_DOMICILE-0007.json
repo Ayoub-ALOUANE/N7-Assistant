@@ -10,10 +10,10 @@
       "value": "IDRISSI",
       "rendered_value": "IDRISSI",
       "bbox": [
-        155,
-        211,
-        265,
-        235
+        166,
+        210,
+        295,
+        236
       ],
       "page": 1
     },
@@ -21,10 +21,10 @@
       "value": "FATIMA",
       "rendered_value": "FATIMA",
       "bbox": [
-        192,
-        283,
-        312,
-        307
+        210,
+        282,
+        342,
+        308
       ],
       "page": 1
     },
@@ -32,10 +32,10 @@
       "value": "8 IMPASSE DES ECOLES, FES (FICTIF)",
       "rendered_value": "8 IMPASSE DES ECOLES, FES (FICTIF)",
       "bbox": [
-        188,
-        353,
-        717,
-        383
+        206,
+        351,
+        802,
+        382
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "2026-08-01",
       "rendered_value": "01/08/2026",
       "bbox": [
-        285,
+        318,
         422,
-        425,
-        447
+        494,
+        451
       ],
       "page": 1
     },
@@ -54,10 +54,10 @@
       "value": "AGENCE FICTIVE AL BARAKA",
       "rendered_value": "AGENCE FICTIVE AL BARAKA",
       "bbox": [
-        229,
-        491,
-        662,
-        515
+        251,
+        490,
+        732,
+        516
       ],
       "page": 1
     }

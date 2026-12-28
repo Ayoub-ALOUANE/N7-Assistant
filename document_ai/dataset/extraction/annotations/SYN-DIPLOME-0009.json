@@ -10,9 +10,9 @@
       "value": "ALAMI",
       "rendered_value": "ALAMI",
       "bbox": [
-        166,
+        180,
         239,
-        256,
+        270,
         263
       ],
       "page": 1
@@ -21,9 +21,9 @@
       "value": "SARAH",
       "rendered_value": "SARAH",
       "bbox": [
-        215,
+        236,
         309,
-        316,
+        336,
         333
       ],
       "page": 1
@@ -32,9 +32,9 @@
       "value": "UNIVERSITE FICTIVE DE RABAT",
       "rendered_value": "UNIVERSITE FICTIVE DE RABAT",
       "bbox": [
-        290,
+        327,
         379,
-        728,
+        765,
         403
       ],
       "page": 1
@@ -43,10 +43,10 @@
       "value": "LICENCE EN SCIENCES DES DONNEES",
       "rendered_value": "LICENCE EN SCIENCES DES DONNEES",
       "bbox": [
-        362,
+        418,
         449,
-        800,
-        470
+        802,
+        468
       ],
       "page": 1
     },
@@ -54,10 +54,10 @@
       "value": "2024-08-29",
       "rendered_value": "29/08/2024",
       "bbox": [
-        326,
+        376,
         523,
-        474,
-        547
+        542,
+        550
       ],
       "page": 1
     },
@@ -65,9 +65,9 @@
       "value": "TRES BIEN",
       "rendered_value": "TRES BIEN",
       "bbox": [
-        207,
+        232,
         595,
-        360,
+        384,
         619
       ],
       "page": 1
@@ -76,9 +76,9 @@
       "value": "DIP-2025-8671",
       "rendered_value": "DIP-2025-8671",
       "bbox": [
-        362,
+        413,
         669,
-        559,
+        628,
         693
       ],
       "page": 1

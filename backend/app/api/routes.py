@@ -1,8 +1,9 @@
 from datetime import date
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException, Response, UploadFile
+from fastapi import APIRouter, Depends, Form, HTTPException, Response, UploadFile
 from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import StreamingResponse
 
 from app.config import ALLOWED_EXTENSIONS, MAX_UPLOAD_BYTES
 from app.contracts import (
@@ -11,8 +12,12 @@ from app.contracts import (
     ChatRequest,
     ChatResponse,
     CreateApplication,
+    DocumentFieldsUpdateResponse,
+    DocumentType,
+    ExtractedField,
     ExtractionResult,
     Status,
+    UpdateDocumentFields,
     ValidationReport,
 )
 from app.modules.document_ai.service import analyze_document
@@ -64,8 +69,18 @@ def create_application(body: CreateApplication) -> Application:
 
 
 @router.post("/applications/{application_id}/documents", status_code=201)
-async def upload(application_id: str, file: UploadFile) -> ExtractionResult:
+async def upload(
+    application_id: str,
+    file: UploadFile,
+    document_type: str | None = Form(default=None),
+) -> ExtractionResult:
     _application(application_id)
+    forced_type: DocumentType | None = None
+    if document_type:
+        try:
+            forced_type = DocumentType(document_type)
+        except ValueError:
+            raise HTTPException(400, "Type de document inconnu") from None
     filename = Path(file.filename or "document").name
     if Path(filename).suffix.lower() not in ALLOWED_EXTENSIONS:
         raise HTTPException(415, "Format non accepté")
@@ -73,7 +88,7 @@ async def upload(application_id: str, file: UploadFile) -> ExtractionResult:
     if len(content) > MAX_UPLOAD_BYTES:
         raise HTTPException(413, "Fichier trop volumineux")
     # OCR is slow and CPU bound. The raw file is never stored.
-    result = await run_in_threadpool(analyze_document, filename, content)
+    result = await run_in_threadpool(analyze_document, filename, content, forced_type)
     with store.lock:  # reload: another upload may have finished meanwhile
         application = _application(application_id)
         _attach(application, result)
@@ -94,6 +109,36 @@ def _attach(application: Application, result: ExtractionResult) -> None:
 @router.get("/applications/{application_id}/report")
 def report(application_id: str, today: date = Depends(get_today)) -> ValidationReport:
     return _report(_application(application_id), today)
+
+
+@router.patch("/applications/{application_id}/documents/{document_id}/fields")
+def update_document_fields(
+    application_id: str,
+    document_id: str,
+    body: UpdateDocumentFields,
+    today: date = Depends(get_today),
+) -> DocumentFieldsUpdateResponse:
+    with store.lock:
+        application = _application(application_id)
+        document = next((d for d in application.documents if d.document_id == document_id), None)
+        if document is None:
+            raise HTTPException(404, "Document introuvable")
+        for name, raw_value in body.fields.items():
+            value = raw_value.strip()
+            if not value:
+                document.fields.pop(name, None)
+                continue
+            existing = document.fields.get(name)
+            document.fields[name] = ExtractedField(
+                value=value,
+                confidence=1.0,
+                page=existing.page if existing else 1,
+                box=existing.box if existing else None,
+                needs_verification=False,
+            )
+        application.approved_by = None
+        store.save(application)
+        return DocumentFieldsUpdateResponse(document=document, report=_report(application, today))
 
 
 @router.post("/applications/{application_id}/approve")
@@ -140,3 +185,18 @@ def chat(body: ChatRequest, today: date = Depends(get_today)) -> ChatResponse:
             raise HTTPException(400, "Le dossier ne correspond pas à la procédure")
         current = _report(application, today)
     return assistant.answer(body.procedure_id, body.question, current)
+
+
+@router.post("/chat/stream")
+def chat_stream(body: ChatRequest, today: date = Depends(get_today)):
+    _procedure(body.procedure_id)
+    current = None
+    if body.application_id:
+        application = _application(body.application_id)
+        if application.procedure_id != body.procedure_id:
+            raise HTTPException(400, "Le dossier ne correspond pas à la procédure")
+        current = _report(application, today)
+    return StreamingResponse(
+        assistant.stream_answer(body.procedure_id, body.question, current),
+        media_type="application/x-ndjson",
+    )

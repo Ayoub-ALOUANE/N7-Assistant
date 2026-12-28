@@ -10,9 +10,9 @@
       "value": "EL AMRANI",
       "rendered_value": "EL AMRANI",
       "bbox": [
-        158,
+        170,
         213,
-        324,
+        340,
         239
       ],
       "page": 1
@@ -21,9 +21,9 @@
       "value": "MOHAMED",
       "rendered_value": "MOHAMED",
       "bbox": [
-        194,
+        215,
         286,
-        355,
+        381,
         312
       ],
       "page": 1
@@ -32,9 +32,9 @@
       "value": "UNIVERSITE FICTIVE DE RABAT",
       "rendered_value": "UNIVERSITE FICTIVE DE RABAT",
       "bbox": [
-        282,
+        320,
         357,
-        746,
+        792,
         383
       ],
       "page": 1
@@ -43,10 +43,10 @@
       "value": "13.40",
       "rendered_value": "13.40 / 20",
       "bbox": [
-        218,
+        244,
         428,
-        356,
-        454
+        402,
+        457
       ],
       "page": 1
     },
@@ -54,10 +54,10 @@
       "value": "2025-03-21",
       "rendered_value": "21/03/2025",
       "bbox": [
-        305,
+        348,
         501,
-        461,
-        527
+        524,
+        530
       ],
       "page": 1
     }

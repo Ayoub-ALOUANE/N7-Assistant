@@ -10,10 +10,10 @@
       "value": "BENANI",
       "rendered_value": "BENANI",
       "bbox": [
-        145,
-        206,
-        239,
-        228
+        156,
+        209,
+        262,
+        233
       ],
       "page": 1
     },
@@ -21,10 +21,10 @@
       "value": "MOHAMED",
       "rendered_value": "MOHAMED",
       "bbox": [
-        192,
-        263,
-        301,
-        285
+        210,
+        266,
+        333,
+        290
       ],
       "page": 1
     },
@@ -32,10 +32,10 @@
       "value": "FACULTE DES SCIENCES DEMO",
       "rendered_value": "FACULTE DES SCIENCES DEMO",
       "bbox": [
-        262,
-        324,
-        641,
-        346
+        292,
+        327,
+        721,
+        351
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "2025-2026",
       "rendered_value": "2025-2026",
       "bbox": [
-        321,
-        381,
-        460,
-        404
+        366,
+        384,
+        523,
+        408
       ],
       "page": 1
     },
@@ -54,10 +54,10 @@
       "value": "17.89",
       "rendered_value": "17.89 / 20",
       "bbox": [
-        206,
-        441,
-        360,
-        467
+        227,
+        445,
+        401,
+        472
       ],
       "page": 1
     },
@@ -65,10 +65,10 @@
       "value": "2026-08-12",
       "rendered_value": "12/08/2026",
       "bbox": [
-        287,
-        502,
-        441,
-        528
+        320,
+        506,
+        494,
+        533
       ],
       "page": 1
     }

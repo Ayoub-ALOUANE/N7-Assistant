@@ -10,10 +10,10 @@
       "value": "EL FASSI",
       "rendered_value": "EL FASSI",
       "bbox": [
-        157,
+        169,
         225,
-        279,
-        248
+        309,
+        249
       ],
       "page": 1
     },
@@ -21,10 +21,10 @@
       "value": "INES",
       "rendered_value": "INES",
       "bbox": [
-        191,
+        212,
         282,
-        257,
-        305
+        291,
+        306
       ],
       "page": 1
     },
@@ -32,10 +32,10 @@
       "value": "ENSET RABAT",
       "rendered_value": "ENSET RABAT",
       "bbox": [
-        284,
+        322,
         341,
-        477,
-        364
+        539,
+        365
       ],
       "page": 1
     },
@@ -43,10 +43,10 @@
       "value": "LICENCE EN SCIENCES DES DONNEES",
       "rendered_value": "LICENCE EN SCIENCES DES DONNEES",
       "bbox": [
-        332,
-        397,
-        802,
-        418
+        388,
+        394,
+        819,
+        413
       ],
       "page": 1
     },
@@ -54,10 +54,10 @@
       "value": "2024-07-06",
       "rendered_value": "06/07/2024",
       "bbox": [
-        314,
-        452,
-        446,
-        476
+        363,
+        453,
+        529,
+        480
       ],
       "page": 1
     },
@@ -65,10 +65,10 @@
       "value": "TRES BIEN",
       "rendered_value": "TRES BIEN",
       "bbox": [
-        209,
+        233,
         510,
-        354,
-        533
+        402,
+        534
       ],
       "page": 1
     },
@@ -76,10 +76,10 @@
       "value": "DIP-2025-2640",
       "rendered_value": "DIP-2025-2640",
       "bbox": [
-        340,
+        393,
         569,
-        519,
-        592
+        611,
+        593
       ],
       "page": 1
     }

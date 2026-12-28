@@ -10,9 +10,9 @@
       "value": "BENANI",
       "rendered_value": "BENANI",
       "bbox": [
-        152,
+        164,
         217,
-        261,
+        274,
         241
       ],
       "page": 1
@@ -21,9 +21,9 @@
       "value": "MOHAMED",
       "rendered_value": "MOHAMED",
       "bbox": [
-        193,
+        214,
         282,
-        343,
+        368,
         306
       ],
       "page": 1
@@ -32,10 +32,10 @@
       "value": "8 IMPASSE DES ECOLES, FES (FICTIF)",
       "rendered_value": "8 IMPASSE DES ECOLES, FES (FICTIF)",
       "bbox": [
-        203,
-        343,
-        730,
-        373
+        223,
+        342,
+        750,
+        371
       ],
       "page": 1
     },
@@ -43,9 +43,9 @@
       "value": "ETABLISSEMENT PUBLIC DEMO",
       "rendered_value": "ETABLISSEMENT PUBLIC DEMO",
       "bbox": [
-        229,
+        258,
         404,
-        669,
+        698,
         428
       ],
       "page": 1

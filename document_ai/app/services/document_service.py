@@ -7,7 +7,11 @@ this module. No raw document or extracted field is logged.
 from __future__ import annotations
 
 import importlib.util
+import json
+import os
 import secrets
+import unicodedata
+import urllib.request
 from pathlib import Path
 from typing import Any, Callable
 
@@ -223,6 +227,66 @@ class DocumentService:
     # Result conversion
     # ------------------------------------------------------------------
 
+    def _llm_fill_missing(self, document_type: str, ocr_text: str, results: dict[str, FieldResult]) -> None:
+        if os.getenv("DOCUMENT_AI_LLM_FALLBACK", "1") == "0" or not ocr_text.strip():
+            return
+        missing = [
+            name for name, item in results.items()
+            if item.status == FieldStatus.MISSING and name in ("nom", "prenom", "date_naissance", "numero_cin", "etablissement", "revenu_annuel", "date_emission", "moyenne")
+        ]
+        if not missing:
+            return
+        url = os.getenv("OLLAMA_URL", "http://ollama:11434").rstrip("/")
+        model = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
+        prompt = (
+            f"Extrait uniquement ces champs manquants depuis le texte OCR d'un document {document_type}: "
+            f"{', '.join(missing)}.\n"
+            "Réponds UNIQUEMENT en JSON valide avec ces clés et la valeur exacte copiée du texte (ou null si absente).\n"
+            "N'invente rien.\n\n"
+            f"TEXTE OCR:\n{ocr_text[:2000]}"
+        )
+        payload = json.dumps({
+            "model": model,
+            "prompt": prompt,
+            "format": "json",
+            "stream": False,
+            "options": {"temperature": 0, "num_predict": 140, "num_ctx": 2048},
+        }).encode("utf-8")
+        try:
+            req = urllib.request.Request(
+                f"{url}/api/generate",
+                data=payload,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=float(os.getenv("LLM_EXTRACT_TIMEOUT", "10"))) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+            parsed = json.loads(body.get("response") or "{}")
+        except Exception:
+            return
+        if not isinstance(parsed, dict):
+            return
+
+        def _norm(s: str) -> str:
+            return "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c)).lower()
+
+        norm_ocr = _norm(ocr_text)
+        for name in missing:
+            val = parsed.get(name)
+            if not isinstance(val, str):
+                continue
+            cleaned = " ".join(val.split()).strip()
+            if not cleaned or len(cleaned) > 120 or _norm(cleaned) not in norm_ocr:
+                continue
+            results[name] = FieldResult(
+                value=cleaned,
+                confidence=0.55,
+                status=FieldStatus.FOUND,
+                page=1,
+                bbox=None,
+                requires_human_confirmation=True,
+            )
+
     def _field_results(self, extraction: Any) -> dict[str, FieldResult]:
         results: dict[str, FieldResult] = {}
         for name, extracted in extraction.fields.items():
@@ -319,20 +383,45 @@ class DocumentService:
             classified_type,
             confidence_threshold=self.settings.field_confidence_threshold,
         )
+        field_results = self._field_results(extraction)
+        self._llm_fill_missing(classified_type, ocr_result.text, field_results)
         return ExtractResponse(
             document_id=document_id,
             document_type=DocumentType(classified_type),
-            fields=self._field_results(extraction),
+            ocr_text=ocr_result.text,
+            fields=field_results,
             processing_status=ProcessingStatus(extraction.processing_status),
             warnings=list(extraction.warnings),
             requires_human_confirmation=extraction.requires_human_confirmation,
         )
 
+    def _classify_from_ocr_text(self, text: str) -> tuple[str, float] | None:
+        import unicodedata
+
+        norm = "".join(
+            c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c)
+        ).lower()
+        rules = (
+            ("CIN", ("carte nationale d'identite", "carte nationale didentite", "carte nationale", "royaume du maroc")),
+            ("CERTIFICAT_SCOLARITE", ("certificat de scolarite", "attestation de scolarite", "attestation d'inscription")),
+            ("ATTESTATION_REVENU", ("attestation de revenu", "attestation de salaire")),
+            ("RELEVE_NOTES", ("releve de notes", "bulletin de notes")),
+            ("DIPLOME", ("diplome", "attestation de reussite")),
+        )
+        for doc_type, phrases in rules:
+            if any(p in norm for p in phrases):
+                return doc_type, 0.95
+        return None
+
     def analyze(self, data: bytes, filename: str | None = None) -> AnalyzeResponse:
         document_id = generate_document_id()
         loaded = self._load_document(data, filename)
-        document_type, confidence = self._classify_loaded(loaded)
         ocr_result = self._run_ocr(loaded)
+        matched = self._classify_from_ocr_text(ocr_result.text)
+        if matched is not None:
+            document_type, confidence = matched
+        else:
+            document_type, confidence = self._classify_loaded(loaded)
 
         if document_type == UNKNOWN:
             warnings = list(ocr_result.warnings)
@@ -353,12 +442,14 @@ class DocumentService:
             document_type,
             confidence_threshold=self.settings.field_confidence_threshold,
         )
+        field_results = self._field_results(extraction)
+        self._llm_fill_missing(document_type, ocr_result.text, field_results)
         return AnalyzeResponse(
             document_id=document_id,
             document_type=DocumentType(document_type),
             classification_confidence=confidence,
             ocr_text=ocr_result.text,
-            fields=self._field_results(extraction),
+            fields=field_results,
             processing_status=ProcessingStatus(extraction.processing_status),
             warnings=list(extraction.warnings),
             requires_human_confirmation=extraction.requires_human_confirmation,
