@@ -127,6 +127,12 @@ export default function ValidatorWorkspace({ procedures }: { procedures: Procedu
 
   const title = (id: string) => procedures.find((item) => item.id === id)?.title ?? id;
   const visible = filter === "ALL" ? applications : applications.filter((a) => a.status === filter);
+  const groupedByUser = visible.reduce<Record<string, Application[]>>((acc, item) => {
+    const owner = item.owner || "Dossiers hérités";
+    (acc[owner] ??= []).push(item);
+    return acc;
+  }, {});
+  const userEntries = Object.entries(groupedByUser).sort(([a], [b]) => a.localeCompare(b));
 
   return (
     <section className="space-y-5">
@@ -178,33 +184,43 @@ export default function ValidatorWorkspace({ procedures }: { procedures: Procedu
           {!loadingList && visible.length === 0 && (
             <p className="rounded-xl bg-slate-50 p-3 text-sm text-slate-500">Aucun dossier dans cette file.</p>
           )}
-          <div className="max-h-[60vh] space-y-2 overflow-y-auto pr-1">
-            {visible.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                disabled={busy || deleting}
-                onClick={() => {
-                  setError("");
-                  setSelectedId(item.id);
-                }}
-                aria-pressed={selectedId === item.id}
-                className={`block w-full rounded-2xl border p-3 text-left transition ${
-                  selectedId === item.id
-                    ? "border-teal-700 bg-teal-50/70"
-                    : "border-slate-200 bg-white hover:border-slate-300"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <span className="font-bold text-slate-900">{title(item.procedure_id)}</span>
-                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${BADGE_STYLE[item.status]}`}>
-                    {statusLabels[item.status]}
+          <div className="max-h-[60vh] space-y-4 overflow-y-auto pr-1">
+            {userEntries.map(([owner, items]) => (
+              <div key={owner} className="space-y-1.5">
+                <div className="flex items-center justify-between px-1 text-xs font-bold text-slate-600">
+                  <span>Étudiant : {owner}</span>
+                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px]">
+                    {items.length}/{procedures.length || items.length}
                   </span>
                 </div>
-                <span className="mt-1 block text-xs text-slate-500">
-                  Dossier {item.id.slice(0, 8)} · {item.created_at ? new Date(item.created_at).toLocaleString("fr-FR") : "Date inconnue"}
-                </span>
-              </button>
+                {items.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    disabled={busy || deleting}
+                    onClick={() => {
+                      setError("");
+                      setSelectedId(item.id);
+                    }}
+                    aria-pressed={selectedId === item.id}
+                    className={`block w-full rounded-2xl border p-3 text-left transition ${
+                      selectedId === item.id
+                        ? "border-teal-700 bg-teal-50/70"
+                        : "border-slate-200 bg-white hover:border-slate-300"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-bold text-slate-900">{title(item.procedure_id)}</span>
+                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${BADGE_STYLE[item.status]}`}>
+                        {statusLabels[item.status]}
+                      </span>
+                    </div>
+                    <span className="mt-1 block text-xs text-slate-500">
+                      Dossier {item.id.slice(0, 8)} · {item.created_at ? new Date(item.created_at).toLocaleString("fr-FR") : "Date inconnue"}
+                    </span>
+                  </button>
+                ))}
+              </div>
             ))}
           </div>
         </aside>

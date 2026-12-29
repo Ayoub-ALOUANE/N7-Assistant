@@ -19,11 +19,14 @@ const DEMO_ACCOUNTS = [
 
 interface Props {
   onLogin: (username: string, password: string) => Promise<void>;
+  onRegister: (username: string, displayName: string, password: string) => Promise<void>;
   notice?: string;
 }
 
-export default function LoginPage({ onLogin, notice }: Props) {
+export default function LoginPage({ onLogin, onRegister, notice }: Props) {
+  const [mode, setMode] = useState<"login" | "register">("login");
   const [username, setUsername] = useState("");
+  const [displayName, setDisplayName] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -37,6 +40,22 @@ export default function LoginPage({ onLogin, notice }: Props) {
     setError("");
     try {
       await onLogin(login, secret);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitRegister() {
+    if (!displayName.trim() || !username.trim() || password.length < 6) {
+      setError("Nom complet, identifiant (min. 3 caractères) et mot de passe (min. 6 caractères) requis.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      await onRegister(username.trim(), displayName.trim(), password);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
     } finally {
@@ -85,41 +104,102 @@ export default function LoginPage({ onLogin, notice }: Props) {
         ))}
       </section>
 
-      <details className="panel mx-auto w-full max-w-md">
-        <summary className="cursor-pointer text-sm font-semibold text-slate-700">
-          Connexion manuelle avec identifiants
-        </summary>
-        <form
-          className="mt-4 space-y-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            submit(username, password);
-          }}
-        >
-          <label className="grid gap-1 text-sm font-semibold">
-            Identifiant
-            <input
-              value={username}
-              autoComplete="username"
-              onChange={(event) => setUsername(event.target.value)}
-              className="rounded-xl border border-slate-300 px-3 py-2 font-normal"
-            />
-          </label>
-          <label className="grid gap-1 text-sm font-semibold">
-            Mot de passe
-            <input
-              type="password"
-              value={password}
-              autoComplete="current-password"
-              onChange={(event) => setPassword(event.target.value)}
-              className="rounded-xl border border-slate-300 px-3 py-2 font-normal"
-            />
-          </label>
-          <button disabled={busy} className="btn primary w-full">
-            {busy ? "Connexion…" : "Se connecter"}
+      <section className="panel mx-auto w-full max-w-md space-y-4">
+        <div className="flex gap-2 rounded-full bg-slate-100 p-1">
+          <button
+            type="button"
+            onClick={() => { setMode("login"); setError(""); }}
+            className={`flex-1 rounded-full py-1.5 text-sm font-semibold transition ${
+              mode === "login" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600"
+            }`}
+          >
+            Se connecter
           </button>
-        </form>
-      </details>
+          <button
+            type="button"
+            onClick={() => { setMode("register"); setError(""); }}
+            className={`flex-1 rounded-full py-1.5 text-sm font-semibold transition ${
+              mode === "register" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600"
+            }`}
+          >
+            Créer un compte
+          </button>
+        </div>
+
+        {mode === "login" ? (
+          <form
+            className="space-y-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              submit(username, password);
+            }}
+          >
+            <label className="grid gap-1 text-sm font-semibold">
+              Identifiant
+              <input
+                value={username}
+                autoComplete="username"
+                onChange={(event) => setUsername(event.target.value)}
+                className="rounded-xl border border-slate-300 px-3 py-2 font-normal"
+              />
+            </label>
+            <label className="grid gap-1 text-sm font-semibold">
+              Mot de passe
+              <input
+                type="password"
+                value={password}
+                autoComplete="current-password"
+                onChange={(event) => setPassword(event.target.value)}
+                className="rounded-xl border border-slate-300 px-3 py-2 font-normal"
+              />
+            </label>
+            <button disabled={busy} className="btn primary w-full">
+              {busy ? "Connexion…" : "Se connecter"}
+            </button>
+          </form>
+        ) : (
+          <form
+            className="space-y-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              submitRegister();
+            }}
+          >
+            <label className="grid gap-1 text-sm font-semibold">
+              Nom complet
+              <input
+                value={displayName}
+                placeholder="Ex. : Salma Idrissi"
+                onChange={(event) => setDisplayName(event.target.value)}
+                className="rounded-xl border border-slate-300 px-3 py-2 font-normal"
+              />
+            </label>
+            <label className="grid gap-1 text-sm font-semibold">
+              Identifiant
+              <input
+                value={username}
+                placeholder="Ex. : salma.idrissi"
+                autoComplete="username"
+                onChange={(event) => setUsername(event.target.value)}
+                className="rounded-xl border border-slate-300 px-3 py-2 font-normal"
+              />
+            </label>
+            <label className="grid gap-1 text-sm font-semibold">
+              Mot de passe (min. 6 caractères)
+              <input
+                type="password"
+                value={password}
+                autoComplete="new-password"
+                onChange={(event) => setPassword(event.target.value)}
+                className="rounded-xl border border-slate-300 px-3 py-2 font-normal"
+              />
+            </label>
+            <button disabled={busy} className="btn primary w-full">
+              {busy ? "Création…" : "Créer mon compte étudiant"}
+            </button>
+          </form>
+        )}
+      </section>
 
       <p className="text-center text-xs text-slate-500">
         Démonstration académique uniquement — n’importez jamais de documents personnels réels.

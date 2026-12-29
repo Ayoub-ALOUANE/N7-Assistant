@@ -119,3 +119,37 @@ def test_approval_uses_authenticated_validator(anon_client):
     assert approved.json()["status"] == "APPROVED"
     assert approved.json()["approved_by"] == "Validateur Démo"
     assert client.get(f"/api/applications/{application_id}/export?format=json", headers=student).status_code == 200
+    assert client.delete(f"/api/applications/{application_id}", headers=student).status_code == 204
+
+
+def test_student_signup_and_unique_dossier_per_procedure(anon_client):
+    client = anon_client
+    reg = client.post(
+        "/api/auth/register",
+        json={"username": "salma.test", "display_name": "Salma Test", "password": "secret123"},
+    )
+    assert reg.status_code == 201, reg.text
+    body = reg.json()
+    assert body["user"] == {"username": "salma.test", "display_name": "Salma Test", "role": "student"}
+    headers = {"Authorization": f"Bearer {body['token']}"}
+
+    # Duplicate username -> 409
+    assert client.post(
+        "/api/auth/register",
+        json={"username": "salma.test", "display_name": "Other", "password": "secret123"},
+    ).status_code == 409
+
+    # Login with new account works
+    logged = client.post("/api/auth/login", json={"username": "salma.test", "password": "secret123"})
+    assert logged.status_code == 200
+
+    # Student can create at most 1 dossier per procedure type
+    first = client.post("/api/applications", headers=headers, json={"procedure_id": "bourse"})
+    assert first.status_code == 201
+    dup = client.post("/api/applications", headers=headers, json={"procedure_id": "bourse"})
+    assert dup.status_code == 409
+
+    # Different procedure is allowed
+    second = client.post("/api/applications", headers=headers, json={"procedure_id": "stage"})
+    assert second.status_code == 201
+    assert len(client.get("/api/applications", headers=headers).json()) == 2

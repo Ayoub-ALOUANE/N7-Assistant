@@ -4,16 +4,15 @@ import { api, setAuthToken, setUnauthorizedHandler } from "./api";
 import { readSession, saveSession, type Session } from "./auth";
 import Avatar from "./components/Avatar";
 import Chat, { type Message } from "./components/Chat";
-import Checklist from "./components/Checklist";
+import Checklist, { statusLabels } from "./components/Checklist";
 import DocumentViewer, { type LoadedDocument } from "./components/DocumentViewer";
 import LoginPage from "./components/LoginPage";
 import StepProgress, { type StudentStep } from "./components/StepProgress";
 import StudentTracking from "./components/StudentTracking";
 import ValidatorWorkspace from "./components/ValidatorWorkspace";
-import { readHistory, saveHistory } from "./studentHistory";
 import { blockedDataMessage, modificationLockMessage } from "./reportStatus";
 import { useSpeech, type AvatarState } from "./hooks/useSpeech";
-import type { Procedure, Report, User } from "./types";
+import type { Application, Procedure, Report, User } from "./types";
 
 const STATUS = { idle: "Disponible", listening: "Je vous écoute", thinking: "Un instant…", speaking: "Je vous réponds" };
 
@@ -61,6 +60,15 @@ export default function App() {
     setNotice("");
   }
 
+  async function register(username: string, displayName: string, password: string) {
+    const result = await api.register(username, displayName, password);
+    const next: Session = { token: result.token, user: result.user };
+    setAuthToken(next.token);
+    saveSession(next);
+    setSession(next);
+    setNotice("");
+  }
+
   async function logout() {
     try {
       await api.logout();
@@ -73,19 +81,17 @@ export default function App() {
     setNotice("");
   }
 
-  if (!session) return <LoginPage onLogin={login} notice={notice} />;
+  if (!session) return <LoginPage onLogin={login} onRegister={register} notice={notice} />;
   return <Workspace key={session.user.username} user={session.user} onLogout={logout} />;
 }
 
 function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
   const isStudent = user.role === "student";
-  const [studentView, setStudentView] = useState<"prepare" | "tracking">(
-    () => readHistory().length ? "tracking" : "prepare",
-  );
+  const [studentView, setStudentView] = useState<"prepare" | "tracking">("tracking");
   const [step, setStep] = useState<StudentStep>(1);
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [history, setHistory] = useState<string[]>(readHistory);
+  const [applications, setApplications] = useState<Application[]>([]);
   const [procedures, setProcedures] = useState<Procedure[]>([]);
   const [procedureId, setProcedureId] = useState("");
   const [applicationId, setApplicationId] = useState("");
@@ -108,9 +114,18 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
 
   useEffect(() => {
     api.procedures().then(setProcedures).catch(fail);
-  }, []);
+    if (isStudent) {
+      api.applications().then((items) => {
+        setApplications(items);
+        if (items.length === 0) setStudentView("prepare");
+      }).catch(fail);
+    }
+  }, [isStudent]);
 
-  useEffect(() => { saveHistory(history); }, [history]);
+  const refreshApplications = () => {
+    if (!isStudent) return Promise.resolve();
+    return api.applications().then(setApplications).catch(fail);
+  };
 
   useEffect(() => {
     let active = true;
@@ -122,10 +137,15 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
   }, [isStudent, applicationId]);
 
   async function start(id: string) {
+    const existing = applications.find((item) => item.procedure_id === id);
+    if (existing) {
+      await editApplication(existing.id);
+      return;
+    }
     try {
       setError("");
       const application = await api.createApplication(id);
-      setHistory((ids) => ids.includes(application.id) ? ids : [...ids, application.id]);
+      await refreshApplications();
       setProcedureId(id);
       setApplicationId(application.id);
       setDocuments([]);
@@ -188,7 +208,7 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
     setError("");
     try {
       await api.deleteApplication(id);
-      setHistory((ids) => ids.filter((item) => item !== id));
+      setApplications((items) => items.filter((item) => item.id !== id));
       if (id === applicationId) clearApplication();
       return true;
     } catch (cause) {
@@ -374,7 +394,7 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
             <div className="min-w-0">
               {studentView === "tracking" && (
                 <StudentTracking
-                  ids={history}
+                  ids={applications.map((a) => a.id)}
                   procedures={procedures}
                   onStartNew={newApplication}
                   onEdit={editApplication}
@@ -405,23 +425,33 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
                           <p className="text-sm text-slate-500">Chargement des démarches…</p>
                         ) : (
                           <div className="grid gap-3 sm:grid-cols-2">
-                            {procedures.map((p) => (
-                              <button
-                                key={p.id}
-                                type="button"
-                                onClick={() => start(p.id)}
-                                className={`rounded-2xl border p-4 text-left transition ${
-                                  procedureId === p.id
-                                    ? "border-teal-700 bg-teal-50"
-                                    : "border-slate-200 bg-white hover:border-teal-600"
-                                }`}
-                              >
-                                <span className="block font-bold text-slate-900">{p.title}</span>
-                                <span className="mt-1 block text-xs font-semibold text-teal-700">
-                                  Commencer cette démarche
-                                </span>
-                              </button>
-                            ))}
+                            {procedures.map((p) => {
+                              const existing = applications.find((a) => a.procedure_id === p.id);
+                              return (
+                                <button
+                                  key={p.id}
+                                  type="button"
+                                  onClick={() => start(p.id)}
+                                  className={`rounded-2xl border p-4 text-left transition ${
+                                    procedureId === p.id
+                                      ? "border-teal-700 bg-teal-50"
+                                      : "border-slate-200 bg-white hover:border-teal-600"
+                                  }`}
+                                >
+                                  <div className="flex items-start justify-between gap-2">
+                                    <span className="block font-bold text-slate-900">{p.title}</span>
+                                    {existing && (
+                                      <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                                        {statusLabels[existing.status]}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <span className="mt-1 block text-xs font-semibold text-teal-700">
+                                    {existing ? "Ouvrir mon dossier existant" : "Commencer cette démarche"}
+                                  </span>
+                                </button>
+                              );
+                            })}
                           </div>
                         )}
                       </section>

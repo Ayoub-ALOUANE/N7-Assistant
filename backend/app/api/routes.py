@@ -41,9 +41,9 @@ def get_today() -> date:
 def _can_access(user: User, application: Application) -> bool:
     if user.role == "validator":
         return True
-    # Legacy dossiers created before login was added have no owner and remain
-    # visible to the demo student.
-    return application.owner in (None, user.username)
+    if application.owner is None:
+        return user.username == "etudiant"
+    return application.owner == user.username
 
 
 def _application(application_id: str, user: User) -> Application:
@@ -103,7 +103,10 @@ def create_application(
     today: date = Depends(get_today),
 ) -> ApplicationView:
     _procedure(body.procedure_id)
-    return _view(store.create(body.procedure_id, owner=user.username), today)
+    with store.lock:
+        if user.role == "student" and store.get_by_owner_procedure(user.username, body.procedure_id) is not None:
+            raise HTTPException(409, "Vous avez déjà un dossier pour cette démarche.")
+        return _view(store.create(body.procedure_id, owner=user.username), today)
 
 
 @router.get("/applications")
