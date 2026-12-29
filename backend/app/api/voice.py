@@ -47,28 +47,50 @@ async def tts(body: Speak, user: User = Depends(get_current_user)):
     return {"audio": base64.b64encode(audio).decode(), "alignment": None}
 
 
-@lru_cache
-def whisper():
+def _cuda_runtime_ready() -> bool:
+    import ctypes
+
     import ctranslate2
+
+    try:
+        if ctranslate2.get_cuda_device_count() <= 0:
+            return False
+    except Exception:
+        return False
+    for lib in ("libcublas.so.12", "libcublas.so", "cublas64_12.dll"):
+        try:
+            ctypes.CDLL(lib)
+            return True
+        except OSError:
+            continue
+    return False
+
+
+@lru_cache
+def _cpu_whisper():
     from faster_whisper import WhisperModel
 
-    has_cuda = False
-    try:
-        has_cuda = ctranslate2.get_cuda_device_count() > 0
-    except Exception:
-        has_cuda = False
+    model_id = os.getenv("WHISPER_CPU_MODEL") or "base"
+    timing_log.info("whisper_load model=%s device=cpu compute=int8", model_id)
+    return WhisperModel(model_id, device="cpu", compute_type="int8")
 
-    device = os.getenv("WHISPER_DEVICE") or ("cuda" if has_cuda else "cpu")
+
+@lru_cache
+def whisper():
+    from faster_whisper import WhisperModel
+
+    use_cuda = _cuda_runtime_ready() and os.getenv("WHISPER_DEVICE", "").lower() != "cpu"
+    device = "cuda" if use_cuda else "cpu"
     compute = os.getenv("WHISPER_COMPUTE_TYPE") or ("float16" if device == "cuda" else "int8")
     model_id = os.getenv("WHISPER_MODEL") or ("large-v3-turbo" if device == "cuda" else "base")
+    if device == "cpu":
+        return _cpu_whisper()
     try:
         timing_log.info("whisper_load model=%s device=%s compute=%s", model_id, device, compute)
         return WhisperModel(model_id, device=device, compute_type=compute)
     except Exception as error:
-        if device != "cpu":
-            timing_log.warning("Whisper GPU indisponible (%s) : repli sur CPU (base/int8).", error)
-            return WhisperModel(os.getenv("WHISPER_CPU_MODEL") or "base", device="cpu", compute_type="int8")
-        raise
+        timing_log.warning("Whisper GPU indisponible (%s) : repli sur CPU (base/int8).", error)
+        return _cpu_whisper()
 
 
 def _decode_audio(raw: bytes, rate: int = 16000):
@@ -101,8 +123,16 @@ def stt(file: UploadFile, user: User = Depends(get_current_user)):
         samples = _decode_audio(audio)
         if not samples.size:
             return {"text": ""}
-        parts, _ = whisper().transcribe(samples, language="fr", vad_filter=True, beam_size=1)
-        text = " ".join(p.text.strip() for p in parts)
+        try:
+            parts, _ = whisper().transcribe(samples, language="fr", vad_filter=True, beam_size=1)
+            text = " ".join(p.text.strip() for p in parts)
+        except Exception as gpu_err:
+            if any(k in str(gpu_err).lower() for k in ("cublas", "cudnn", "cuda")):
+                log.warning("Whisper GPU runtime error (%s) : repli sur CPU.", gpu_err)
+                parts, _ = _cpu_whisper().transcribe(samples, language="fr", vad_filter=True, beam_size=1)
+                text = " ".join(p.text.strip() for p in parts)
+            else:
+                raise
         timing_log.info("stt=%.1fms audio_s=%.2f", (time.perf_counter() - t0) * 1000, len(samples) / 16000)
         return {"text": text}
     except Exception as error:
