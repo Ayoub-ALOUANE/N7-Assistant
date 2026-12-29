@@ -608,6 +608,7 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
                     messages={messages}
                     onAsk={ask}
                     listening={avatar === "listening"}
+                    micLevel={speech.micLevel}
                     onListen={() => speech.listen(ask)}
                   />
                 ) : (

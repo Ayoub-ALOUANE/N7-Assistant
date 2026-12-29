@@ -18,6 +18,7 @@ const shape = (c: string): Mouth => {
 
 export function useSpeech(setState: (s: AvatarState) => void, onError: (e: unknown) => void) {
   const [muted, setMuted] = useState(false);
+  const [micLevel, setMicLevel] = useState(0);
   const mouth = useRef<Mouth>("rest");
   const cue = useRef("");
   const context = useRef<AudioContext | null>(null);
@@ -34,6 +35,7 @@ export function useSpeech(setState: (s: AvatarState) => void, onError: (e: unkno
     turn.current++;
     stopper.current();
     mouth.current = "rest";
+    setMicLevel(0);
     setState("idle");
   }
 
@@ -144,13 +146,16 @@ export function useSpeech(setState: (s: AvatarState) => void, onError: (e: unkno
       analyser.getByteTimeDomainData(wave);
       const level = wave.reduce((max, v) => Math.max(max, Math.abs(v - 128)), 0);
       floor = Math.min(floor, level);
+      const normalized = Math.min(1, Math.max(0, (level - floor - 1.5) / 26));
+      setMicLevel(normalized);
       const now = Date.now();
       if (level > floor + 3) heard = now;
       if ((heard && now - heard > 2000 && now - began > 3000) || now - began > 30000) rec.stop();
-    }, 100);
+    }, 60);
     rec.ondataavailable = (e) => chunks.push(e.data);
     rec.onstop = async () => {
       clearInterval(timer);
+      setMicLevel(0);
       input.disconnect();
       stream.getTracks().forEach((t) => t.stop());
       recorder.current = null;
@@ -171,5 +176,5 @@ export function useSpeech(setState: (s: AvatarState) => void, onError: (e: unkno
     setState("listening");
   }
 
-  return { speak, listen, cue, mouth, muted, toggleMute: () => { stop(); setMuted(!muted); } };
+  return { speak, listen, cue, mouth, micLevel, muted, toggleMute: () => { stop(); setMuted(!muted); } };
 }

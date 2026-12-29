@@ -1,9 +1,17 @@
 import { useState } from "react";
 
 export interface Message { from: "user" | "assistant"; text: string; source?: string }
-interface Props { messages: Message[]; onAsk: (q: string) => void; onListen: () => void; listening: boolean }
+interface Props {
+  messages: Message[];
+  onAsk: (q: string) => void;
+  onListen: () => void;
+  listening: boolean;
+  micLevel?: number;
+}
 
-export default function Chat({ messages, onAsk, onListen, listening }: Props) {
+const BARS = [0.45, 0.75, 1.0, 0.85, 1.0, 0.7, 0.45];
+
+export default function Chat({ messages, onAsk, onListen, listening, micLevel = 0 }: Props) {
   const [question, setQuestion] = useState("");
   return (
     <div className="space-y-3 border-t border-slate-200 pt-3">
@@ -25,6 +33,30 @@ export default function Chat({ messages, onAsk, onListen, listening }: Props) {
           </div>
         ))}
       </div>
+      {listening && (
+        <div
+          aria-label="Niveau sonore du microphone"
+          className="flex items-center justify-center gap-1.5 rounded-2xl border border-amber-200 bg-amber-50 px-3 py-2"
+        >
+          <span className="mr-1 text-xs font-semibold text-amber-900">
+            {micLevel > 0.12 ? "Voix détectée" : "En écoute…"}
+          </span>
+          <div className="flex h-6 items-center gap-1" aria-hidden="true">
+            {BARS.map((weight, i) => {
+              const height = Math.round(4 + micLevel * weight * 20);
+              return (
+                <span
+                  key={i}
+                  className={`w-1.5 rounded-full transition-all duration-75 ${
+                    micLevel > 0.12 ? "bg-teal-700" : "bg-amber-400"
+                  }`}
+                  style={{ height: `${height}px` }}
+                />
+              );
+            })}
+          </div>
+        </div>
+      )}
       <button type="button" onClick={onListen} className={`btn w-full text-sm ${listening ? "accent" : "primary"}`}>
         {listening ? "Terminer et envoyer" : "Parler au micro"}
       </button>
