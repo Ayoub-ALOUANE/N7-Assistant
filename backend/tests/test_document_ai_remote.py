@@ -355,3 +355,33 @@ def test_cnie_and_other_docs_both_ocr_orders_and_unclear_flag():
     )
     assert unclear_cert["prenom"].needs_verification is True
     assert unclear_cert["nom"].needs_verification is True
+
+
+def test_uploaded_document_file_is_served_to_validator_and_deleted_with_app(anon_client):
+    student_tok = anon_client.post("/api/auth/login", json={"username": "etudiant", "password": "demo1234"}).json()["token"]
+    val_tok = anon_client.post("/api/auth/login", json={"username": "validateur", "password": "demo1234"}).json()["token"]
+    s_headers = {"Authorization": f"Bearer {student_tok}"}
+    v_headers = {"Authorization": f"Bearer {val_tok}"}
+
+    app_id = anon_client.post("/api/applications", json={"procedure_id": "bourse"}, headers=s_headers).json()["id"]
+    payload = b"CARTE NATIONALE D'IDENTITE\nNom : TEMSAMANI\nPrenom : MOUHCINE\n"
+    up = anon_client.post(
+        f"/api/applications/{app_id}/documents",
+        files={"file": ("cin.txt", payload, "text/plain")},
+        headers=s_headers,
+    )
+    assert up.status_code == 201
+    doc_id = up.json()["document_id"]
+
+    # Unauthenticated request is rejected
+    assert anon_client.get(f"/api/applications/{app_id}/documents/{doc_id}/file").status_code == 401
+
+    # Validator can read the exact uploaded file
+    res = anon_client.get(f"/api/applications/{app_id}/documents/{doc_id}/file", headers=v_headers)
+    assert res.status_code == 200
+    assert res.content == payload
+    assert "text/plain" in res.headers["content-type"]
+
+    # Deleting the application also deletes the stored file
+    assert anon_client.delete(f"/api/applications/{app_id}", headers=s_headers).status_code == 204
+    assert anon_client.get(f"/api/applications/{app_id}/documents/{doc_id}/file", headers=v_headers).status_code == 404

@@ -18,6 +18,10 @@ class ApplicationStore:
         self.path = str(path)
         self.lock = RLock()  # hold it around read-modify-save
         self._run("CREATE TABLE IF NOT EXISTS applications (id TEXT PRIMARY KEY, data TEXT)")
+        self._run(
+            "CREATE TABLE IF NOT EXISTS document_files "
+            "(document_id TEXT PRIMARY KEY, application_id TEXT, filename TEXT, media_type TEXT, content BLOB)"
+        )
 
     def _run(self, sql: str, parameters: tuple = ()) -> list:
         with closing(sqlite3.connect(self.path)) as connection, connection:
@@ -54,7 +58,31 @@ class ApplicationStore:
         ))
 
     def delete(self, application_id: str) -> None:
+        self._run("DELETE FROM document_files WHERE application_id = ?", (application_id,))
         self._run("DELETE FROM applications WHERE id = ?", (application_id,))
+
+    def save_file(
+        self,
+        application_id: str,
+        document_id: str,
+        filename: str,
+        media_type: str,
+        content: bytes,
+    ) -> None:
+        self._run(
+            "INSERT OR REPLACE INTO document_files VALUES (?, ?, ?, ?, ?)",
+            (document_id, application_id, filename, media_type, content),
+        )
+
+    def get_file(self, application_id: str, document_id: str) -> tuple[str, str, bytes] | None:
+        rows = self._run(
+            "SELECT filename, media_type, content FROM document_files WHERE application_id = ? AND document_id = ?",
+            (application_id, document_id),
+        )
+        return (rows[0][0], rows[0][1], bytes(rows[0][2])) if rows else None
+
+    def delete_file(self, document_id: str) -> None:
+        self._run("DELETE FROM document_files WHERE document_id = ?", (document_id,))
 
 
 store = ApplicationStore(os.getenv("N7_DB", DEFAULT_PATH))

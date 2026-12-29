@@ -168,6 +168,18 @@ def delete_document(
         application.documents = remaining
         application.approved_by = None
         store.save(application)
+        store.delete_file(document_id)
+
+
+def _media_type(filename: str) -> str:
+    ext = Path(filename).suffix.lower()
+    return {
+        ".pdf": "application/pdf",
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".txt": "text/plain; charset=utf-8",
+    }.get(ext, "application/octet-stream")
 
 
 @router.post("/applications/{application_id}/documents", status_code=201)
@@ -192,24 +204,47 @@ async def upload(
     content = await file.read(MAX_UPLOAD_BYTES + 1)
     if len(content) > MAX_UPLOAD_BYTES:
         raise HTTPException(413, "Fichier trop volumineux")
-    # OCR is slow and CPU bound. The raw file is never stored.
     result = await run_in_threadpool(analyze_document, filename, content, forced_type)
     with store.lock:  # reload: another upload may have finished meanwhile
         application = _application(application_id, user)
         _ensure_editable(application, user, today)
         _attach(application, result)
         store.save(application)
+        store.save_file(application_id, result.document_id, filename, _media_type(filename), content)
     return result
 
 
 def _attach(application: Application, result: ExtractionResult) -> None:
     # A new document replaces the previous one of the same type.
     if result.document_type.value != "UNKNOWN":
+        for existing in application.documents:
+            if existing.document_type == result.document_type:
+                store.delete_file(existing.document_id)
         application.documents = [
             d for d in application.documents if d.document_type != result.document_type
         ]
     application.documents.append(result)
     application.approved_by = None  # any change needs a new human review
+
+
+@router.get("/applications/{application_id}/documents/{document_id}/file")
+def get_document_file(
+    application_id: str,
+    document_id: str,
+    user: User = Depends(get_current_user),
+):
+    application = _application(application_id, user)
+    if not any(d.document_id == document_id for d in application.documents):
+        raise HTTPException(404, "Document introuvable")
+    stored = store.get_file(application_id, document_id)
+    if not stored:
+        raise HTTPException(404, "Fichier original non disponible")
+    filename, media_type, content = stored
+    return Response(
+        content,
+        media_type=media_type,
+        headers={"Content-Disposition": f'inline; filename="{Path(filename).name}"'},
+    )
 
 
 @router.get("/applications/{application_id}/report")

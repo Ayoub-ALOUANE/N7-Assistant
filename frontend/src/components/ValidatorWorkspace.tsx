@@ -319,44 +319,11 @@ export default function ValidatorWorkspace({ procedures }: { procedures: Procedu
                 ) : (
                   <div className="space-y-3">
                     {application.documents.map((doc) => (
-                      <article
+                      <ValidatorDocumentCard
                         key={doc.document_id}
-                        className="grid gap-4 rounded-2xl border border-slate-200 bg-slate-50/50 p-4 md:grid-cols-2"
-                      >
-                        <div className="space-y-1.5 border-b border-slate-200 pb-3 md:border-b-0 md:border-r md:pb-0 md:pr-4">
-                          <h4 className="font-bold text-slate-900">
-                            {DOC_LABELS[doc.document_type] ?? doc.document_type}
-                          </h4>
-                          <p className="text-xs text-slate-600">
-                            Fichier : {doc.filename} · Confiance : {Math.round(doc.confidence * 100)} %
-                          </p>
-                          <p className="text-xs text-slate-500">
-                            Le fichier original n’est pas conservé sur le serveur pour protéger la vie privée.
-                          </p>
-                          {doc.warnings.map((w) => (
-                            <p key={w} className="text-xs text-amber-800">• {w}</p>
-                          ))}
-                        </div>
-                        <dl className="grid content-start gap-1.5 text-sm">
-                          {Object.keys(doc.fields).length === 0 ? (
-                            <p className="text-slate-500">Aucun champ extrait.</p>
-                          ) : (
-                            Object.entries(doc.fields).map(([name, field]) => (
-                              <div key={name} className="flex items-baseline justify-between gap-2 border-b border-slate-100 pb-1">
-                                <dt className="text-slate-600">
-                                  {FIELD_LABELS[name] ?? name}
-                                  {(field.needs_verification || field.confidence < 0.6) && (
-                                    <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800">
-                                      à vérifier
-                                    </span>
-                                  )}
-                                </dt>
-                                <dd className="font-semibold text-slate-900">{field.value}</dd>
-                              </div>
-                            ))
-                          )}
-                        </dl>
-                      </article>
+                        applicationId={selectedId}
+                        doc={doc}
+                      />
                     ))}
                   </div>
                 )}
@@ -371,5 +338,126 @@ export default function ValidatorWorkspace({ procedures }: { procedures: Procedu
         </div>
       </div>
     </section>
+  );
+}
+
+function ValidatorDocumentCard({
+  applicationId,
+  doc,
+}: {
+  applicationId: string;
+  doc: Application["documents"][number];
+}) {
+  const [preview, setPreview] = useState<{ url: string; mime: string } | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [unavailable, setUnavailable] = useState("");
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (preview?.url) URL.revokeObjectURL(preview.url);
+    };
+  }, [preview]);
+
+  async function togglePreview() {
+    if (open) {
+      setOpen(false);
+      return;
+    }
+    if (preview) {
+      setOpen(true);
+      return;
+    }
+    setLoading(true);
+    setUnavailable("");
+    try {
+      const loaded = await api.documentFile(applicationId, doc.document_id);
+      setPreview(loaded);
+      setOpen(true);
+    } catch (cause) {
+      setUnavailable(cause instanceof Error ? cause.message : "Aperçu indisponible");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const isImage =
+    /\.(png|jpe?g)$/i.test(doc.filename) || preview?.mime.startsWith("image/");
+
+  return (
+    <article className="grid gap-4 rounded-2xl border border-slate-200 bg-slate-50/50 p-4 md:grid-cols-2">
+      <div className="space-y-2 border-b border-slate-200 pb-3 md:border-b-0 md:border-r md:pb-0 md:pr-4">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h4 className="font-bold text-slate-900">
+              {DOC_LABELS[doc.document_type] ?? doc.document_type}
+            </h4>
+            <p className="text-xs text-slate-600">
+              Fichier : {doc.filename} · Confiance : {Math.round(doc.confidence * 100)} %
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={togglePreview}
+            className="btn px-3 py-1 text-xs"
+          >
+            {loading ? "Chargement…" : open ? "Masquer le document" : "Voir le document"}
+          </button>
+        </div>
+
+        {unavailable && <p className="text-xs text-slate-500">{unavailable}</p>}
+
+        {open && preview && (
+          <div className="space-y-1.5">
+            {isImage ? (
+              <img
+                src={preview.url}
+                alt={doc.filename}
+                className="max-h-80 w-full rounded-xl border border-slate-200 bg-white object-contain"
+              />
+            ) : (
+              <iframe
+                src={preview.url}
+                title={doc.filename}
+                className="h-72 w-full rounded-xl border border-slate-200 bg-white"
+              />
+            )}
+            <a
+              href={preview.url}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-block text-xs font-semibold text-teal-800 underline"
+            >
+              Ouvrir dans un nouvel onglet
+            </a>
+          </div>
+        )}
+
+        {doc.warnings.map((w) => (
+          <p key={w} className="text-xs text-amber-800">• {w}</p>
+        ))}
+      </div>
+
+      <dl className="grid content-start gap-1.5 text-sm">
+        {Object.keys(doc.fields).length === 0 ? (
+          <p className="text-slate-500">Aucun champ extrait.</p>
+        ) : (
+          Object.entries(doc.fields).map(([name, field]) => (
+            <div key={name} className="flex items-baseline justify-between gap-2 border-b border-slate-100 pb-1">
+              <dt className="text-slate-600">
+                {FIELD_LABELS[name] ?? name}
+                {(field.needs_verification || field.confidence < 0.6) && (
+                  <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800">
+                    à vérifier
+                  </span>
+                )}
+              </dt>
+              <dd className="font-semibold text-slate-900">{field.value}</dd>
+            </div>
+          ))
+        )}
+      </dl>
+    </article>
   );
 }

@@ -92,6 +92,19 @@ export const api = {
   block: (id: string, reason: string) =>
     request<Report>(`/applications/${id}/block`, json({ reason })),
   reopen: (id: string) => request<Report>(`/applications/${id}/reopen`, { method: "POST" }),
+  documentFile: async (applicationId: string, documentId: string): Promise<{ url: string; mime: string }> => {
+    const response = await fetch(
+      `/api/applications/${applicationId}/documents/${documentId}/file`,
+      { headers: withAuth() },
+    );
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      if (response.status === 401 && authToken) onUnauthorized?.();
+      throw new Error(errorDetail(body, response.status));
+    }
+    const blob = await response.blob();
+    return { url: URL.createObjectURL(blob), mime: blob.type || response.headers.get("content-type") || "" };
+  },
   exportFile: async (id: string, format: "pdf" | "json") => {
     const response = await fetch(`/api/applications/${id}/export?format=${format}`, {
       headers: withAuth(),
