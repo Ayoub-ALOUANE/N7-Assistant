@@ -13,10 +13,12 @@ import re
 import secrets
 import time
 from typing import Annotated, Literal
+from uuid import uuid4
 
 from fastapi import Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 
+from app.demo_store import demo_manager
 from app.store import store
 
 Role = Literal["student", "validator"]
@@ -26,17 +28,21 @@ class User(BaseModel):
     username: str
     display_name: str
     role: Role
+    is_demo: bool = False
+    demo_sid: str | None = None
 
 
 class LoginRequest(BaseModel):
     username: str = Field(min_length=1, max_length=80)
     password: str = Field(min_length=1, max_length=200)
+    demo_token: str | None = None
 
 
 class RegisterRequest(BaseModel):
     username: str = Field(min_length=3, max_length=40, pattern=r"^[a-zA-Z0-9._-]+$")
     display_name: str = Field(min_length=2, max_length=80)
     password: str = Field(min_length=6, max_length=200)
+    demo_token: str | None = None
 
 
 class LoginResponse(BaseModel):
@@ -45,16 +51,14 @@ class LoginResponse(BaseModel):
 
 
 DEMO_PASSWORD = "demo1234"
+VALIDATOR_USERNAME = os.getenv("VALIDATOR_USERNAME", "validateur").strip().lower()
+VALIDATOR_PASSWORD = os.getenv("VALIDATOR_PASSWORD", "demo1234")
 
-# Public demo accounts shown on the login screen. Do not reuse real credentials.
+# Only student demo account exists; validator uses private credentials (never shown in UI).
 DEMO_ACCOUNTS: dict[str, tuple[str, User]] = {
     "etudiant": (
         DEMO_PASSWORD,
-        User(username="etudiant", display_name="Étudiant Démo", role="student"),
-    ),
-    "validateur": (
-        DEMO_PASSWORD,
-        User(username="validateur", display_name="Validateur Démo", role="validator"),
+        User(username="etudiant", display_name="Étudiant Démo", role="student", is_demo=True),
     ),
 }
 
@@ -94,6 +98,8 @@ def _verify_password(password: str, stored_hash: str) -> bool:
 
 
 def _lookup_user(username: str) -> User | None:
+    if username == VALIDATOR_USERNAME:
+        return User(username=VALIDATOR_USERNAME, display_name="Validateur", role="validator")
     account = DEMO_ACCOUNTS.get(username)
     if account:
         return account[1]
@@ -106,6 +112,16 @@ def _lookup_user(username: str) -> User | None:
     return User(username=uname, display_name=display_name, role=role)
 
 
+def create_demo_user() -> User:
+    return User(
+        username="etudiant",
+        display_name="Étudiant Démo",
+        role="student",
+        is_demo=True,
+        demo_sid=uuid4().hex,
+    )
+
+
 def register_student(username: str, display_name: str, password: str) -> User:
     clean_user = username.strip().lower()
     if not re.match(r"^[a-z0-9._-]{3,40}$", clean_user):
@@ -113,7 +129,7 @@ def register_student(username: str, display_name: str, password: str) -> User:
     clean_name = " ".join(display_name.split()).strip()
     if len(clean_name) < 2:
         raise HTTPException(422, "Nom complet requis")
-    if clean_user in DEMO_ACCOUNTS or store.get_user(clean_user):
+    if clean_user in DEMO_ACCOUNTS or clean_user == VALIDATOR_USERNAME or store.get_user(clean_user):
         raise HTTPException(409, "Cet identifiant est déjà utilisé")
     password_hash = _hash_password(password)
     store.create_user(clean_user, clean_name, "student", password_hash)
@@ -122,12 +138,16 @@ def register_student(username: str, display_name: str, password: str) -> User:
 
 def authenticate(username: str, password: str) -> User:
     clean_user = username.strip().lower()
+    if clean_user == VALIDATOR_USERNAME:
+        if not hmac.compare_digest(VALIDATOR_PASSWORD.encode("utf-8"), password.encode("utf-8")):
+            raise HTTPException(401, "Identifiants incorrects")
+        return User(username=VALIDATOR_USERNAME, display_name="Validateur", role="validator")
     account = DEMO_ACCOUNTS.get(clean_user)
     if account:
-        expected, user = account
+        expected, _user = account
         if not hmac.compare_digest(expected.encode("utf-8"), password.encode("utf-8")):
             raise HTTPException(401, "Identifiants incorrects")
-        return user
+        return create_demo_user()
     row = store.get_user(clean_user)
     if not row or not _verify_password(password, row[3]):
         raise HTTPException(401, "Identifiants incorrects")
@@ -136,11 +156,14 @@ def authenticate(username: str, password: str) -> User:
 
 
 def create_token(user: User, now: int | None = None) -> str:
-    payload = {
+    payload: dict[str, object] = {
         "sub": user.username,
         "role": user.role,
         "exp": (int(time.time()) if now is None else now) + TOKEN_TTL_SECONDS,
     }
+    if user.is_demo:
+        payload["demo"] = True
+        payload["sid"] = user.demo_sid or uuid4().hex
     body = _encode(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
     return f"{body}.{_sign(body)}"
 
@@ -165,7 +188,35 @@ def decode_token(token: str, now: int | None = None) -> User:
             401, "Session expirée ou invalide",
             headers={"WWW-Authenticate": "Bearer"},
         )
+    if payload.get("demo"):
+        return user.model_copy(update={"is_demo": True, "demo_sid": str(payload.get("sid") or "default")})
     return user
+
+
+def migrate_demo_to_user(demo_token: str | None, target_user: User) -> None:
+    """Promote an in-memory demo session into real persisted dossiers for target_user."""
+    if not demo_token or target_user.role != "student" or target_user.is_demo:
+        return
+    try:
+        demo_user = decode_token(demo_token.strip())
+    except HTTPException:
+        return
+    if not demo_user.is_demo or not demo_user.demo_sid:
+        return
+    session = demo_manager.pop_session(demo_user.demo_sid)
+    if not session:
+        return
+    with store.lock:
+        for app in session.list():
+            if store.get_by_owner_procedure(target_user.username, app.procedure_id) is not None:
+                continue
+            migrated = app.model_copy(update={"owner": target_user.username})
+            store.save(migrated, touch=False)
+            for doc in migrated.documents:
+                stored_file = session.get_file(app.id, doc.document_id)
+                if stored_file:
+                    fname, media_type, content = stored_file
+                    store.save_file(migrated.id, doc.document_id, fname, media_type, content)
 
 
 def get_current_user(authorization: Annotated[str | None, Header()] = None) -> User:

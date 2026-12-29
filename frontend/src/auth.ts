@@ -17,7 +17,15 @@ export function readSession(): Session | null {
     if (typeof token !== "string" || !user || typeof user !== "object") return null;
     if (typeof user.username !== "string" || typeof user.display_name !== "string") return null;
     if (user.role !== "student" && user.role !== "validator") return null;
-    return { token, user };
+    return {
+      token,
+      user: {
+        username: user.username,
+        display_name: user.display_name,
+        role: user.role,
+        is_demo: Boolean(user.is_demo),
+      },
+    };
   } catch {
     return null;
   }

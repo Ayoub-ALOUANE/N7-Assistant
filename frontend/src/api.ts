@@ -51,10 +51,11 @@ const json = (body: unknown): RequestInit => ({
 });
 
 export const api = {
-  login: (username: string, password: string) =>
-    request<LoginResponse>("/auth/login", json({ username, password })),
-  register: (username: string, display_name: string, password: string) =>
-    request<LoginResponse>("/auth/register", json({ username, display_name, password })),
+  demoLogin: () => request<LoginResponse>("/auth/demo", { method: "POST" }),
+  login: (username: string, password: string, demo_token?: string) =>
+    request<LoginResponse>("/auth/login", json({ username, password, demo_token })),
+  register: (username: string, display_name: string, password: string, demo_token?: string) =>
+    request<LoginResponse>("/auth/register", json({ username, display_name, password, demo_token })),
   me: () => request<User>("/auth/me"),
   logout: () => request<void>("/auth/logout", { method: "POST" }),
   procedures: () => request<Procedure[]>("/procedures"),

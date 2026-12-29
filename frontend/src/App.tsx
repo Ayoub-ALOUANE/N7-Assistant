@@ -51,8 +51,18 @@ export default function App() {
     return () => { active = false; };
   }, []);
 
+  async function demoLogin() {
+    const result = await api.demoLogin();
+    const next: Session = { token: result.token, user: result.user };
+    setAuthToken(next.token);
+    saveSession(next);
+    setSession(next);
+    setNotice("");
+  }
+
   async function login(username: string, password: string) {
-    const result = await api.login(username, password);
+    const demoToken = session?.user.is_demo ? session.token : undefined;
+    const result = await api.login(username, password, demoToken);
     const next: Session = { token: result.token, user: result.user };
     setAuthToken(next.token);
     saveSession(next);
@@ -61,7 +71,8 @@ export default function App() {
   }
 
   async function register(username: string, displayName: string, password: string) {
-    const result = await api.register(username, displayName, password);
+    const demoToken = session?.user.is_demo ? session.token : undefined;
+    const result = await api.register(username, displayName, password, demoToken);
     const next: Session = { token: result.token, user: result.user };
     setAuthToken(next.token);
     saveSession(next);
@@ -81,15 +92,35 @@ export default function App() {
     setNotice("");
   }
 
-  if (!session) return <LoginPage onLogin={login} onRegister={register} notice={notice} />;
-  return <Workspace key={session.user.username} user={session.user} onLogout={logout} />;
+  if (!session) return <LoginPage onDemoLogin={demoLogin} onLogin={login} onRegister={register} notice={notice} />;
+  return (
+    <Workspace
+      key={`${session.user.username}-${session.user.is_demo ? "demo" : "real"}`}
+      user={session.user}
+      onLogout={logout}
+      onConvertLogin={login}
+      onConvertRegister={register}
+    />
+  );
 }
 
-function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
+function Workspace({
+  user,
+  onLogout,
+  onConvertLogin,
+  onConvertRegister,
+}: {
+  user: User;
+  onLogout: () => void;
+  onConvertLogin: (username: string, password: string) => Promise<void>;
+  onConvertRegister: (username: string, displayName: string, password: string) => Promise<void>;
+}) {
   const isStudent = user.role === "student";
+  const isDemo = Boolean(user.is_demo);
   const [studentView, setStudentView] = useState<"prepare" | "tracking">("tracking");
   const [step, setStep] = useState<StudentStep>(1);
   const [assistantOpen, setAssistantOpen] = useState(false);
+  const [authPromptOpen, setAuthPromptOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [applications, setApplications] = useState<Application[]>([]);
   const [procedures, setProcedures] = useState<Procedure[]>([]);
@@ -377,15 +408,29 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
             </nav>
           )}
           <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
-            {isStudent ? "Étudiant" : "Validateur"} · {user.display_name}
+            {isDemo ? "Démonstration uniquement" : isStudent ? "Étudiant" : "Validateur"} · {user.display_name}
           </span>
           <button type="button" className="btn text-sm" onClick={onLogout}>
-            Se déconnecter
+            {isDemo ? "Quitter la démo" : "Se déconnecter"}
           </button>
         </div>
       </header>
 
       <main className="mx-auto max-w-6xl p-4 sm:p-6">
+        {isDemo && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-950">
+            <span>
+              <strong>Mode démonstration uniquement :</strong> vos données ne sont pas enregistrées en base de données. Si vous quittez sans vous connecter, elles disparaîtront.
+            </span>
+            <button
+              type="button"
+              onClick={() => setAuthPromptOpen(true)}
+              className="btn accent px-3 py-1 text-xs"
+            >
+              Se connecter pour sauvegarder
+            </button>
+          </div>
+        )}
         {error && <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-900">{error}</p>}
 
         {!isStudent && <ValidatorWorkspace procedures={procedures} />}
@@ -596,9 +641,12 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
                           <button
                             type="button"
                             className="btn primary"
-                            onClick={() => setStudentView("tracking")}
+                            onClick={() => {
+                              if (isDemo) setAuthPromptOpen(true);
+                              else setStudentView("tracking");
+                            }}
                           >
-                            Terminer et suivre mon dossier
+                            {isDemo ? "Se connecter pour envoyer" : "Terminer et suivre mon dossier"}
                           </button>
                         </div>
                       </section>
@@ -651,6 +699,119 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
           </div>
         )}
       </main>
+      {isDemo && authPromptOpen && (
+        <DemoConvertModal
+          onClose={() => setAuthPromptOpen(false)}
+          onLogin={onConvertLogin}
+          onRegister={onConvertRegister}
+        />
+      )}
+    </div>
+  );
+}
+
+function DemoConvertModal({
+  onClose,
+  onLogin,
+  onRegister,
+}: {
+  onClose: () => void;
+  onLogin: (username: string, password: string) => Promise<void>;
+  onRegister: (username: string, displayName: string, password: string) => Promise<void>;
+}) {
+  const [mode, setMode] = useState<"register" | "login">("register");
+  const [username, setUsername] = useState("");
+  const [displayName, setDisplayName] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setBusy(true);
+    try {
+      if (mode === "register") {
+        if (!displayName.trim() || !username.trim() || password.length < 6) {
+          throw new Error("Nom complet, identifiant (min. 3 caractères) et mot de passe (min. 6 caractères) requis.");
+        }
+        await onRegister(username.trim(), displayName.trim(), password);
+      } else {
+        if (!username.trim() || !password) {
+          throw new Error("Identifiant et mot de passe requis.");
+        }
+        await onLogin(username.trim(), password);
+      }
+      onClose();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+      <div className="panel w-full max-w-md space-y-4">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <h2 className="text-xl font-extrabold">Enregistrer votre dossier</h2>
+            <p className="text-xs text-slate-600">
+              Votre dossier de démonstration sera transféré vers votre compte personnel.
+            </p>
+          </div>
+          <button type="button" onClick={onClose} className="btn px-2.5 py-1 text-xs">✕</button>
+        </div>
+        <div className="flex gap-2 rounded-full bg-slate-100 p-1">
+          <button
+            type="button"
+            onClick={() => { setMode("register"); setError(""); }}
+            className={`flex-1 rounded-full py-1.5 text-sm font-semibold ${mode === "register" ? "bg-white shadow-xs" : "text-slate-600"}`}
+          >
+            Créer un compte
+          </button>
+          <button
+            type="button"
+            onClick={() => { setMode("login"); setError(""); }}
+            className={`flex-1 rounded-full py-1.5 text-sm font-semibold ${mode === "login" ? "bg-white shadow-xs" : "text-slate-600"}`}
+          >
+            Se connecter
+          </button>
+        </div>
+        {error && <p role="alert" className="rounded-xl bg-red-50 p-2.5 text-xs text-red-800">{error}</p>}
+        <form onSubmit={handleSubmit} className="space-y-3">
+          {mode === "register" && (
+            <label className="grid gap-1 text-sm font-semibold">
+              Nom complet
+              <input
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                className="rounded-xl border border-slate-300 px-3 py-2 font-normal"
+              />
+            </label>
+          )}
+          <label className="grid gap-1 text-sm font-semibold">
+            Identifiant
+            <input
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              className="rounded-xl border border-slate-300 px-3 py-2 font-normal"
+            />
+          </label>
+          <label className="grid gap-1 text-sm font-semibold">
+            Mot de passe
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="rounded-xl border border-slate-300 px-3 py-2 font-normal"
+            />
+          </label>
+          <button type="submit" disabled={busy} className="btn primary w-full">
+            {busy ? "Enregistrement…" : mode === "register" ? "Créer mon compte et enregistrer" : "Se connecter et enregistrer"}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

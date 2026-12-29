@@ -7,6 +7,7 @@ from fastapi.responses import StreamingResponse
 
 from app.auth import User, get_current_user, require_student, require_validator
 from app.config import ALLOWED_EXTENSIONS, MAX_UPLOAD_BYTES
+from app.demo_store import demo_manager
 from app.contracts import (
     Application,
     ApplicationView,
@@ -38,16 +39,20 @@ def get_today() -> date:
     return date.today()
 
 
+def _active_store(user: User):
+    if user.is_demo and user.demo_sid:
+        return demo_manager.for_session(user.demo_sid)
+    return store
+
+
 def _can_access(user: User, application: Application) -> bool:
     if user.role == "validator":
         return True
-    if application.owner is None:
-        return user.username == "etudiant"
     return application.owner == user.username
 
 
 def _application(application_id: str, user: User) -> Application:
-    application = store.get(application_id)
+    application = _active_store(user).get(application_id)
     if not application or not _can_access(user, application):
         raise HTTPException(404, "Dossier introuvable")
     return application
@@ -103,10 +108,11 @@ def create_application(
     today: date = Depends(get_today),
 ) -> ApplicationView:
     _procedure(body.procedure_id)
-    with store.lock:
-        if user.role == "student" and store.get_by_owner_procedure(user.username, body.procedure_id) is not None:
+    active = _active_store(user)
+    with active.lock:
+        if user.role == "student" and active.get_by_owner_procedure(user.username, body.procedure_id) is not None:
             raise HTTPException(409, "Vous avez déjà un dossier pour cette démarche.")
-        return _view(store.create(body.procedure_id, owner=user.username), today)
+        return _view(active.create(body.procedure_id, owner=user.username), today)
 
 
 @router.get("/applications")
@@ -116,7 +122,7 @@ def list_applications(
 ) -> list[ApplicationView]:
     return [
         _view(application, today)
-        for application in store.list()
+        for application in _active_store(user).list()
         if _can_access(user, application)
     ]
 
@@ -137,7 +143,8 @@ def update_application(
     user: User = Depends(get_current_user),
     today: date = Depends(get_today),
 ) -> ApplicationView:
-    with store.lock:
+    active = _active_store(user)
+    with active.lock:
         application = _application(application_id, user)
         _ensure_editable(application, user, today)
         allowed = set(_procedure(application.procedure_id)["form_fields"])
@@ -151,7 +158,7 @@ def update_application(
                 application.form_overrides[name] = value.strip()
         if previous != application.form_overrides:
             application.approved_by = None
-            store.save(application)
+            active.save(application)
         return _view(application, today)
 
 
@@ -162,7 +169,8 @@ def delete_document(
     user: User = Depends(get_current_user),
     today: date = Depends(get_today),
 ) -> None:
-    with store.lock:
+    active = _active_store(user)
+    with active.lock:
         application = _application(application_id, user)
         _ensure_editable(application, user, today)
         remaining = [d for d in application.documents if d.document_id != document_id]
@@ -170,8 +178,8 @@ def delete_document(
             raise HTTPException(404, "Document introuvable")
         application.documents = remaining
         application.approved_by = None
-        store.save(application)
-        store.delete_file(document_id)
+        active.save(application)
+        active.delete_file(document_id)
 
 
 def _media_type(filename: str) -> str:
@@ -208,21 +216,22 @@ async def upload(
     if len(content) > MAX_UPLOAD_BYTES:
         raise HTTPException(413, "Fichier trop volumineux")
     result = await run_in_threadpool(analyze_document, filename, content, forced_type)
-    with store.lock:  # reload: another upload may have finished meanwhile
+    active = _active_store(user)
+    with active.lock:  # reload: another upload may have finished meanwhile
         application = _application(application_id, user)
         _ensure_editable(application, user, today)
-        _attach(application, result)
-        store.save(application)
-        store.save_file(application_id, result.document_id, filename, _media_type(filename), content)
+        _attach(application, result, active)
+        active.save(application)
+        active.save_file(application_id, result.document_id, filename, _media_type(filename), content)
     return result
 
 
-def _attach(application: Application, result: ExtractionResult) -> None:
+def _attach(application: Application, result: ExtractionResult, active=store) -> None:
     # A new document replaces the previous one of the same type.
     if result.document_type.value != "UNKNOWN":
         for existing in application.documents:
             if existing.document_type == result.document_type:
-                store.delete_file(existing.document_id)
+                active.delete_file(existing.document_id)
         application.documents = [
             d for d in application.documents if d.document_type != result.document_type
         ]
@@ -239,7 +248,7 @@ def get_document_file(
     application = _application(application_id, user)
     if not any(d.document_id == document_id for d in application.documents):
         raise HTTPException(404, "Document introuvable")
-    stored = store.get_file(application_id, document_id)
+    stored = _active_store(user).get_file(application_id, document_id)
     if not stored:
         raise HTTPException(404, "Fichier original non disponible")
     filename, media_type, content = stored
@@ -267,7 +276,8 @@ def update_document_fields(
     user: User = Depends(get_current_user),
     today: date = Depends(get_today),
 ) -> DocumentFieldsUpdateResponse:
-    with store.lock:
+    active = _active_store(user)
+    with active.lock:
         application = _application(application_id, user)
         _ensure_editable(application, user, today)
         document = next((d for d in application.documents if d.document_id == document_id), None)
@@ -287,7 +297,7 @@ def update_document_fields(
                 needs_verification=False,
             )
         application.approved_by = None
-        store.save(application)
+        active.save(application)
         return DocumentFieldsUpdateResponse(document=document, report=_report(application, today))
 
 
@@ -365,7 +375,7 @@ def export(
 @router.delete("/applications/{application_id}", status_code=204)
 def delete(application_id: str, user: User = Depends(get_current_user)) -> None:
     _application(application_id, user)
-    store.delete(application_id)
+    _active_store(user).delete(application_id)
 
 
 @router.post("/chat")

@@ -1,35 +1,33 @@
-import { useState } from "react";
-
-const DEMO_ACCOUNTS = [
-  {
-    role: "student" as const,
-    title: "Espace étudiant",
-    description: "Déposer et suivre ses dossiers.",
-    username: "etudiant",
-    password: "demo1234",
-  },
-  {
-    role: "validator" as const,
-    title: "Espace validateur",
-    description: "Examiner, valider ou bloquer les dossiers.",
-    username: "validateur",
-    password: "demo1234",
-  },
-];
+import { useRef, useState } from "react";
 
 interface Props {
+  onDemoLogin: () => Promise<void>;
   onLogin: (username: string, password: string) => Promise<void>;
   onRegister: (username: string, displayName: string, password: string) => Promise<void>;
   notice?: string;
 }
 
-export default function LoginPage({ onLogin, onRegister, notice }: Props) {
+export default function LoginPage({ onDemoLogin, onLogin, onRegister, notice }: Props) {
   const [mode, setMode] = useState<"login" | "register">("login");
+  const [validatorHint, setValidatorHint] = useState(false);
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const usernameInputRef = useRef<HTMLInputElement>(null);
+
+  async function submitDemo() {
+    setBusy(true);
+    setError("");
+    try {
+      await onDemoLogin();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function submit(login: string, secret: string) {
     if (!login.trim() || !secret) {
@@ -63,10 +61,19 @@ export default function LoginPage({ onLogin, onRegister, notice }: Props) {
     }
   }
 
+  function focusValidatorLogin() {
+    setMode("login");
+    setValidatorHint(true);
+    setError("");
+    setUsername("");
+    setPassword("");
+    setTimeout(() => usernameInputRef.current?.focus(), 0);
+  }
+
   return (
     <main className="mx-auto flex min-h-screen max-w-4xl flex-col justify-center gap-6 px-4 py-10">
       <header className="space-y-2 text-center">
-        <div className="mx-auto inline-flex items-center gap-2 rounded-full bg-white px-4 py-1 text-sm font-semibold text-teal-800 border border-slate-200">
+        <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-1 text-sm font-semibold text-teal-800">
           N7-Assistant
         </div>
         <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
@@ -81,27 +88,42 @@ export default function LoginPage({ onLogin, onRegister, notice }: Props) {
       {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-center text-sm text-red-800">{error}</p>}
 
       <section className="grid gap-4 md:grid-cols-2">
-        {DEMO_ACCOUNTS.map((account) => (
-          <article key={account.role} className="panel flex flex-col justify-between gap-4">
-            <div className="space-y-1.5">
-              <h2 className="text-xl font-bold">{account.title}</h2>
-              <p className="text-sm text-slate-600">{account.description}</p>
-              <p className="pt-1 text-xs text-slate-500">
-                Identifiant : <code className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-800">{account.username}</code>
-                {" · "}
-                Mot de passe : <code className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-800">{account.password}</code>
-              </p>
-            </div>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => submit(account.username, account.password)}
-              className={`btn w-full ${account.role === "student" ? "primary" : ""}`}
-            >
-              {busy ? "Connexion…" : `Accéder à l’${account.title.toLowerCase()}`}
-            </button>
-          </article>
-        ))}
+        <article className="panel flex flex-col justify-between gap-4">
+          <div className="space-y-1.5">
+            <span className="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
+              Démonstration uniquement
+            </span>
+            <h2 className="text-xl font-bold">Essayer sans compte</h2>
+            <p className="text-sm text-slate-600">
+              Testez l’assistant et la vérification de vos pièces. Vos données restent temporaires tant que vous ne vous connectez pas.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={submitDemo}
+            className="btn primary w-full"
+          >
+            {busy ? "Connexion…" : "Essayer la démonstration"}
+          </button>
+        </article>
+
+        <article className="panel flex flex-col justify-between gap-4">
+          <div className="space-y-1.5">
+            <h2 className="text-xl font-bold">Espace validateur</h2>
+            <p className="text-sm text-slate-600">
+              Accès réservé au responsable administratif muni de ses identifiants pour examiner, valider ou refuser les dossiers.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={focusValidatorLogin}
+            className="btn w-full"
+          >
+            Accéder à l’espace validateur
+          </button>
+        </article>
       </section>
 
       <section className="panel mx-auto w-full max-w-md space-y-4">
@@ -117,7 +139,7 @@ export default function LoginPage({ onLogin, onRegister, notice }: Props) {
           </button>
           <button
             type="button"
-            onClick={() => { setMode("register"); setError(""); }}
+            onClick={() => { setMode("register"); setValidatorHint(false); setError(""); }}
             className={`flex-1 rounded-full py-1.5 text-sm font-semibold transition ${
               mode === "register" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600"
             }`}
@@ -125,6 +147,12 @@ export default function LoginPage({ onLogin, onRegister, notice }: Props) {
             Créer un compte
           </button>
         </div>
+
+        {validatorHint && mode === "login" && (
+          <p className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-700">
+            Saisissez vos identifiants validateur pour ouvrir l’espace de validation.
+          </p>
+        )}
 
         {mode === "login" ? (
           <form
@@ -137,6 +165,7 @@ export default function LoginPage({ onLogin, onRegister, notice }: Props) {
             <label className="grid gap-1 text-sm font-semibold">
               Identifiant
               <input
+                ref={usernameInputRef}
                 value={username}
                 autoComplete="username"
                 onChange={(event) => setUsername(event.target.value)}
@@ -202,7 +231,7 @@ export default function LoginPage({ onLogin, onRegister, notice }: Props) {
       </section>
 
       <p className="text-center text-xs text-slate-500">
-        Démonstration académique uniquement — n’importez jamais de documents personnels réels.
+        Usage académique uniquement — n’importez jamais de documents personnels réels.
       </p>
     </main>
   );

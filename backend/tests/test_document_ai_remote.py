@@ -358,7 +358,13 @@ def test_cnie_and_other_docs_both_ocr_orders_and_unclear_flag():
 
 
 def test_uploaded_document_file_is_served_to_validator_and_deleted_with_app(anon_client):
-    student_tok = anon_client.post("/api/auth/login", json={"username": "etudiant", "password": "demo1234"}).json()["token"]
+    from uuid import uuid4
+
+    reg = anon_client.post(
+        "/api/auth/register",
+        json={"username": f"file.{uuid4().hex[:8]}", "display_name": "File Student", "password": "demo1234"},
+    )
+    student_tok = reg.json()["token"]
     val_tok = anon_client.post("/api/auth/login", json={"username": "validateur", "password": "demo1234"}).json()["token"]
     s_headers = {"Authorization": f"Bearer {student_tok}"}
     v_headers = {"Authorization": f"Bearer {val_tok}"}

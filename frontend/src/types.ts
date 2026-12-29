@@ -5,6 +5,7 @@ export interface User {
   username: string;
   display_name: string;
   role: Role;
+  is_demo?: boolean;
 }
 
 export interface LoginResponse {
