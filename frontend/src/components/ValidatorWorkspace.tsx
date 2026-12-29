@@ -152,8 +152,8 @@ export default function ValidatorWorkspace({ procedures }: { procedures: Procedu
 
       {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(280px,4fr)_minmax(0,8fr)]">
-        <aside className="panel space-y-3 lg:sticky lg:top-20">
+      <div className="grid items-start gap-5 md:grid-cols-[300px_minmax(0,1fr)]">
+        <aside className="panel space-y-3 md:sticky md:top-20">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold">File d’attente ({visible.length})</h2>
           </div>
