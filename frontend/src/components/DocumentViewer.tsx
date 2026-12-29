@@ -23,8 +23,8 @@ const EXPECTED_FIELDS: Record<string, string[]> = {
 
 export interface LoadedDocument {
   result: ExtractionResult;
-  url: string; // local preview, the file never comes back from the server
-  file: File;
+  url: string | null; // local preview, null for documents reloaded from the server
+  file?: File;
 }
 
 interface Props {
@@ -32,9 +32,10 @@ interface Props {
   issues: Issue[];
   onChangeType?: (doc: LoadedDocument, chosenType: string) => void;
   onSaveFields?: (documentId: string, fields: Record<string, string>) => Promise<void> | void;
+  onRemove?: (documentId: string) => void;
 }
 
-export default function DocumentViewer({ documents, issues, onChangeType, onSaveFields }: Props) {
+export default function DocumentViewer({ documents, issues, onChangeType, onSaveFields, onRemove }: Props) {
   if (documents.length === 0) {
     return <p className="text-slate-500">Aucun document importé.</p>;
   }
@@ -47,6 +48,7 @@ export default function DocumentViewer({ documents, issues, onChangeType, onSave
           issues={issues}
           onChangeType={onChangeType}
           onSaveFields={onSaveFields}
+          onRemove={onRemove}
         />
       ))}
     </div>
@@ -58,11 +60,13 @@ function Card({
   issues,
   onChangeType,
   onSaveFields,
+  onRemove,
 }: {
   document: LoadedDocument;
   issues: Issue[];
   onChangeType?: (doc: LoadedDocument, chosenType: string) => void;
   onSaveFields?: (documentId: string, fields: Record<string, string>) => Promise<void> | void;
+  onRemove?: (documentId: string) => void;
 }) {
   const { result, url } = document;
   const [selected, setSelected] = useState("");
@@ -93,7 +97,7 @@ function Card({
         <h3 className="font-semibold">
           {result.document_type} · {Math.round(result.confidence * 100)} %
         </h3>
-        {onChangeType && (
+        {onChangeType && document.file && (
           <select
             aria-label="Type de document"
             value={result.document_type}
@@ -107,23 +111,34 @@ function Card({
         )}
       </div>
       <p className="text-sm text-slate-500">{result.filename}</p>
-      {/\.(png|jpe?g)$/i.test(result.filename) ? (
-        <div className="relative my-2">
-          <img src={url} alt={result.filename} className="w-full border" />
-          {box && (
-            <div
-              className="pointer-events-none absolute rounded border-2 border-amber-500 bg-amber-300/30"
-              style={{
-                left: `${box[0] * 100}%`,
-                top: `${box[1] * 100}%`,
-                width: `${(box[2] - box[0]) * 100}%`,
-                height: `${(box[3] - box[1]) * 100}%`,
-              }}
-            />
-          )}
-        </div>
+      {onRemove && (
+        <button type="button" className="text-sm underline" onClick={() => onRemove(result.document_id)}>
+          Retirer ce document
+        </button>
+      )}
+      {url ? (
+        /\.(png|jpe?g)$/i.test(result.filename) ? (
+          <div className="relative my-2">
+            <img src={url} alt={result.filename} className="w-full border" />
+            {box && (
+              <div
+                className="pointer-events-none absolute rounded border-2 border-amber-500 bg-amber-300/30"
+                style={{
+                  left: `${box[0] * 100}%`,
+                  top: `${box[1] * 100}%`,
+                  width: `${(box[2] - box[0]) * 100}%`,
+                  height: `${(box[3] - box[1]) * 100}%`,
+                }}
+              />
+            )}
+          </div>
+        ) : (
+          <iframe src={url} title={result.filename} className="my-2 h-40 w-full border" />
+        )
       ) : (
-        <iframe src={url} title={result.filename} className="my-2 h-40 w-full border" />
+        <p className="my-2 text-sm text-slate-500">
+          Aperçu indisponible : le fichier original n'est pas conservé.
+        </p>
       )}
       <form
         onSubmit={async (e) => {

@@ -5,10 +5,13 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Response, UploadFil
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 
+from app.auth import User, get_current_user, require_student, require_validator
 from app.config import ALLOWED_EXTENSIONS, MAX_UPLOAD_BYTES
 from app.contracts import (
     Application,
+    ApplicationView,
     Approval,
+    BlockDecision,
     ChatRequest,
     ChatResponse,
     CreateApplication,
@@ -17,6 +20,7 @@ from app.contracts import (
     ExtractedField,
     ExtractionResult,
     Status,
+    UpdateApplication,
     UpdateDocumentFields,
     ValidationReport,
 )
@@ -34,9 +38,17 @@ def get_today() -> date:
     return date.today()
 
 
-def _application(application_id: str) -> Application:
+def _can_access(user: User, application: Application) -> bool:
+    if user.role == "validator":
+        return True
+    # Legacy dossiers created before login was added have no owner and remain
+    # visible to the demo student.
+    return application.owner in (None, user.username)
+
+
+def _application(application_id: str, user: User) -> Application:
     application = store.get(application_id)
-    if not application:
+    if not application or not _can_access(user, application):
         raise HTTPException(404, "Dossier introuvable")
     return application
 
@@ -52,20 +64,110 @@ def _report(application: Application, today: date) -> ValidationReport:
     return validate(application, _procedure(application.procedure_id), today)
 
 
+def _modification_lock_message(report: ValidationReport) -> str | None:
+    if report.approved_by or report.status == Status.APPROVED:
+        return "Dossier validé : modification impossible"
+    # Only a manual validator block locks the dossier. Automatic blocks caused
+    # by inconsistent or expired documents stay editable so the student can fix them.
+    if report.blocked_reason:
+        return f"Dossier bloqué par le validateur : {report.blocked_reason}"
+    return None
+
+
+def _ensure_editable(application: Application, user: User, today: date) -> None:
+    if user.role != "student":
+        return
+    message = _modification_lock_message(_report(application, today))
+    if message:
+        raise HTTPException(409, message)
+
+
+def _view(application: Application, today: date) -> ApplicationView:
+    return ApplicationView(**application.model_dump(), status=_report(application, today).status)
+
+
 @router.get("/health")
 def health() -> dict:
     return {"status": "ok"}
 
 
 @router.get("/procedures")
-def procedures() -> list[dict]:
+def procedures(user: User = Depends(get_current_user)) -> list[dict]:
     return [{"id": p["id"], "title": p["title"]} for p in load_procedures().values()]
 
 
 @router.post("/applications", status_code=201)
-def create_application(body: CreateApplication) -> Application:
+def create_application(
+    body: CreateApplication,
+    user: User = Depends(require_student),
+    today: date = Depends(get_today),
+) -> ApplicationView:
     _procedure(body.procedure_id)
-    return store.create(body.procedure_id)
+    return _view(store.create(body.procedure_id, owner=user.username), today)
+
+
+@router.get("/applications")
+def list_applications(
+    user: User = Depends(get_current_user),
+    today: date = Depends(get_today),
+) -> list[ApplicationView]:
+    return [
+        _view(application, today)
+        for application in store.list()
+        if _can_access(user, application)
+    ]
+
+
+@router.get("/applications/{application_id}")
+def get_application(
+    application_id: str,
+    user: User = Depends(get_current_user),
+    today: date = Depends(get_today),
+) -> ApplicationView:
+    return _view(_application(application_id, user), today)
+
+
+@router.patch("/applications/{application_id}")
+def update_application(
+    application_id: str,
+    body: UpdateApplication,
+    user: User = Depends(get_current_user),
+    today: date = Depends(get_today),
+) -> ApplicationView:
+    with store.lock:
+        application = _application(application_id, user)
+        _ensure_editable(application, user, today)
+        allowed = set(_procedure(application.procedure_id)["form_fields"])
+        if set(body.form_overrides) - allowed:
+            raise HTTPException(422, "Champ de formulaire inconnu")
+        previous = application.form_overrides.copy()
+        for name, value in body.form_overrides.items():
+            if value is None:
+                application.form_overrides.pop(name, None)
+            else:
+                application.form_overrides[name] = value.strip()
+        if previous != application.form_overrides:
+            application.approved_by = None
+            store.save(application)
+        return _view(application, today)
+
+
+@router.delete("/applications/{application_id}/documents/{document_id}", status_code=204)
+def delete_document(
+    application_id: str,
+    document_id: str,
+    user: User = Depends(get_current_user),
+    today: date = Depends(get_today),
+) -> None:
+    with store.lock:
+        application = _application(application_id, user)
+        _ensure_editable(application, user, today)
+        remaining = [d for d in application.documents if d.document_id != document_id]
+        if len(remaining) == len(application.documents):
+            raise HTTPException(404, "Document introuvable")
+        application.documents = remaining
+        application.approved_by = None
+        store.save(application)
 
 
 @router.post("/applications/{application_id}/documents", status_code=201)
@@ -73,8 +175,11 @@ async def upload(
     application_id: str,
     file: UploadFile,
     document_type: str | None = Form(default=None),
+    user: User = Depends(get_current_user),
+    today: date = Depends(get_today),
 ) -> ExtractionResult:
-    _application(application_id)
+    application = _application(application_id, user)
+    _ensure_editable(application, user, today)
     forced_type: DocumentType | None = None
     if document_type:
         try:
@@ -90,7 +195,8 @@ async def upload(
     # OCR is slow and CPU bound. The raw file is never stored.
     result = await run_in_threadpool(analyze_document, filename, content, forced_type)
     with store.lock:  # reload: another upload may have finished meanwhile
-        application = _application(application_id)
+        application = _application(application_id, user)
+        _ensure_editable(application, user, today)
         _attach(application, result)
         store.save(application)
     return result
@@ -107,8 +213,12 @@ def _attach(application: Application, result: ExtractionResult) -> None:
 
 
 @router.get("/applications/{application_id}/report")
-def report(application_id: str, today: date = Depends(get_today)) -> ValidationReport:
-    return _report(_application(application_id), today)
+def report(
+    application_id: str,
+    user: User = Depends(get_current_user),
+    today: date = Depends(get_today),
+) -> ValidationReport:
+    return _report(_application(application_id, user), today)
 
 
 @router.patch("/applications/{application_id}/documents/{document_id}/fields")
@@ -116,10 +226,12 @@ def update_document_fields(
     application_id: str,
     document_id: str,
     body: UpdateDocumentFields,
+    user: User = Depends(get_current_user),
     today: date = Depends(get_today),
 ) -> DocumentFieldsUpdateResponse:
     with store.lock:
-        application = _application(application_id)
+        application = _application(application_id, user)
+        _ensure_editable(application, user, today)
         document = next((d for d in application.documents if d.document_id == document_id), None)
         if document is None:
             raise HTTPException(404, "Document introuvable")
@@ -143,20 +255,62 @@ def update_document_fields(
 
 @router.post("/applications/{application_id}/approve")
 def approve(
-    application_id: str, body: Approval, today: date = Depends(get_today)
+    application_id: str,
+    body: Approval,
+    user: User = Depends(require_validator),
+    today: date = Depends(get_today),
 ) -> ValidationReport:
     with store.lock:
-        application = _application(application_id)
-        if _report(application, today).status == Status.INCOMPLETE:
-            raise HTTPException(409, "Dossier incomplet : validation impossible")
-        application.approved_by = body.reviewer
+        application = _application(application_id, user)
+        if _report(application, today).status in {Status.INCOMPLETE, Status.BLOCKED}:
+            raise HTTPException(409, "Dossier incomplet ou bloqué : validation impossible")
+        application.approved_by = user.display_name
+        store.save(application)
+        return _report(application, today)
+
+
+@router.post("/applications/{application_id}/block")
+def block(
+    application_id: str,
+    body: BlockDecision,
+    user: User = Depends(require_validator),
+    today: date = Depends(get_today),
+) -> ValidationReport:
+    if not body.reason.strip() or len(body.reason.strip()) < 3:
+        raise HTTPException(422, "Motif de blocage requis")
+    with store.lock:
+        application = _application(application_id, user)
+        application.blocked_by = user.display_name
+        application.blocked_reason = body.reason.strip()
+        application.approved_by = None
+        store.save(application)
+        return _report(application, today)
+
+
+@router.post("/applications/{application_id}/reopen")
+def reopen(
+    application_id: str,
+    user: User = Depends(require_validator),
+    today: date = Depends(get_today),
+) -> ValidationReport:
+    with store.lock:
+        application = _application(application_id, user)
+        if not application.blocked_reason:
+            raise HTTPException(409, "Aucun blocage manuel à lever")
+        application.blocked_by = None
+        application.blocked_reason = None
         store.save(application)
         return _report(application, today)
 
 
 @router.get("/applications/{application_id}/export")
-def export(application_id: str, format: str = "json", today: date = Depends(get_today)):
-    application = _application(application_id)
+def export(
+    application_id: str,
+    format: str = "json",
+    user: User = Depends(get_current_user),
+    today: date = Depends(get_today),
+):
+    application = _application(application_id, user)
     result = _report(application, today)
     if format == "json":
         return result
@@ -171,16 +325,21 @@ def export(application_id: str, format: str = "json", today: date = Depends(get_
 
 
 @router.delete("/applications/{application_id}", status_code=204)
-def delete(application_id: str) -> None:
+def delete(application_id: str, user: User = Depends(get_current_user)) -> None:
+    _application(application_id, user)
     store.delete(application_id)
 
 
 @router.post("/chat")
-def chat(body: ChatRequest, today: date = Depends(get_today)) -> ChatResponse:
+def chat(
+    body: ChatRequest,
+    user: User = Depends(get_current_user),
+    today: date = Depends(get_today),
+) -> ChatResponse:
     _procedure(body.procedure_id)
     current = None
     if body.application_id:
-        application = _application(body.application_id)
+        application = _application(body.application_id, user)
         if application.procedure_id != body.procedure_id:
             raise HTTPException(400, "Le dossier ne correspond pas à la procédure")
         current = _report(application, today)
@@ -188,11 +347,15 @@ def chat(body: ChatRequest, today: date = Depends(get_today)) -> ChatResponse:
 
 
 @router.post("/chat/stream")
-def chat_stream(body: ChatRequest, today: date = Depends(get_today)):
+def chat_stream(
+    body: ChatRequest,
+    user: User = Depends(get_current_user),
+    today: date = Depends(get_today),
+):
     _procedure(body.procedure_id)
     current = None
     if body.application_id:
-        application = _application(body.application_id)
+        application = _application(body.application_id, user)
         if application.procedure_id != body.procedure_id:
             raise HTTPException(400, "Le dossier ne correspond pas à la procédure")
         current = _report(application, today)
