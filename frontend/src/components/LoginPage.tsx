@@ -73,13 +73,13 @@ export default function LoginPage({ onDemoLogin, onLogin, onRegister, notice }: 
   return (
     <main className="mx-auto flex min-h-screen max-w-4xl flex-col justify-center gap-6 px-4 py-10">
       <header className="space-y-2 text-center">
-        <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-1 text-sm font-semibold text-teal-800">
+        <h1 className="text-4xl font-extrabold tracking-tight text-[#17233f] sm:text-5xl">
           N7-Assistant
-        </div>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-          Vérifiez votre dossier avant de faire la queue
         </h1>
-        <p className="mx-auto max-w-xl text-slate-600">
+        <p className="text-xl font-bold text-teal-800 sm:text-2xl">
+          Vérifiez votre dossier avant de faire la queue
+        </p>
+        <p className="mx-auto max-w-xl text-sm text-slate-600">
           Importez vos pièces justificatives, corrigez les éventuelles anomalies et suivez la validation de votre démarche universitaire.
         </p>
       </header>
