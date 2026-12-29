@@ -2,8 +2,10 @@ import base64, io, logging, os, re, time
 from functools import lru_cache
 
 import httpx
-from fastapi import APIRouter, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, UploadFile
 from pydantic import BaseModel, Field
+
+from app.auth import User, get_current_user
 
 router = APIRouter(prefix="/api")
 log = logging.getLogger(__name__)
@@ -15,7 +17,7 @@ class Speak(BaseModel):
 
 
 @router.post("/tts")
-async def tts(body: Speak):
+async def tts(body: Speak, user: User = Depends(get_current_user)):
     t0 = time.perf_counter()
     clean_text = " ".join(re.sub(r"\[\d+\]", "", body.text).split())
     if not re.search(r"[^\W_]", clean_text, re.UNICODE):
@@ -88,7 +90,7 @@ def _decode_audio(raw: bytes, rate: int = 16000):
 
 
 @router.post("/stt")
-def stt(file: UploadFile):
+def stt(file: UploadFile, user: User = Depends(get_current_user)):
     t0 = time.perf_counter()
     audio = file.file.read(10_000_001)
     if len(audio) > 10_000_000:

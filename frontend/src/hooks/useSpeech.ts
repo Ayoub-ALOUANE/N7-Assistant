@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
 
+import { withAuth } from "../api";
+
 export type AvatarState = "idle" | "listening" | "thinking" | "speaking";
 export type Mouth = "rest" | "a" | "e" | "i" | "o" | "u" | "f" | "l" | "s" | "mbp";
 
@@ -54,7 +56,7 @@ export function useSpeech(setState: (s: AvatarState) => void, onError: (e: unkno
     const fetchTts = async (chunk: string) => {
       const r = await fetch("/api/tts", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: withAuth({ "Content-Type": "application/json" }),
         body: JSON.stringify({ text: chunk }),
       });
       if (!r.ok) throw new Error("La voix est indisponible. Le texte reste affiché.");
@@ -156,7 +158,7 @@ export function useSpeech(setState: (s: AvatarState) => void, onError: (e: unkno
       try {
         const data = new FormData();
         data.append("file", new Blob(chunks, { type: rec.mimeType }), "question");
-        const r = await fetch("/api/stt", { method: "POST", body: data });
+        const r = await fetch("/api/stt", { method: "POST", headers: withAuth(), body: data });
         const body = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(body.detail ?? `Transcription en échec (erreur ${r.status}).`);
         if (!body.text) throw new Error("Aucune parole détectée. Vérifiez le micro choisi dans le navigateur.");

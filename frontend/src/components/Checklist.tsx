@@ -1,18 +1,46 @@
+import { useState } from "react";
+
+import { api } from "../api";
 import type { Report } from "../types";
 
 interface Props {
   report: Report;
   applicationId: string;
-  onApprove: (reviewer: string) => void;
+  onApprove?: () => void;
+  onSaveForm?: (values: Record<string, string | null>) => void;
 }
 
-export default function Checklist({ report, applicationId, onApprove }: Props) {
-  const exportUrl = (format: string) =>
-    `/api/applications/${applicationId}/export?format=${format}`;
+export const statusLabels = {
+  INCOMPLETE: "Incomplet", BLOCKED: "Bloqué", READY_FOR_REVIEW: "À valider", APPROVED: "Validé",
+};
+
+export default function Checklist({ report, applicationId, onApprove, onSaveForm }: Props) {
+  const [exportError, setExportError] = useState("");
+
+  async function download(format: "pdf" | "json") {
+    setExportError("");
+    try {
+      const blob = await api.exportFile(applicationId, format);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `dossier-${applicationId.slice(0, 8)}.${format}`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (cause) {
+      setExportError(cause instanceof Error ? cause.message : String(cause));
+    }
+  }
 
   return (
     <div className="space-y-3">
-      <p className="font-semibold">Statut : {report.status}</p>
+      <p className="font-semibold">Statut : {statusLabels[report.status]}</p>
+      {report.blocked_reason && <p className="text-sm">Motif du blocage : {report.blocked_reason}
+        {report.blocked_by && ` · ${report.blocked_by}`}</p>}
+      {report.created_at && <p className="text-sm">Créé le {new Date(report.created_at).toLocaleString("fr-FR")}</p>}
+      {report.updated_at && <p className="text-sm">Modifié le {new Date(report.updated_at).toLocaleString("fr-FR")}</p>}
       <ul>
         {report.checklist.map((item) => (
           <li key={item.document_type}>
@@ -20,6 +48,15 @@ export default function Checklist({ report, applicationId, onApprove }: Props) {
           </li>
         ))}
       </ul>
+      {onSaveForm ? (
+        <FormEditor key={JSON.stringify(report.form)} values={report.form} onSave={onSaveForm} />
+      ) : (
+        <dl className="grid gap-1 text-sm">
+          {Object.entries(report.form).map(([name, value]) => (
+            <div key={name}><dt className="inline font-semibold">{name} </dt><dd className="inline">{value || "À compléter"}</dd></div>
+          ))}
+        </dl>
+      )}
       <ul className="text-sm">
         {report.issues.map((issue, index) => (
           <li key={index} className={issue.severity === "error" ? "text-red-700" : "text-amber-700"}>
@@ -27,23 +64,44 @@ export default function Checklist({ report, applicationId, onApprove }: Props) {
           </li>
         ))}
       </ul>
-      {report.status === "READY_FOR_REVIEW" && (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            onApprove(String(new FormData(event.currentTarget).get("reviewer")));
-          }}
-          className="flex gap-2"
+      {onApprove && report.status === "READY_FOR_REVIEW" && (
+        <button
+          type="button"
+          onClick={onApprove}
+          className="rounded bg-indigo-700 px-3 py-1 text-white"
         >
-          <input name="reviewer" required minLength={2} placeholder="Nom du responsable"
-            className="min-w-0 flex-1 rounded border px-2 py-1" />
-          <button className="rounded bg-indigo-700 px-3 py-1 text-white">Valider</button>
-        </form>
+          Valider le dossier
+        </button>
       )}
       <p className="flex gap-4 text-sm text-indigo-700 underline">
-        <a href={exportUrl("pdf")}>Exporter en PDF</a>
-        <a href={exportUrl("json")} target="_blank" rel="noreferrer">Exporter en JSON</a>
+        <button type="button" onClick={() => download("pdf")}>Exporter en PDF</button>
+        <button type="button" onClick={() => download("json")}>Exporter en JSON</button>
       </p>
+      {exportError && <p role="alert" className="text-red-700">{exportError}</p>}
     </div>
+  );
+}
+
+function FormEditor({ values, onSave }: {
+  values: Record<string, string>;
+  onSave: (values: Record<string, string | null>) => void;
+}) {
+  const [draft, setDraft] = useState(values);
+  return (
+    <form className="space-y-2" onSubmit={(event) => {
+      event.preventDefault();
+      const changes = Object.fromEntries(Object.entries(draft).filter(([key, value]) => value !== values[key]));
+      onSave(changes);
+    }}>
+      <h3 className="font-semibold">Formulaire prérempli</h3>
+      {Object.entries(draft).map(([name, value]) => (
+        <label key={name} className="grid gap-1 text-sm">
+          {name}
+          <input className="rounded border px-2 py-1" value={value}
+            placeholder="À compléter" onChange={(event) => setDraft({ ...draft, [name]: event.target.value })} />
+        </label>
+      ))}
+      <button className="rounded border px-3 py-1" type="submit">Enregistrer les corrections</button>
+    </form>
   );
 }

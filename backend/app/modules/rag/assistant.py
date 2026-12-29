@@ -38,6 +38,7 @@ GREETING_WORDS = {"bonjour", "bonsoir", "salut", "coucou", "hello", "hi", "salam
 THANKS_WORDS = {"merci", "remercie", "parfait", "super", "nickel", "top", "ok", "daccord"}
 STATUS_TEXT = {
     Status.INCOMPLETE: "INCOMPLET : au moins un problème bloquant",
+    Status.BLOCKED: "BLOQUÉ : une anomalie empêche la validation",
     Status.READY_FOR_REVIEW: "complet selon les contrôles automatiques, en attente de validation par un responsable",
     Status.APPROVED: "validé par un responsable",
 }

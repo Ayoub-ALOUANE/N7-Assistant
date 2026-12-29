@@ -5,6 +5,7 @@ import threading
 
 from fastapi import FastAPI
 
+from app.api.auth import router as auth_router
 from app.api.routes import router
 from app.api.voice import router as voice_router
 
@@ -50,5 +51,6 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="N7-Assistant API", version="0.1.0", lifespan=lifespan)
+app.include_router(auth_router)
 app.include_router(router)
 app.include_router(voice_router)

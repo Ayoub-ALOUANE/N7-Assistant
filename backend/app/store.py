@@ -3,6 +3,7 @@ Move to PostgreSQL later by keeping the same four methods."""
 import os
 import sqlite3
 from contextlib import closing
+from datetime import datetime, timezone
 from pathlib import Path
 from threading import RLock
 from uuid import uuid4
@@ -23,12 +24,16 @@ class ApplicationStore:
             connection.execute("PRAGMA secure_delete = ON")
             return connection.execute(sql, parameters).fetchall()
 
-    def create(self, procedure_id: str) -> Application:
-        application = Application(id=uuid4().hex, procedure_id=procedure_id)
-        self.save(application)
+    def create(self, procedure_id: str, owner: str | None = None) -> Application:
+        now = datetime.now(timezone.utc)
+        application = Application(id=uuid4().hex, procedure_id=procedure_id, owner=owner,
+                                  created_at=now, updated_at=now)
+        self.save(application, touch=False)
         return application
 
-    def save(self, application: Application) -> None:
+    def save(self, application: Application, *, touch: bool = True) -> None:
+        if touch:
+            application.updated_at = datetime.now(timezone.utc)
         self._run(
             "INSERT OR REPLACE INTO applications VALUES (?, ?)",
             (application.id, application.model_dump_json()),
@@ -37,6 +42,16 @@ class ApplicationStore:
     def get(self, application_id: str) -> Application | None:
         rows = self._run("SELECT data FROM applications WHERE id = ?", (application_id,))
         return Application.model_validate_json(rows[0][0]) if rows else None
+
+    def list(self) -> list[Application]:
+        rows = self._run("SELECT data FROM applications")
+        applications = [Application.model_validate_json(row[0]) for row in rows]
+        # Legacy records without a creation date follow dated records.
+        return sorted(applications, key=lambda a: (
+            a.created_at is None,
+            a.created_at.timestamp() if a.created_at else 0,
+            a.id,
+        ))
 
     def delete(self, application_id: str) -> None:
         self._run("DELETE FROM applications WHERE id = ?", (application_id,))

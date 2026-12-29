@@ -13,7 +13,8 @@ from app.contracts import (
 )
 from app.text import normalize
 
-IDENTITY_FIELDS = ("nom", "prenom")
+IDENTITY_FIELDS = ("nom", "prenom", "numero_cin", "date_naissance")
+MAX_NON_BLOCKING_INCONSISTENT_FIELDS = 2
 
 
 def validate(application: Application, procedure: dict, today: date) -> ValidationReport:
@@ -34,7 +35,7 @@ def validate(application: Application, procedure: dict, today: date) -> Validati
             ))
             continue
         for name in rule.get("required_fields", []):
-            if name not in document.fields:
+            if name not in document.fields or not document.fields[name].value.strip():
                 issues.append(Issue(
                     code="MISSING_FIELD", severity=Severity.ERROR, document_type=doc_type,
                     field=name, message=f"Champ « {name} » introuvable dans : {rule['label']}.",
@@ -62,7 +63,10 @@ def validate(application: Application, procedure: dict, today: date) -> Validati
                 message=f"{document.filename} : {warning}",
             ))
 
-    issues.extend(_check_consistency(application))
+    issues.extend(_check_consistency(application, procedure.get("consistency_fields", IDENTITY_FIELDS)))
+    if application.blocked_reason:
+        issues.append(Issue(code="REVIEWER_BLOCK", severity=Severity.ERROR,
+                            message=f"Dossier bloqué par le validateur : {application.blocked_reason}"))
     seen: set[tuple[str, DocumentType | None, str | None, str]] = set()
     unique_issues: list[Issue] = []
     for issue in issues:
@@ -72,8 +76,10 @@ def validate(application: Application, procedure: dict, today: date) -> Validati
             unique_issues.append(issue)
     issues = unique_issues
 
-    blocking = any(i.severity == Severity.ERROR for i in issues)
-    if blocking:
+    errors = [i for i in issues if i.severity == Severity.ERROR]
+    if any(i.code not in {"MISSING_DOCUMENT", "MISSING_FIELD"} for i in errors):
+        status = Status.BLOCKED
+    elif errors:
         status = Status.INCOMPLETE
     elif application.approved_by:
         status = Status.APPROVED
@@ -87,6 +93,10 @@ def validate(application: Application, procedure: dict, today: date) -> Validati
         issues=issues,
         form=_prefill(application, procedure),
         approved_by=application.approved_by,
+        blocked_by=application.blocked_by,
+        blocked_reason=application.blocked_reason,
+        created_at=application.created_at,
+        updated_at=application.updated_at,
     )
 
 
@@ -109,26 +119,36 @@ def _check_age(rule: dict, doc_type: DocumentType, raw: str, today: date) -> lis
     )]
 
 
-def _check_consistency(application: Application) -> list[Issue]:
-    issues = []
-    for name in IDENTITY_FIELDS:
-        values = {
-            normalize(d.fields[name].value): d.fields[name].value
-            for d in application.documents
-            if name in d.fields
-        }
+def _check_consistency(application: Application, fields: tuple[str, ...] | list[str]) -> list[Issue]:
+    # Count distinct fields, even when a field differs in several documents.
+    names = dict.fromkeys("numero_cin" if name == "cin" else name for name in (*fields, "numero_cin"))
+    conflicts: dict[str, dict[str, str]] = {}
+    for name in names:
+        values = {}
+        for document in application.documents:
+            aliases = ("numero_cin", "cin") if name == "numero_cin" else (name,)
+            for alias in aliases:
+                field = document.fields.get(alias)
+                if field and field.value.strip():
+                    values[normalize(field.value)] = field.value
         if len(values) > 1:
-            issues.append(Issue(
-                code="INCONSISTENT_FIELD", severity=Severity.WARNING, field=name,
-                message=f"Valeurs différentes pour « {name} » : {', '.join(values.values())}.",
-            ))
-    return issues
+            conflicts[name] = values
+    too_many = len(conflicts) > MAX_NON_BLOCKING_INCONSISTENT_FIELDS
+    return [Issue(
+        code="INCONSISTENT_FIELD",
+        severity=Severity.ERROR if too_many or name == "numero_cin" else Severity.WARNING,
+        field=name,
+        message=f"Valeurs différentes pour « {name} » : {', '.join(values.values())}.",
+    ) for name, values in conflicts.items()]
 
 
 def _prefill(application: Application, procedure: dict) -> dict[str, str]:
     form = {name: "" for name in procedure["form_fields"]}
     for document in application.documents:
         for name, field in document.fields.items():
-            if name in form and not form[name]:
+            if name in form and not form[name] and field.value.strip():
                 form[name] = field.value
+    for name, value in application.form_overrides.items():
+        if name in form:
+            form[name] = value
     return form
