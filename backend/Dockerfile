@@ -16,6 +16,9 @@ RUN if [ "$INSTALL_AI" = "true" ]; then \
       && pip install -r requirements-docker.txt ; \
     fi
 
+# Installed in a separate later layer so PyTorch is not reinstalled.
+RUN pip install "psycopg[binary]>=3.2,<4"
+
 COPY backend/app ./app
 COPY backend/scripts ./scripts
 COPY backend/tests ./tests

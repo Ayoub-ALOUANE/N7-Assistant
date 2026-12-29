@@ -3,6 +3,7 @@
 #   docker compose --profile document-ai up --build    + service document_ai
 # Documentation : docs/docker.md
 include:
+  - compose/postgres.yml
   - compose/backend.yml
   - compose/frontend.yml
   - compose/chroma.yml

@@ -4,15 +4,15 @@ import { api, setAuthToken, setUnauthorizedHandler } from "./api";
 import { readSession, saveSession, type Session } from "./auth";
 import Avatar from "./components/Avatar";
 import Chat, { type Message } from "./components/Chat";
-import Checklist from "./components/Checklist";
+import Checklist, { statusLabels } from "./components/Checklist";
 import DocumentViewer, { type LoadedDocument } from "./components/DocumentViewer";
 import LoginPage from "./components/LoginPage";
+import StepProgress, { type StudentStep } from "./components/StepProgress";
 import StudentTracking from "./components/StudentTracking";
 import ValidatorWorkspace from "./components/ValidatorWorkspace";
-import { readHistory, saveHistory } from "./studentHistory";
 import { blockedDataMessage, modificationLockMessage } from "./reportStatus";
 import { useSpeech, type AvatarState } from "./hooks/useSpeech";
-import type { Procedure, Report, User } from "./types";
+import type { Application, Procedure, Report, User } from "./types";
 
 const STATUS = { idle: "Disponible", listening: "Je vous écoute", thinking: "Un instant…", speaking: "Je vous réponds" };
 
@@ -51,8 +51,28 @@ export default function App() {
     return () => { active = false; };
   }, []);
 
+  async function demoLogin() {
+    const result = await api.demoLogin();
+    const next: Session = { token: result.token, user: result.user };
+    setAuthToken(next.token);
+    saveSession(next);
+    setSession(next);
+    setNotice("");
+  }
+
   async function login(username: string, password: string) {
-    const result = await api.login(username, password);
+    const demoToken = session?.user.is_demo ? session.token : undefined;
+    const result = await api.login(username, password, demoToken);
+    const next: Session = { token: result.token, user: result.user };
+    setAuthToken(next.token);
+    saveSession(next);
+    setSession(next);
+    setNotice("");
+  }
+
+  async function register(username: string, displayName: string, password: string) {
+    const demoToken = session?.user.is_demo ? session.token : undefined;
+    const result = await api.register(username, displayName, password, demoToken);
     const next: Session = { token: result.token, user: result.user };
     setAuthToken(next.token);
     saveSession(next);
@@ -72,16 +92,37 @@ export default function App() {
     setNotice("");
   }
 
-  if (!session) return <LoginPage onLogin={login} notice={notice} />;
-  return <Workspace key={session.user.username} user={session.user} onLogout={logout} />;
+  if (!session) return <LoginPage onDemoLogin={demoLogin} onLogin={login} onRegister={register} notice={notice} />;
+  return (
+    <Workspace
+      key={`${session.user.username}-${session.user.is_demo ? "demo" : "real"}`}
+      user={session.user}
+      onLogout={logout}
+      onConvertLogin={login}
+      onConvertRegister={register}
+    />
+  );
 }
 
-function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
+function Workspace({
+  user,
+  onLogout,
+  onConvertLogin,
+  onConvertRegister,
+}: {
+  user: User;
+  onLogout: () => void;
+  onConvertLogin: (username: string, password: string) => Promise<void>;
+  onConvertRegister: (username: string, displayName: string, password: string) => Promise<void>;
+}) {
   const isStudent = user.role === "student";
-  const [studentView, setStudentView] = useState<"prepare" | "tracking">(
-    () => readHistory().length ? "tracking" : "prepare",
-  );
-  const [history, setHistory] = useState<string[]>(readHistory);
+  const isDemo = Boolean(user.is_demo);
+  const [studentView, setStudentView] = useState<"prepare" | "tracking">("tracking");
+  const [step, setStep] = useState<StudentStep>(1);
+  const [assistantOpen, setAssistantOpen] = useState(false);
+  const [authPromptOpen, setAuthPromptOpen] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [applications, setApplications] = useState<Application[]>([]);
   const [procedures, setProcedures] = useState<Procedure[]>([]);
   const [procedureId, setProcedureId] = useState("");
   const [applicationId, setApplicationId] = useState("");
@@ -104,9 +145,18 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
 
   useEffect(() => {
     api.procedures().then(setProcedures).catch(fail);
-  }, []);
+    if (isStudent) {
+      api.applications().then((items) => {
+        setApplications(items);
+        if (items.length === 0) setStudentView("prepare");
+      }).catch(fail);
+    }
+  }, [isStudent]);
 
-  useEffect(() => { saveHistory(history); }, [history]);
+  const refreshApplications = () => {
+    if (!isStudent) return Promise.resolve();
+    return api.applications().then(setApplications).catch(fail);
+  };
 
   useEffect(() => {
     let active = true;
@@ -118,15 +168,21 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
   }, [isStudent, applicationId]);
 
   async function start(id: string) {
+    const existing = applications.find((item) => item.procedure_id === id);
+    if (existing) {
+      await editApplication(existing.id);
+      return;
+    }
     try {
       setError("");
       const application = await api.createApplication(id);
-      setHistory((ids) => ids.includes(application.id) ? ids : [...ids, application.id]);
+      await refreshApplications();
       setProcedureId(id);
       setApplicationId(application.id);
       setDocuments([]);
       setMessages([]);
       setReport(await api.report(application.id));
+      setStep(2);
       say("Bonjour ! Veuillez importer vos documents.");
     } catch (cause) {
       fail(cause);
@@ -147,6 +203,7 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
   function newApplication() {
     clearApplication();
     setError("");
+    setStep(1);
     setStudentView("prepare");
   }
 
@@ -167,6 +224,7 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
       setDocuments(application.documents.map((result) => ({ result, url: null })));
       setMessages([]);
       setReport(currentReport);
+      setStep(application.documents.length > 0 ? 3 : 2);
       setStudentView("prepare");
     } catch (cause) {
       fail(cause);
@@ -181,7 +239,7 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
     setError("");
     try {
       await api.deleteApplication(id);
-      setHistory((ids) => ids.filter((item) => item !== id));
+      setApplications((items) => items.filter((item) => item.id !== id));
       if (id === applicationId) clearApplication();
       return true;
     } catch (cause) {
@@ -194,6 +252,7 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
 
   async function upload(files: FileList) {
     setError("");
+    setUploading(true);
     setAvatar("thinking");
     const failures: string[] = [];
     for (const file of Array.from(files)) {
@@ -211,9 +270,8 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
         failures.push(`${file.name} : ${cause instanceof Error ? cause.message : String(cause)}`);
       }
     }
+    setUploading(false);
     try {
-      // Always refresh the report so the checklist reflects documents uploaded
-      // before a possible rejection.
       const next = await api.report(applicationId);
       setReport(next);
       if (failures.length) {
@@ -284,6 +342,7 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
         updated[updated.length - 1] = { from: "assistant", text: reply.answer, source };
         return updated;
       });
+      setAvatar("idle");
       void speech.speak(reply.answer);
     } catch (cause) {
       fail(cause);
@@ -321,116 +380,438 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
   const statusNotice = lockMessage ?? blockedNotice;
   const canModify = lockMessage === null;
   return (
-    <main className="mx-auto max-w-6xl p-4">
-      <header className="mb-5 flex flex-wrap items-center gap-3">
-        <h1 className="mr-auto text-3xl font-extrabold">N7-Assistant</h1>
-        {isStudent && (
-          <>
-            <button
-              className={`btn ${studentView === "tracking" ? "primary" : ""}`}
-              aria-pressed={studentView === "tracking"}
-              onClick={() => setStudentView("tracking")}
-            >
-              Mes dossiers
-            </button>
-            <button className="btn" onClick={newApplication}>Nouveau dossier</button>
-            {studentView === "prepare" && (
-              <>
-                <select value={procedureId} onChange={(e) => start(e.target.value)} className="btn">
-                  <option value="" disabled>Choisir une démarche</option>
-                  {procedures.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
-                </select>
-                <button onClick={speech.toggleMute} className="btn">
-                  {speech.muted ? "Activer le son" : "Couper le son"}
-                </button>
-              </>
-            )}
-          </>
-        )}
-        <span className="rounded-full bg-white px-3 py-1.5 text-sm font-semibold">
-          {isStudent ? "Espace étudiant" : "Espace validateur"} · {user.display_name}
-        </span>
-        <button className="btn" onClick={onLogout}>Se déconnecter</button>
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2.5 px-4 py-3">
+          <span className="mr-auto text-xl font-extrabold tracking-tight">N7-Assistant</span>
+          {isStudent && (
+            <nav aria-label="Navigation étudiant" className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                className={`btn text-sm ${studentView === "tracking" ? "primary" : ""}`}
+                aria-pressed={studentView === "tracking"}
+                onClick={() => setStudentView("tracking")}
+              >
+                Mes dossiers
+              </button>
+              <button type="button" className="btn text-sm" onClick={newApplication}>
+                Nouveau dossier
+              </button>
+              <button
+                type="button"
+                className={`btn text-sm ${assistantOpen ? "accent" : ""}`}
+                aria-expanded={assistantOpen}
+                onClick={() => setAssistantOpen((open) => !open)}
+              >
+                {assistantOpen ? "Fermer l’assistant" : "Assistant"}
+              </button>
+            </nav>
+          )}
+          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+            {isDemo ? "Démonstration uniquement" : isStudent ? "Étudiant" : "Validateur"} · {user.display_name}
+          </span>
+          <button type="button" className="btn text-sm" onClick={onLogout}>
+            {isDemo ? "Quitter la démo" : "Se déconnecter"}
+          </button>
+        </div>
       </header>
 
-      {error && <p role="alert" className="mb-4 rounded-xl bg-red-100 p-3 text-red-900">{error}</p>}
+      <main className="mx-auto max-w-6xl p-4 sm:p-6">
+        {isDemo && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-950">
+            <span>
+              <strong>Mode démonstration uniquement :</strong> vos données ne sont pas enregistrées en base de données. Si vous quittez sans vous connecter, elles disparaîtront.
+            </span>
+            <button
+              type="button"
+              onClick={() => setAuthPromptOpen(true)}
+              className="btn accent px-3 py-1 text-xs"
+            >
+              Se connecter pour sauvegarder
+            </button>
+          </div>
+        )}
+        {error && <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-900">{error}</p>}
 
-      {!isStudent && <ValidatorWorkspace procedures={procedures} />}
-      {isStudent && studentView === "tracking" && (
-        <StudentTracking
-          ids={history}
-          procedures={procedures}
-          onEdit={editApplication}
-          onDelete={removeApplication}
-        />
-      )}
-      {isStudent && studentView === "prepare" && (
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-          <section className="space-y-3 lg:sticky lg:top-4">
-            <div className="stage mx-auto max-w-md"><Avatar state={avatar} mouth={speech.mouth} cue={speech.cue} /></div>
-            <p aria-live="polite" className="text-center font-semibold">{STATUS[avatar]}</p>
-            {applicationId
-              ? <Chat messages={messages} onAsk={ask} listening={avatar === "listening"} onListen={() => speech.listen(ask)} />
-              : <p className="text-center">Choisissez une démarche pour commencer l’échange.</p>}
-          </section>
-          <div className="space-y-5">
-            <section className="panel space-y-3">
-              <h2 className="text-xl font-extrabold">Vos documents</h2>
-              {applicationId && canModify && (
-                <input
-                  key={applicationId}
-                  type="file"
-                  multiple
-                  accept=".txt,.pdf,.png,.jpg,.jpeg"
-                  className="w-full rounded-xl border-2 border-dashed border-teal-700 p-4"
-                  onChange={(e) => e.target.files && upload(e.target.files)}
+        {!isStudent && <ValidatorWorkspace procedures={procedures} />}
+        {isStudent && (
+          <div className={assistantOpen ? "grid items-start gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]" : "mx-auto max-w-3xl"}>
+            <div className="min-w-0">
+              {studentView === "tracking" && (
+                <StudentTracking
+                  ids={applications.map((a) => a.id)}
+                  procedures={procedures}
+                  onStartNew={newApplication}
+                  onEdit={editApplication}
+                  onDelete={removeApplication}
                 />
               )}
-              {statusNotice && (
-                <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-                  {statusNotice}
-                </p>
-              )}
-              <DocumentViewer
-                documents={documents}
-                issues={report?.issues ?? []}
-                onChangeType={canModify ? reclassify : undefined}
-                onSaveFields={canModify ? saveFields : undefined}
-                onRemove={canModify ? removeDocument : undefined}
-              />
-            </section>
-            <section className="panel space-y-3">
-              <h2 className="text-xl font-extrabold">Votre dossier</h2>
-              {report && (
-                <>
-                  <Checklist
-                    report={report}
-                    applicationId={applicationId}
-                    onSaveForm={canModify ? saveForm : undefined}
+              {studentView === "prepare" && (
+                <div className="space-y-5">
+                  <StepProgress
+                    current={step}
+                    maxReached={applicationId ? (documents.length > 0 ? 5 : 2) : 1}
+                    onSelect={(s) => {
+                      if (s === 5) setStudentView("tracking");
+                      else setStep(s);
+                    }}
                   />
-                  <div className="flex flex-wrap gap-2 pt-2">
-                    <button
-                      type="button"
-                      className="btn primary"
-                      onClick={() => setStudentView("tracking")}
-                    >
-                      Consulter le suivi de mes dossiers
+
+                  <div className="space-y-4">
+                    {step === 1 && (
+                      <section className="panel space-y-4">
+                        <div className="space-y-1">
+                          <h1 className="text-2xl font-extrabold">1. Choisissez votre démarche</h1>
+                          <p className="text-sm text-slate-600">
+                            Sélectionnez la procédure administrative pour afficher la liste des pièces demandées.
+                          </p>
+                        </div>
+                        {procedures.length === 0 ? (
+                          <p className="text-sm text-slate-500">Chargement des démarches…</p>
+                        ) : (
+                          <div className="grid gap-3 sm:grid-cols-2">
+                            {procedures.map((p) => {
+                              const existing = applications.find((a) => a.procedure_id === p.id);
+                              return (
+                                <button
+                                  key={p.id}
+                                  type="button"
+                                  onClick={() => start(p.id)}
+                                  className={`rounded-2xl border p-4 text-left transition ${
+                                    procedureId === p.id
+                                      ? "border-teal-700 bg-teal-50"
+                                      : "border-slate-200 bg-white hover:border-teal-600"
+                                  }`}
+                                >
+                                  <div className="flex items-start justify-between gap-2">
+                                    <span className="block font-bold text-slate-900">{p.title}</span>
+                                    {existing && (
+                                      <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                                        {statusLabels[existing.status]}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <span className="mt-1 block text-xs font-semibold text-teal-700">
+                                    {existing ? "Ouvrir mon dossier existant" : "Commencer cette démarche"}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </section>
+                    )}
+
+                    {step === 2 && (
+                      <section className="panel space-y-4">
+                        <div className="space-y-1">
+                          <h1 className="text-2xl font-extrabold">2. Ajoutez vos documents</h1>
+                          <p className="text-sm text-slate-600">
+                            Importez vos pièces ou prenez une photo nette avec votre caméra.
+                          </p>
+                        </div>
+                        {report && (
+                          <ul className="grid gap-2 sm:grid-cols-2">
+                            {report.checklist.map((item) => (
+                              <li
+                                key={item.document_type}
+                                className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-sm ${
+                                  item.provided
+                                    ? "border-teal-200 bg-teal-50 text-teal-900"
+                                    : "border-slate-200 bg-slate-50 text-slate-700"
+                                }`}
+                              >
+                                <span>{item.provided ? "✅" : "⬜"}</span>
+                                <span className="font-semibold">{item.label}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        {canModify && (
+                          <div className="space-y-2">
+                            <label className="block cursor-pointer rounded-2xl border-2 border-dashed border-teal-700 bg-teal-50/40 p-5 text-center hover:bg-teal-50">
+                              <span className="block font-bold text-teal-900">
+                                {uploading ? "Analyse des documents en cours…" : "Importer ou photographier vos pièces"}
+                              </span>
+                              <span className="mt-1 block text-xs text-slate-600">
+                                Formats acceptés : PDF, PNG, JPG, TXT
+                              </span>
+                              <input
+                                key={applicationId}
+                                type="file"
+                                multiple
+                                accept=".txt,.pdf,.png,.jpg,.jpeg"
+                                capture="environment"
+                                disabled={uploading}
+                                className="sr-only"
+                                onChange={(e) => e.target.files && upload(e.target.files)}
+                              />
+                            </label>
+                          </div>
+                        )}
+                        {documents.length > 0 && (
+                          <p className="text-sm font-semibold text-teal-800">
+                            {documents.length} document{documents.length > 1 ? "s" : ""} importé{documents.length > 1 ? "s" : ""}.
+                          </p>
+                        )}
+                        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                          <button type="button" className="btn" onClick={() => setStep(1)}>
+                            Retour
+                          </button>
+                          <button
+                            type="button"
+                            disabled={documents.length === 0 || uploading}
+                            className="btn primary"
+                            onClick={() => setStep(3)}
+                          >
+                            Vérifier mon dossier
+                          </button>
+                        </div>
+                      </section>
+                    )}
+
+                    {step === 3 && (
+                      <section className="panel space-y-4">
+                        <div className="space-y-1">
+                          <h1 className="text-2xl font-extrabold">3. Vérifiez et corrigez</h1>
+                          <p className="text-sm text-slate-600">
+                            Contrôlez les informations lues sur vos pièces et corrigez si besoin.
+                          </p>
+                        </div>
+                        {statusNotice && (
+                          <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                            {statusNotice}
+                          </p>
+                        )}
+                        {report && report.issues.length > 0 && (
+                          <ul className="space-y-1.5 rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-sm">
+                            {report.issues.map((issue, i) => (
+                              <li key={i} className={issue.severity === "error" ? "font-semibold text-red-800" : "text-amber-900"}>
+                                • {issue.message}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        <DocumentViewer
+                          documents={documents}
+                          issues={report?.issues ?? []}
+                          onChangeType={canModify ? reclassify : undefined}
+                          onSaveFields={canModify ? saveFields : undefined}
+                          onRemove={canModify ? removeDocument : undefined}
+                          hideRawOcr={true}
+                        />
+                        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                          <button type="button" className="btn" onClick={() => setStep(2)}>
+                            Retour aux documents
+                          </button>
+                          <button type="button" className="btn primary" onClick={() => setStep(4)}>
+                            Préparer l’envoi
+                          </button>
+                        </div>
+                      </section>
+                    )}
+
+                    {step === 4 && report && (
+                      <section className="panel space-y-4">
+                        <div className="space-y-1">
+                          <h1 className="text-2xl font-extrabold">4. Récapitulatif avant envoi</h1>
+                          <p className="text-sm text-slate-600">
+                            Vérifiez votre formulaire prérempli puis passez au suivi pour suivre la validation.
+                          </p>
+                        </div>
+                        <Checklist
+                          report={report}
+                          applicationId={applicationId}
+                          onSaveForm={canModify ? saveForm : undefined}
+                        />
+                        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                          <div className="flex flex-wrap gap-2">
+                            <button type="button" className="btn" onClick={() => setStep(3)}>
+                              Retour
+                            </button>
+                            <button
+                              type="button"
+                              disabled={deletingId === applicationId}
+                              onClick={() => removeApplication(applicationId)}
+                              className="btn border-red-300 text-red-700"
+                            >
+                              {deletingId === applicationId ? "Suppression…" : "Supprimer mes données"}
+                            </button>
+                          </div>
+                          <button
+                            type="button"
+                            className="btn primary"
+                            onClick={() => {
+                              if (isDemo) setAuthPromptOpen(true);
+                              else setStudentView("tracking");
+                            }}
+                          >
+                            {isDemo ? "Se connecter pour envoyer" : "Terminer et suivre mon dossier"}
+                          </button>
+                        </div>
+                      </section>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {assistantOpen && (
+              <aside
+                aria-label="Assistant N7"
+                className="panel space-y-3 lg:sticky lg:top-20"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-slate-900">Assistant N7</span>
+                  <div className="flex items-center gap-2">
+                    <button type="button" onClick={speech.toggleMute} className="btn px-3 py-1 text-xs">
+                      {speech.muted ? "Activer le son" : "Couper le son"}
                     </button>
                     <button
                       type="button"
-                      disabled={deletingId === applicationId}
-                      onClick={() => removeApplication(applicationId)}
-                      className="btn border border-red-700 text-red-700 disabled:opacity-50"
+                      aria-label="Fermer l’assistant"
+                      onClick={() => setAssistantOpen(false)}
+                      className="btn px-2.5 py-1 text-xs"
                     >
-                      {deletingId === applicationId ? "Suppression…" : "Supprimer le dossier"}
+                      ✕
                     </button>
                   </div>
-                </>
-              )}
-            </section>
+                </div>
+                <div className="stage mx-auto max-w-[240px]">
+                  <Avatar state={avatar} mouth={speech.mouth} cue={speech.cue} />
+                </div>
+                <p aria-live="polite" className="text-center text-sm font-semibold">{STATUS[avatar]}</p>
+                {procedureId ? (
+                  <Chat
+                    messages={messages}
+                    onAsk={ask}
+                    listening={avatar === "listening"}
+                    micLevel={speech.micLevel}
+                    onListen={() => speech.listen(ask)}
+                  />
+                ) : (
+                  <p className="rounded-xl bg-slate-50 p-3 text-center text-sm text-slate-600">
+                    Démarrez ou ouvrez un dossier pour poser vos questions à l’assistant.
+                  </p>
+                )}
+              </aside>
+            )}
           </div>
-        </div>
+        )}
+      </main>
+      {isDemo && authPromptOpen && (
+        <DemoConvertModal
+          onClose={() => setAuthPromptOpen(false)}
+          onLogin={onConvertLogin}
+          onRegister={onConvertRegister}
+        />
       )}
-    </main>
+    </div>
+  );
+}
+
+function DemoConvertModal({
+  onClose,
+  onLogin,
+  onRegister,
+}: {
+  onClose: () => void;
+  onLogin: (username: string, password: string) => Promise<void>;
+  onRegister: (username: string, displayName: string, password: string) => Promise<void>;
+}) {
+  const [mode, setMode] = useState<"register" | "login">("register");
+  const [username, setUsername] = useState("");
+  const [displayName, setDisplayName] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setBusy(true);
+    try {
+      if (mode === "register") {
+        if (!displayName.trim() || !username.trim() || password.length < 6) {
+          throw new Error("Nom complet, identifiant (min. 3 caractères) et mot de passe (min. 6 caractères) requis.");
+        }
+        await onRegister(username.trim(), displayName.trim(), password);
+      } else {
+        if (!username.trim() || !password) {
+          throw new Error("Identifiant et mot de passe requis.");
+        }
+        await onLogin(username.trim(), password);
+      }
+      onClose();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+      <div className="panel w-full max-w-md space-y-4">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <h2 className="text-xl font-extrabold">Enregistrer votre dossier</h2>
+            <p className="text-xs text-slate-600">
+              Votre dossier de démonstration sera transféré vers votre compte personnel.
+            </p>
+          </div>
+          <button type="button" onClick={onClose} className="btn px-2.5 py-1 text-xs">✕</button>
+        </div>
+        <div className="flex gap-2 rounded-full bg-slate-100 p-1">
+          <button
+            type="button"
+            onClick={() => { setMode("register"); setError(""); }}
+            className={`flex-1 rounded-full py-1.5 text-sm font-semibold ${mode === "register" ? "bg-white shadow-xs" : "text-slate-600"}`}
+          >
+            Créer un compte
+          </button>
+          <button
+            type="button"
+            onClick={() => { setMode("login"); setError(""); }}
+            className={`flex-1 rounded-full py-1.5 text-sm font-semibold ${mode === "login" ? "bg-white shadow-xs" : "text-slate-600"}`}
+          >
+            Se connecter
+          </button>
+        </div>
+        {error && <p role="alert" className="rounded-xl bg-red-50 p-2.5 text-xs text-red-800">{error}</p>}
+        <form onSubmit={handleSubmit} className="space-y-3">
+          {mode === "register" && (
+            <label className="grid gap-1 text-sm font-semibold">
+              Nom complet
+              <input
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                className="rounded-xl border border-slate-300 px-3 py-2 font-normal"
+              />
+            </label>
+          )}
+          <label className="grid gap-1 text-sm font-semibold">
+            Identifiant
+            <input
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              className="rounded-xl border border-slate-300 px-3 py-2 font-normal"
+            />
+          </label>
+          <label className="grid gap-1 text-sm font-semibold">
+            Mot de passe
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="rounded-xl border border-slate-300 px-3 py-2 font-normal"
+            />
+          </label>
+          <button type="submit" disabled={busy} className="btn primary w-full">
+            {busy ? "Enregistrement…" : mode === "register" ? "Créer mon compte et enregistrer" : "Se connecter et enregistrer"}
+          </button>
+        </form>
+      </div>
+    </div>
   );
 }

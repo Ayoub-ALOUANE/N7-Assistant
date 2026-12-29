@@ -15,6 +15,7 @@ services:
       OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
       N7_DATA_DIR: /srv/data
       N7_DB: /srv/var/n7.db
+      DATABASE_URL: ${DATABASE_URL:-postgresql://n7:n7@postgres:5432/n7}
       ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
       ELEVENLABS_VOICE_ID: ${ELEVENLABS_VOICE_ID:-}
       EDGE_VOICE: ${EDGE_VOICE:-}
@@ -32,8 +33,12 @@ services:
       - n7-db:/srv/var
       - hf-cache:/cache/huggingface
     depends_on:
-      - chroma
-      - ollama
+      postgres:
+        condition: service_healthy
+      chroma:
+        condition: service_started
+      ollama:
+        condition: service_started
     restart: unless-stopped
 
 volumes:
