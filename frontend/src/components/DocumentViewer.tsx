@@ -21,6 +21,23 @@ const EXPECTED_FIELDS: Record<string, string[]> = {
   CONVENTION_STAGE: ["nom", "prenom", "entreprise"],
 };
 
+const DOCUMENT_TYPE_LABELS: Record<string, string> = Object.fromEntries(
+  DOCUMENT_TYPES.map((t) => [t.value, t.label]),
+);
+
+const FIELD_LABELS: Record<string, string> = {
+  nom: "Nom",
+  prenom: "Prénom",
+  date_naissance: "Date de naissance",
+  numero_cin: "Numéro CIN",
+  etablissement: "Établissement",
+  revenu_annuel: "Revenu annuel",
+  date_emission: "Date d’émission",
+  moyenne: "Moyenne",
+  intitule_diplome: "Intitulé du diplôme",
+  entreprise: "Entreprise",
+};
+
 export interface LoadedDocument {
   result: ExtractionResult;
   url: string | null; // local preview, null for documents reloaded from the server
@@ -33,11 +50,19 @@ interface Props {
   onChangeType?: (doc: LoadedDocument, chosenType: string) => void;
   onSaveFields?: (documentId: string, fields: Record<string, string>) => Promise<void> | void;
   onRemove?: (documentId: string) => void;
+  hideRawOcr?: boolean;
 }
 
-export default function DocumentViewer({ documents, issues, onChangeType, onSaveFields, onRemove }: Props) {
+export default function DocumentViewer({
+  documents,
+  issues,
+  onChangeType,
+  onSaveFields,
+  onRemove,
+  hideRawOcr = false,
+}: Props) {
   if (documents.length === 0) {
-    return <p className="text-slate-500">Aucun document importé.</p>;
+    return <p className="text-sm text-slate-500">Aucun document importé pour le moment.</p>;
   }
   return (
     <div className="space-y-4">
@@ -49,6 +74,7 @@ export default function DocumentViewer({ documents, issues, onChangeType, onSave
           onChangeType={onChangeType}
           onSaveFields={onSaveFields}
           onRemove={onRemove}
+          hideRawOcr={hideRawOcr}
         />
       ))}
     </div>
@@ -61,12 +87,14 @@ function Card({
   onChangeType,
   onSaveFields,
   onRemove,
+  hideRawOcr,
 }: {
   document: LoadedDocument;
   issues: Issue[];
   onChangeType?: (doc: LoadedDocument, chosenType: string) => void;
   onSaveFields?: (documentId: string, fields: Record<string, string>) => Promise<void> | void;
   onRemove?: (documentId: string) => void;
+  hideRawOcr: boolean;
 }) {
   const { result, url } = document;
   const [selected, setSelected] = useState("");
@@ -92,17 +120,20 @@ function Card({
   const box = result.fields[selected]?.box;
 
   return (
-    <article className="rounded-lg border p-3">
+    <article className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold">
-          {result.document_type} · {Math.round(result.confidence * 100)} %
-        </h3>
+        <div>
+          <h3 className="font-bold text-slate-900">
+            {DOCUMENT_TYPE_LABELS[result.document_type] ?? result.document_type}
+          </h3>
+          <p className="text-xs text-slate-500">{result.filename}</p>
+        </div>
         {onChangeType && document.file && (
           <select
             aria-label="Type de document"
             value={result.document_type}
             onChange={(e) => onChangeType(document, e.target.value)}
-            className="rounded border px-2 py-1 text-sm"
+            className="rounded-xl border border-slate-300 bg-white px-2.5 py-1 text-sm"
           >
             {DOCUMENT_TYPES.map((t) => (
               <option key={t.value} value={t.value}>{t.label}</option>
@@ -110,9 +141,8 @@ function Card({
           </select>
         )}
       </div>
-      <p className="text-sm text-slate-500">{result.filename}</p>
       {onRemove && (
-        <button type="button" className="text-sm underline" onClick={() => onRemove(result.document_id)}>
+        <button type="button" className="mt-1 text-xs text-red-700 underline" onClick={() => onRemove(result.document_id)}>
           Retirer ce document
         </button>
       )}
@@ -162,11 +192,11 @@ function Card({
                 type="button"
                 onClick={() => setSelected(selected === name ? "" : name)}
                 aria-pressed={selected === name}
-                className="text-left text-slate-600"
+                className="text-left text-slate-700"
               >
-                {name}
+                {FIELD_LABELS[name] ?? name}
                 {needsCheck && (
-                  <span className="ml-1.5 rounded bg-amber-100 px-1 py-0.5 text-xs text-amber-800">à vérifier</span>
+                  <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-800">à vérifier</span>
                 )}
               </button>
               <input
@@ -213,7 +243,7 @@ function Card({
       {extraWarnings.map((warning) => (
         <p key={warning} className="text-sm text-amber-700">{warning}</p>
       ))}
-      {result.ocr_text && (
+      {!hideRawOcr && result.ocr_text && (
         <details className="mt-2 text-xs text-slate-600">
           <summary className="cursor-pointer font-semibold">Texte brut lu (OCR)</summary>
           <pre className="mt-1 max-h-32 overflow-auto whitespace-pre-wrap rounded bg-slate-50 p-2">{result.ocr_text}</pre>
