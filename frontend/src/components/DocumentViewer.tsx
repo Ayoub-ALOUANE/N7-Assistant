@@ -31,6 +31,8 @@ const FIELD_LABELS: Record<string, string> = {
   date_naissance: "Date de naissance",
   numero_cin: "Numéro CIN",
   etablissement: "Établissement",
+  annee_universitaire: "Année universitaire",
+  mention: "Mention",
   revenu_annuel: "Revenu annuel",
   date_emission: "Date d’émission",
   moyenne: "Moyenne",

@@ -14,6 +14,21 @@ export const statusLabels = {
   INCOMPLETE: "Incomplet", BLOCKED: "Bloqué", READY_FOR_REVIEW: "À valider", APPROVED: "Validé",
 };
 
+const FIELD_LABELS: Record<string, string> = {
+  nom: "Nom",
+  prenom: "Prénom",
+  date_naissance: "Date de naissance",
+  numero_cin: "Numéro CIN",
+  etablissement: "Établissement",
+  annee_universitaire: "Année universitaire",
+  mention: "Mention",
+  revenu_annuel: "Revenu annuel",
+  date_emission: "Date d’émission",
+  moyenne: "Moyenne",
+  intitule_diplome: "Intitulé du diplôme",
+  entreprise: "Entreprise",
+};
+
 export default function Checklist({ report, applicationId, onApprove, onSaveForm }: Props) {
   const [exportError, setExportError] = useState("");
 
@@ -53,7 +68,7 @@ export default function Checklist({ report, applicationId, onApprove, onSaveForm
       ) : (
         <dl className="grid gap-1 text-sm">
           {Object.entries(report.form).map(([name, value]) => (
-            <div key={name}><dt className="inline font-semibold">{name} </dt><dd className="inline">{value || "À compléter"}</dd></div>
+            <div key={name}><dt className="inline font-semibold">{FIELD_LABELS[name] ?? name} : </dt><dd className="inline">{value || "À compléter"}</dd></div>
           ))}
         </dl>
       )}
@@ -96,8 +111,8 @@ function FormEditor({ values, onSave }: {
       <h3 className="font-semibold">Formulaire prérempli</h3>
       {Object.entries(draft).map(([name, value]) => (
         <label key={name} className="grid gap-1 text-sm">
-          {name}
-          <input className="rounded border px-2 py-1" value={value}
+          <span className="font-semibold text-slate-700">{FIELD_LABELS[name] ?? name}</span>
+          <input className="rounded-xl border border-slate-300 px-3 py-1.5" value={value}
             placeholder="À compléter" onChange={(event) => setDraft({ ...draft, [name]: event.target.value })} />
         </label>
       ))}
