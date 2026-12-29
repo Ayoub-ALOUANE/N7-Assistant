@@ -321,116 +321,125 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
   const statusNotice = lockMessage ?? blockedNotice;
   const canModify = lockMessage === null;
   return (
-    <main className="mx-auto max-w-6xl p-4">
-      <header className="mb-5 flex flex-wrap items-center gap-3">
-        <h1 className="mr-auto text-3xl font-extrabold">N7-Assistant</h1>
-        {isStudent && (
-          <>
-            <button
-              className={`btn ${studentView === "tracking" ? "primary" : ""}`}
-              aria-pressed={studentView === "tracking"}
-              onClick={() => setStudentView("tracking")}
-            >
-              Mes dossiers
-            </button>
-            <button className="btn" onClick={newApplication}>Nouveau dossier</button>
-            {studentView === "prepare" && (
-              <>
-                <select value={procedureId} onChange={(e) => start(e.target.value)} className="btn">
-                  <option value="" disabled>Choisir une démarche</option>
-                  {procedures.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
-                </select>
-                <button onClick={speech.toggleMute} className="btn">
-                  {speech.muted ? "Activer le son" : "Couper le son"}
-                </button>
-              </>
-            )}
-          </>
-        )}
-        <span className="rounded-full bg-white px-3 py-1.5 text-sm font-semibold">
-          {isStudent ? "Espace étudiant" : "Espace validateur"} · {user.display_name}
-        </span>
-        <button className="btn" onClick={onLogout}>Se déconnecter</button>
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2.5 px-4 py-3">
+          <span className="mr-auto text-xl font-extrabold tracking-tight">N7-Assistant</span>
+          {isStudent && (
+            <nav aria-label="Navigation étudiant" className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                className={`btn text-sm ${studentView === "tracking" ? "primary" : ""}`}
+                aria-pressed={studentView === "tracking"}
+                onClick={() => setStudentView("tracking")}
+              >
+                Mes dossiers
+              </button>
+              <button type="button" className="btn text-sm" onClick={newApplication}>
+                Nouveau dossier
+              </button>
+            </nav>
+          )}
+          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+            {isStudent ? "Étudiant" : "Validateur"} · {user.display_name}
+          </span>
+          <button type="button" className="btn text-sm" onClick={onLogout}>
+            Se déconnecter
+          </button>
+        </div>
       </header>
 
-      {error && <p role="alert" className="mb-4 rounded-xl bg-red-100 p-3 text-red-900">{error}</p>}
+      <main className="mx-auto max-w-6xl p-4 sm:p-6">
+        {error && <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-900">{error}</p>}
 
-      {!isStudent && <ValidatorWorkspace procedures={procedures} />}
-      {isStudent && studentView === "tracking" && (
-        <StudentTracking
-          ids={history}
-          procedures={procedures}
-          onEdit={editApplication}
-          onDelete={removeApplication}
-        />
-      )}
-      {isStudent && studentView === "prepare" && (
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-          <section className="space-y-3 lg:sticky lg:top-4">
-            <div className="stage mx-auto max-w-md"><Avatar state={avatar} mouth={speech.mouth} cue={speech.cue} /></div>
-            <p aria-live="polite" className="text-center font-semibold">{STATUS[avatar]}</p>
-            {applicationId
-              ? <Chat messages={messages} onAsk={ask} listening={avatar === "listening"} onListen={() => speech.listen(ask)} />
-              : <p className="text-center">Choisissez une démarche pour commencer l’échange.</p>}
-          </section>
-          <div className="space-y-5">
-            <section className="panel space-y-3">
-              <h2 className="text-xl font-extrabold">Vos documents</h2>
-              {applicationId && canModify && (
-                <input
-                  key={applicationId}
-                  type="file"
-                  multiple
-                  accept=".txt,.pdf,.png,.jpg,.jpeg"
-                  className="w-full rounded-xl border-2 border-dashed border-teal-700 p-4"
-                  onChange={(e) => e.target.files && upload(e.target.files)}
-                />
-              )}
-              {statusNotice && (
-                <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-                  {statusNotice}
-                </p>
-              )}
-              <DocumentViewer
-                documents={documents}
-                issues={report?.issues ?? []}
-                onChangeType={canModify ? reclassify : undefined}
-                onSaveFields={canModify ? saveFields : undefined}
-                onRemove={canModify ? removeDocument : undefined}
-              />
-            </section>
-            <section className="panel space-y-3">
-              <h2 className="text-xl font-extrabold">Votre dossier</h2>
-              {report && (
-                <>
-                  <Checklist
-                    report={report}
-                    applicationId={applicationId}
-                    onSaveForm={canModify ? saveForm : undefined}
+        {!isStudent && <ValidatorWorkspace procedures={procedures} />}
+        {isStudent && studentView === "tracking" && (
+          <StudentTracking
+            ids={history}
+            procedures={procedures}
+            onEdit={editApplication}
+            onDelete={removeApplication}
+          />
+        )}
+        {isStudent && studentView === "prepare" && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <select value={procedureId} onChange={(e) => start(e.target.value)} className="btn text-sm">
+                <option value="" disabled>Choisir une démarche</option>
+                {procedures.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+              </select>
+              <button type="button" onClick={speech.toggleMute} className="btn text-sm">
+                {speech.muted ? "Activer le son" : "Couper le son"}
+              </button>
+            </div>
+            <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+              <section className="space-y-3 lg:sticky lg:top-20">
+                <div className="stage mx-auto max-w-md"><Avatar state={avatar} mouth={speech.mouth} cue={speech.cue} /></div>
+                <p aria-live="polite" className="text-center font-semibold">{STATUS[avatar]}</p>
+                {applicationId
+                  ? <Chat messages={messages} onAsk={ask} listening={avatar === "listening"} onListen={() => speech.listen(ask)} />
+                  : <p className="text-center text-slate-600">Choisissez une démarche pour commencer l’échange.</p>}
+              </section>
+              <div className="space-y-5">
+                <section className="panel space-y-3">
+                  <h2 className="text-xl font-extrabold">Vos documents</h2>
+                  {applicationId && canModify && (
+                    <input
+                      key={applicationId}
+                      type="file"
+                      multiple
+                      accept=".txt,.pdf,.png,.jpg,.jpeg"
+                      className="w-full rounded-xl border-2 border-dashed border-teal-700 p-4"
+                      onChange={(e) => e.target.files && upload(e.target.files)}
+                    />
+                  )}
+                  {statusNotice && (
+                    <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                      {statusNotice}
+                    </p>
+                  )}
+                  <DocumentViewer
+                    documents={documents}
+                    issues={report?.issues ?? []}
+                    onChangeType={canModify ? reclassify : undefined}
+                    onSaveFields={canModify ? saveFields : undefined}
+                    onRemove={canModify ? removeDocument : undefined}
                   />
-                  <div className="flex flex-wrap gap-2 pt-2">
-                    <button
-                      type="button"
-                      className="btn primary"
-                      onClick={() => setStudentView("tracking")}
-                    >
-                      Consulter le suivi de mes dossiers
-                    </button>
-                    <button
-                      type="button"
-                      disabled={deletingId === applicationId}
-                      onClick={() => removeApplication(applicationId)}
-                      className="btn border border-red-700 text-red-700 disabled:opacity-50"
-                    >
-                      {deletingId === applicationId ? "Suppression…" : "Supprimer le dossier"}
-                    </button>
-                  </div>
-                </>
-              )}
-            </section>
+                </section>
+                <section className="panel space-y-3">
+                  <h2 className="text-xl font-extrabold">Votre dossier</h2>
+                  {report && (
+                    <>
+                      <Checklist
+                        report={report}
+                        applicationId={applicationId}
+                        onSaveForm={canModify ? saveForm : undefined}
+                      />
+                      <div className="flex flex-wrap gap-2 pt-2">
+                        <button
+                          type="button"
+                          className="btn primary"
+                          onClick={() => setStudentView("tracking")}
+                        >
+                          Consulter le suivi de mes dossiers
+                        </button>
+                        <button
+                          type="button"
+                          disabled={deletingId === applicationId}
+                          onClick={() => removeApplication(applicationId)}
+                          className="btn border-red-300 text-red-700"
+                        >
+                          {deletingId === applicationId ? "Suppression…" : "Supprimer le dossier"}
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </section>
+              </div>
+            </div>
           </div>
-        </div>
-      )}
-    </main>
+        )}
+      </main>
+    </div>
   );
 }
