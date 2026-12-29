@@ -5,16 +5,9 @@ AI administrative assistant with an animated 2D avatar for university procedures
 
 > **Fictive or anonymised documents only.** Do not upload real personal documents.
 
-## Screenshots
+## Screenshot
 
-### Login, Sign-up & Demo Entry
-![N7-Assistant Login](docs/screenshots/login.png)
-
-### Student 5-Step Journey & Assistant Side Panel
-![N7-Assistant Student Journey & Assistant](docs/screenshots/student-assistant.png)
-
-### Validator Queue (Grouped by User) & Original Document Preview
-![N7-Assistant Validator Workspace](docs/screenshots/validator.png)
+![N7-Assistant Demo](docs/screenshots/demo.jpg)
 
 ## Architecture
 
@@ -56,6 +49,16 @@ See [docs/tech-stack.md](docs/tech-stack.md) for the full breakdown of technolog
 - **Collapsible Assistant Side Panel & Voice Avatar** (`backend/app/modules/rag/`, `backend/app/api/voice.py`, `frontend/src/components/Avatar.tsx`, `frontend/src/hooks/useSpeech.ts`):
   - Openable at any step from the header; streams Ollama (`llama3.2:3b`) RAG answers with ChromaDB (`intfloat/multilingual-e5-small`) + fuzzy BM25 fallback via `POST /api/chat/stream`.
   - Mic recording with live voice-level animation and 2 s silence detection (`faster-whisper` GPU/CPU fallback), plus sentence-by-sentence TTS (`edge-tts` or ElevenLabs) with Canvas lip-sync.
+
+## Demo Walkthrough
+
+1. Open `http://localhost:5173`.
+2. **Try the ephemeral demo** (*Essayer la démonstration*) or **create a student account** (*Créer un compte*).
+3. Choose **"Demande de bourse universitaire"** (Step 1) and import `cin.png` (or `cin.txt`), `certificat.txt`, `revenus.txt`, and `releve.txt` from `data/samples/bourse/` (Step 2).
+4. Click **Vérifier mon dossier** (Step 3) to inspect extracted fields, edit any field inline, or swap `Nom` / `Prénom` with **⇄ Inverser Nom / Prénom**.
+5. Open **Assistant** in the top bar at any step to ask *"Quel est le montant de la bourse ?"* (text or microphone with live voice-level animation) and hear the animated avatar reply with cited sources.
+6. Proceed to **Préparer l’envoi** (Step 4). If in demo mode, click **Se connecter pour envoyer** to save your dossier to PostgreSQL under a real student account, or export the summary as PDF/JSON.
+7. Sign out and open **Espace validateur** (`validateur` / `demo1234` by default) to inspect the queue grouped by student, preview the original uploaded files (**Voir le document**), and **Valider le dossier** or **Refuser avec motif**.
 
 ## Run with Docker
 
